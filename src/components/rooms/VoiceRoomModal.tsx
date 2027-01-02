@@ -399,7 +399,7 @@ const RoomChatInputBar = React.memo(
       return (
         <form
           onSubmit={handleSubmit}
-          className={`flex-1 min-w-[96px] h-[42px] rounded-full bg-black/52 focus-within:bg-black/68 px-4 flex items-center gap-2 transition-colors ${
+          className={`flex-1 min-w-[96px] h-[42px] rounded-full bg-white/[0.11] border border-white/[0.16] focus-within:bg-white/[0.17] focus-within:border-white/[0.3] px-4 flex items-center gap-2 transition-colors ${
             !canSendChat ? 'opacity-60' : ''
           }`}
         >
@@ -427,11 +427,14 @@ const RoomChatInputBar = React.memo(
               blurTimerRef.current = window.setTimeout(() => {
                 blurTimerRef.current = null;
                 onFocusChange(false);
+                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                  window.scrollTo(0, 0);
+                }
               }, 120);
             }}
             placeholder={placeholder}
             aria-label="رسالة"
-            className="flex-1 min-w-0 bg-transparent text-[14px] text-white placeholder:text-white/85 outline-none disabled:cursor-not-allowed"
+            className="flex-1 min-w-0 bg-transparent text-[16px] sm:text-[14px] text-white placeholder:text-white/75 outline-none disabled:cursor-not-allowed"
           />
           {canSendChat && text.trim().length > 0 && (
             <button
@@ -612,7 +615,7 @@ export const VoiceRoomModal: React.FC<{
   const [ambienceDraft, setAmbienceDraft] = useState<RoomAmbienceConfig>(DEFAULT_AMBIENCE);
   const [isChatFocused, setIsChatFocused] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-  const [visualViewportHeight, setVisualViewportHeight] = useState<number | null>(null);
+  const [visualViewportRect, setVisualViewportRect] = useState<{ top: number; height: number } | null>(null);
   const [isChatScrolledUp, setIsChatScrolledUp] = useState(false);
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [showSlowConnectingBanner, setShowSlowConnectingBanner] = useState(false);
@@ -1409,11 +1412,21 @@ export const VoiceRoomModal: React.FC<{
         ? `m_${messages[messages.length - 1].id}`
         : null;
 
+  const scrollContainerToEnd = (behavior: ScrollBehavior = 'auto') => {
+    const el = chatContainerRef.current;
+    if (!el) return;
+    if (behavior === 'smooth') {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
+  };
+
   const scrollChatToBottom = (behavior: ScrollBehavior = 'smooth') => {
     isChatNearBottomRef.current = true;
     setIsChatScrolledUp(false);
     setUnreadChatCount(0);
-    chatEndRef.current?.scrollIntoView({ behavior, block: 'end' });
+    scrollContainerToEnd(behavior);
   };
 
   const handleChatScroll = () => {
@@ -1439,7 +1452,7 @@ export const VoiceRoomModal: React.FC<{
       setIsChatScrolledUp(false);
       setUnreadChatCount(0);
       window.requestAnimationFrame(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+        scrollContainerToEnd('auto');
       });
       if (latestRoomMsgKey) {
         lastRoomMsgTailIdRef.current = latestRoomMsgKey;
@@ -1458,21 +1471,19 @@ export const VoiceRoomModal: React.FC<{
         isChatNearBottomRef.current = true;
         setIsChatScrolledUp(false);
         setUnreadChatCount(0);
-        chatEndRef.current?.scrollIntoView({
-          behavior: isInitial ? 'auto' : 'smooth',
-          block: 'end',
-        });
+        scrollContainerToEnd(isInitial ? 'auto' : 'smooth');
       } else {
         setUnreadChatCount((c) => Math.min(99, c + 1));
       }
     }
   }, [latestRoomMsgKey, minimized, messages, profile.id]);
 
-  // Track mobile software keyboard via visualViewport so chat & footer stay anchored cleanly
+  // Track mobile software keyboard via visualViewport (including iOS Safari offsetTop)
+  // so the room modal never drifts off-screen or reveals the page underneath.
   useEffect(() => {
     if (minimized || typeof window === 'undefined') {
       setIsKeyboardOpen(false);
-      setVisualViewportHeight(null);
+      setVisualViewportRect(null);
       return;
     }
     const vv = window.visualViewport;
@@ -1485,24 +1496,35 @@ export const VoiceRoomModal: React.FC<{
       rafId = null;
       if (window.innerWidth >= 1024) {
         setIsKeyboardOpen((prev) => (prev ? false : prev));
-        setVisualViewportHeight((prev) => (prev !== null ? null : prev));
+        setVisualViewportRect((prev) => (prev !== null ? null : prev));
         return;
       }
       baseHeight = Math.max(baseHeight, window.innerHeight);
       const shrink = baseHeight - vv.height;
       const open = shrink >= 120;
-      const nextH = open ? Math.round(vv.height) : null;
+      const nextTop = Math.max(0, Math.round(vv.offsetTop));
+      const nextHeight = Math.round(vv.height);
+      const nextRect = open || nextTop > 0 ? { top: nextTop, height: nextHeight } : null;
+
       setIsKeyboardOpen((prev) => (prev === open ? prev : open));
-      setVisualViewportHeight((prev) => {
-        if (prev === nextH) return prev;
-        if (prev !== null && nextH !== null && Math.abs(prev - nextH) < 4) return prev;
-        return nextH;
+      setVisualViewportRect((prev) => {
+        if (prev === nextRect) return prev;
+        if (!prev && !nextRect) return prev;
+        if (
+          prev &&
+          nextRect &&
+          Math.abs(prev.top - nextRect.top) < 2 &&
+          Math.abs(prev.height - nextRect.height) < 2
+        ) {
+          return prev;
+        }
+        return nextRect;
       });
       if (open && isChatNearBottomRef.current) {
         if (scrollTimerId !== null) window.clearTimeout(scrollTimerId);
         scrollTimerId = window.setTimeout(() => {
           scrollTimerId = null;
-          chatEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+          scrollContainerToEnd('auto');
         }, 60);
       }
     };
@@ -1519,11 +1541,13 @@ export const VoiceRoomModal: React.FC<{
 
     applyViewportUpdate();
     vv.addEventListener('resize', handleViewportUpdate);
+    vv.addEventListener('scroll', handleViewportUpdate);
     window.addEventListener('orientationchange', handleOrientation);
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (scrollTimerId !== null) window.clearTimeout(scrollTimerId);
       vv.removeEventListener('resize', handleViewportUpdate);
+      vv.removeEventListener('scroll', handleViewportUpdate);
       window.removeEventListener('orientationchange', handleOrientation);
     };
   }, [minimized]);
@@ -2958,7 +2982,7 @@ export const VoiceRoomModal: React.FC<{
   const handleChatFocusScroll = useCallback(() => {
     if (isChatNearBottomRef.current) {
       window.setTimeout(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+        scrollContainerToEnd('auto');
       }, 120);
     }
   }, []);
@@ -4092,13 +4116,17 @@ export const VoiceRoomModal: React.FC<{
         }
       }}
       style={
-        visualViewportHeight
-          ? { height: `${visualViewportHeight}px` }
+        visualViewportRect
+          ? {
+              top: `${visualViewportRect.top}px`,
+              height: `${visualViewportRect.height}px`,
+              bottom: 'auto',
+            }
           : undefined
       }
       className={`voice-room-shell font-room fixed z-40 ${
-        visualViewportHeight ? 'inset-x-0 top-0' : 'inset-0'
-      } ${effectiveBgClass} text-white flex flex-col overflow-hidden transition-[height] duration-150`}
+        visualViewportRect ? 'inset-x-0' : 'inset-0'
+      } ${effectiveBgClass} text-white flex flex-col overflow-hidden`}
     >
       {room.coverUrl && !stageCoverFailed && (
         <>
@@ -4333,7 +4361,7 @@ export const VoiceRoomModal: React.FC<{
           onPointerUp={handleStageDoubleTapCheck}
           className={`shrink-0 lg:col-span-7 flex flex-col gap-0.5 lg:min-h-0 lg:max-h-none lg:overflow-visible select-none ${
             activeSeatIndices.length > 8
-              ? 'max-h-[48%] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+              ? 'max-h-[54%] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
               : ''
           }`}
         >
@@ -5246,7 +5274,7 @@ export const VoiceRoomModal: React.FC<{
                 ref={seatsContainerRef}
                 className={`relative grid grid-cols-4 items-start gap-x-2 px-2.5 ${
                   activeSeatIndices.length > 8
-                    ? 'gap-y-2 sm:gap-y-2.5 lg:gap-y-4 pt-1 pb-1'
+                    ? 'gap-y-1.5 sm:gap-y-2.5 lg:gap-y-4 pt-1 pb-1.5'
                     : 'gap-y-3 sm:gap-y-3.5 lg:gap-y-4 [@media(max-height:700px)]:gap-y-1.5 pt-1.5 pb-1'
                 }`}
               >

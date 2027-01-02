@@ -6140,6 +6140,17 @@ select:focus-visible {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Prevent iOS Safari auto-zoom when focusing form inputs inside rooms & modals */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 1023px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+}
+
 
 
 
