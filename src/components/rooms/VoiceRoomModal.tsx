@@ -1699,9 +1699,10 @@ export const VoiceRoomModal: React.FC<{
     setSyncedVideoSec((prev) => (prev === nextInitial ? prev : nextInitial));
     if (!videoPlayingFlag || minimized) return;
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       const next = computeSec();
       setSyncedVideoSec((prev) => (prev === next ? prev : next));
-    }, 500);
+    }, 1000);
     return () => window.clearInterval(id);
   }, [
     videoMode,
@@ -2279,9 +2280,10 @@ export const VoiceRoomModal: React.FC<{
     setSyncedMusicSec((prev) => (prev === nextInitial ? prev : nextInitial));
     if (minimized) return;
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       const next = computeSyncedSec();
       setSyncedMusicSec((prev) => (prev === next ? prev : next));
-    }, 500);
+    }, 1000);
     return () => window.clearInterval(id);
   }, [liveState?.musicPlaying, liveState?.musicPositionMs, liveState?.updatedAt, minimized]);
 

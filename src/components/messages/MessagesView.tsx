@@ -240,7 +240,9 @@ export const MessagesView: React.FC<{
 
   useEffect(() => {
     if (!isActive) return;
-    const id = window.setInterval(() => setNowTick(Date.now()), 5000);
+    const id = window.setInterval(() => {
+      if (!document.hidden) setNowTick(Date.now());
+    }, 10000);
     return () => window.clearInterval(id);
   }, [isActive]);
 

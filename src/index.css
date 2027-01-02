@@ -6941,6 +6941,63 @@ select:focus-visible {
   }
 }
 
+/* ==========================================================================
+   Mobile Thermal & Battery Optimization Layer
+   ========================================================================== */
+
+/* Pause all decorative CSS animations immediately when app is backgrounded */
+html.app-hidden *,
+html.app-hidden *::before,
+html.app-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+/* Cap extreme GPU fill-rate blurs and continuous shadow repaints on phones/tablets */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  /* Lightweight frosted glass: keeps smoked-glass look at ~1/9th GPU cost */
+  [class*="backdrop-blur"],
+  .lux-glass,
+  .lux-surface,
+  .obsidian-dialog-surface,
+  .obsidian-sheet-surface {
+    backdrop-filter: blur(8px) saturate(110%) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(110%) !important;
+  }
+
+  /* Cap giant decorative ambient orbs (blur 88px-130px) to GPU-safe blur(32px) */
+  .blur-2xl,
+  .blur-3xl,
+  [class*="blur-[8"],
+  [class*="blur-[9"],
+  [class*="blur-[10"],
+  [class*="blur-[11"],
+  [class*="blur-[12"],
+  [class*="blur-[13"] {
+    filter: blur(32px) !important;
+  }
+
+  /* Avoid excessive persistent GPU compositor layer allocation on mobile */
+  .vip-crest-glow,
+  .vip-badge-sheen,
+  .greddy-cat-stage .farm-wheel-rim::before {
+    will-change: auto !important;
+  }
+
+  /* Keep scrolling buttery smooth on touch screens */
+  html,
+  body {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeSpeed;
+  }
+
+  /* Slow down heavy infinite ambient spins/pulses on mobile while keeping luxury look */
+  .greddy-cat-stage .farm-wheel-rim::before,
+  .greddy-cat-stage .farm-sunburst {
+    animation-duration: 28s !important;
+  }
+}
+
+
 
 
 

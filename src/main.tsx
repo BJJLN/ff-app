@@ -38,6 +38,14 @@ function syncSocialAndCanonicalMeta() {
 
 syncSocialAndCanonicalMeta();
 
+if (typeof document !== 'undefined') {
+  const syncVisibilityClass = () => {
+    document.documentElement.classList.toggle('app-hidden', document.hidden);
+  };
+  syncVisibilityClass();
+  document.addEventListener('visibilitychange', syncVisibilityClass, { passive: true });
+}
+
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   registerSW({ immediate: true });
 }

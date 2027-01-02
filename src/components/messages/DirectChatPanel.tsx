@@ -268,7 +268,9 @@ export const DirectChatPanel: React.FC<{
   } = useVoiceRecorder(handleVoiceError);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 5000);
+    const id = window.setInterval(() => {
+      if (!document.hidden) setNowTick(Date.now());
+    }, 10000);
     return () => window.clearInterval(id);
   }, []);
 

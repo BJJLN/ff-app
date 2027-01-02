@@ -22,8 +22,11 @@ import { useToast } from '../ui/LuxUI';
 import {
   creditGreddyCatWin,
   debitGreddyCatBet,
+  publishGlobalGreddyWinner,
+  subscribeGlobalGreddyWinners,
   subscribeRoomGreddyBets,
   syncRoomGreddyBet,
+  type GlobalGreddyWinnerDoc,
   type RoomGreddyBetDoc,
 } from '../../services/firestoreService';
 import { ART, CAT_ART, COIN_ART, LANDSCAPE_ART } from './greddyCat/greddyCatArt';
@@ -158,9 +161,11 @@ function formatSignedCoins(value: number): string {
 
 interface PendingGreddyPayout {
   voucherId: string;
+  cycleId?: number;
   roundNumber: number;
   payout: number;
   jackpotWon: number;
+  outcome?: string;
   outcomeName: string;
   roomId: string;
   dueAtMs: number;
@@ -234,6 +239,15 @@ async function settleGreddyPayoutOnce(profile: UserProfile, entry: PendingGreddy
       outcomeName: entry.outcomeName,
       roomId: entry.roomId,
     });
+    if (entry.cycleId && entry.outcome) {
+      void publishGlobalGreddyWinner({
+        profile,
+        roomId: entry.roomId,
+        roundId: entry.cycleId,
+        amount: entry.payout,
+        outcome: entry.outcome,
+      });
+    }
     removePendingPayout(profile.id, entry.voucherId);
   } catch (err) {
     creditedVouchersInSession.delete(entry.voucherId);
@@ -486,6 +500,7 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
 
   // Live room participation & celebratory interactive effects state
   const [roomBetDocs, setRoomBetDocs] = useState<RoomGreddyBetDoc[]>([]);
+  const [globalRoundWinners, setGlobalRoundWinners] = useState<GlobalGreddyWinnerDoc[]>([]);
   const [localLastWin, setLocalLastWin] = useState<{
     roundId: number;
     amount: number;
@@ -656,11 +671,18 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
     };
   }, [stopAllCatAudio]);
 
-  // Subscribe to live bets & winners of all players inside this voice room
+  // Subscribe to live bets of players inside this voice room
   useEffect(() => {
     if (!roomId) return;
     return subscribeRoomGreddyBets(roomId, setRoomBetDocs);
   }, [roomId]);
+
+  // Subscribe to the latest settled round's top winners across ALL rooms in the app
+  const activeWinnerCycle = phase === 'result' ? cycleId : lastSettledCycleId;
+  useEffect(() => {
+    if (activeWinnerCycle <= 0) return;
+    return subscribeGlobalGreddyWinners(activeWinnerCycle, setGlobalRoundWinners);
+  }, [activeWinnerCycle]);
 
   // Recover any uncredited winning tickets saved if modal was closed mid-spin
   const recoveryProfileRef = useRef(profile);
@@ -881,15 +903,21 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
     [pushLiveRoomState],
   );
 
-  // Clock for 24h win summary
+  // Clock for 24h win summary (updates once per minute to save CPU/battery)
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => {
+      if (!document.hidden) setNow(Date.now());
+    }, 60_000);
     return () => clearInterval(timer);
   }, []);
 
   // Room-synchronized round clock (every member in the voice room shares the exact same cycle)
   useEffect(() => {
+    let lastDrawLeft = -1;
+    let lastResultSec = -1;
+
     const tick = () => {
+      if (document.hidden) return;
       const snap = getRoomCycleSnapshot();
 
       // New synchronized cycle started -> reset to betting & apply auto-repeat if enabled
@@ -934,9 +962,14 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
       }
 
       if (snap.phase === 'betting') {
-        leftRef.current = snap.bettingLeft;
-        setLeft(snap.bettingLeft);
-        setDrawLeft(DRAW_SECONDS);
+        if (leftRef.current !== snap.bettingLeft) {
+          leftRef.current = snap.bettingLeft;
+          setLeft(snap.bettingLeft);
+        }
+        if (lastDrawLeft !== DRAW_SECONDS) {
+          lastDrawLeft = DRAW_SECONDS;
+          setDrawLeft(DRAW_SECONDS);
+        }
 
         // Urgent countdown heartbeat tick during final 3 seconds
         if (snap.bettingLeft <= 3 && snap.bettingLeft >= 1) {
@@ -952,26 +985,45 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
           setPhase('betting');
         }
       } else if (snap.phase === 'drawing') {
-        leftRef.current = 0;
-        setLeft(0);
-        setDrawLeft(snap.drawLeft);
+        if (leftRef.current !== 0) {
+          leftRef.current = 0;
+          setLeft(0);
+        }
+        if (lastDrawLeft !== snap.drawLeft) {
+          lastDrawLeft = snap.drawLeft;
+          setDrawLeft(snap.drawLeft);
+        }
         if (phaseRef.current !== 'drawing') {
           phaseRef.current = 'drawing';
           setPhase('drawing');
         }
       } else if (snap.phase === 'revealing') {
-        leftRef.current = 0;
-        setLeft(0);
-        setDrawLeft(0);
+        if (leftRef.current !== 0) {
+          leftRef.current = 0;
+          setLeft(0);
+        }
+        if (lastDrawLeft !== 0) {
+          lastDrawLeft = 0;
+          setDrawLeft(0);
+        }
         if (phaseRef.current !== 'revealing' && phaseRef.current !== 'result') {
           phaseRef.current = 'revealing';
           setPhase('revealing');
         }
       } else {
-        leftRef.current = 0;
-        setLeft(0);
-        setDrawLeft(0);
-        setResultRemainingMs(snap.resultRemainingMs);
+        if (leftRef.current !== 0) {
+          leftRef.current = 0;
+          setLeft(0);
+        }
+        if (lastDrawLeft !== 0) {
+          lastDrawLeft = 0;
+          setDrawLeft(0);
+        }
+        const secBucket = Math.ceil(snap.resultRemainingMs / 250);
+        if (lastResultSec !== secBucket) {
+          lastResultSec = secBucket;
+          setResultRemainingMs(snap.resultRemainingMs);
+        }
         if (phaseRef.current !== 'result') {
           phaseRef.current = 'result';
           setPhase('result');
@@ -980,7 +1032,7 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
     };
 
     tick();
-    const timer = setInterval(tick, 140);
+    const timer = setInterval(tick, 250);
     return () => clearInterval(timer);
   }, [commitBets]);
 
@@ -1041,9 +1093,11 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
           if (predictedAward > 0) {
             schedulePendingPayout(lockedProfile, {
               voucherId,
+              cycleId: activeCycleId,
               roundNumber: currentRoundNumber,
               payout: predictedAward,
               jackpotWon: predictedSettled.jackpot.payout,
+              outcome: result,
               outcomeName: getRoundResultMeta(result).name,
               roomId: lockedRoomId,
               dueAtMs: Date.now() + msUntilResult,
@@ -1222,9 +1276,11 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
         const outcomeName = getRoundResultMeta(result).name;
         void settleGreddyPayoutOnce(profileRef.current, {
           voucherId,
+          cycleId: activeCycleId,
           roundNumber: currentRoundNumber,
           payout: totalAward,
           jackpotWon: settled.jackpot.payout,
+          outcome: result,
           outcomeName,
           roomId: roomIdRef.current,
           dueAtMs: Date.now(),
@@ -1350,9 +1406,26 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
       }
     }
 
-    // Build live top winners for the latest settled cycle in the room
+    // Build live top 3 winners for the latest settled cycle across the ENTIRE app
     const winnerCycle = phase === 'result' ? cycleId : lastSettledCycleId;
     const winnersMap = new Map<string, RoomWinnerEntry>();
+    for (const entry of globalRoundWinners) {
+      if (
+        entry &&
+        entry.roundId === winnerCycle &&
+        typeof entry.amount === 'number' &&
+        entry.amount > 0
+      ) {
+        winnersMap.set(entry.userId, {
+          userId: entry.userId,
+          displayName: entry.displayName || 'لاعب',
+          avatarUrl: entry.avatarUrl || '',
+          amount: entry.amount,
+          outcome: entry.outcome || '',
+          isMe: entry.userId === profile.id,
+        });
+      }
+    }
     for (const entry of roomBetDocs) {
       if (
         entry &&
@@ -1360,14 +1433,17 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
         typeof entry.lastWinAmount === 'number' &&
         entry.lastWinAmount > 0
       ) {
-        winnersMap.set(entry.userId, {
-          userId: entry.userId,
-          displayName: entry.displayName || 'لاعب',
-          avatarUrl: entry.avatarUrl || '',
-          amount: entry.lastWinAmount,
-          outcome: entry.lastWinOutcome || '',
-          isMe: entry.userId === profile.id,
-        });
+        const prev = winnersMap.get(entry.userId);
+        if (!prev || entry.lastWinAmount > prev.amount) {
+          winnersMap.set(entry.userId, {
+            userId: entry.userId,
+            displayName: entry.displayName || 'لاعب',
+            avatarUrl: entry.avatarUrl || '',
+            amount: entry.lastWinAmount,
+            outcome: entry.lastWinOutcome || '',
+            isMe: entry.userId === profile.id,
+          });
+        }
       }
     }
     if (localLastWin && localLastWin.roundId === winnerCycle && localLastWin.amount > 0) {
@@ -1383,7 +1459,7 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
 
     const sortedWinners = Array.from(winnersMap.values())
       .sort((a, b) => b.amount - a.amount)
-      .slice(0, 5);
+      .slice(0, 3);
 
     return {
       roomDishTotals: dishTotals,
@@ -1393,7 +1469,7 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
       hottestDish: hotId && hotAmount > 0 ? { id: hotId, amount: hotAmount } : null,
       topRoundWinners: sortedWinners,
     };
-  }, [roomBetDocs, profile.id, profile.displayName, profile.avatarUrl, cycleId, bets, phase, lastSettledCycleId, localLastWin]);
+  }, [roomBetDocs, globalRoundWinners, profile.id, profile.displayName, profile.avatarUrl, cycleId, bets, phase, lastSettledCycleId, localLastWin]);
 
   const total = totalBet(bets);
   const selectedOptionsCount = countSelectedOptions(bets);
@@ -2285,12 +2361,12 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
               </div>
             </div>
 
-            {/* Live Top Winners of the Round inside this Voice Room */}
+            {/* Live Top 3 Winners of the Round across the entire app */}
             <div className="farm-room-winners" dir="rtl">
               <div className="farm-rw-head">
                 <span className="farm-rw-title">
                   <Trophy size={12} className="text-amber-300" />
-                  توب رابحي الجولة في الروم
+                  أفضل 3 رابحين بالجولة في التطبيق
                 </span>
                 <span className="farm-rw-live-badge">مباشر</span>
               </div>
@@ -2327,7 +2403,7 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
                   ))}
                 </div>
               ) : (
-                <p className="farm-rw-empty">لم يُسجَّل رابحون في الجولة الأخيرة بعد — كن الأول!</p>
+                <p className="farm-rw-empty">لم يُسجَّل رابحون في الجولة الأخيرة بالتطبيق بعد — كن الأول!</p>
               )}
             </div>
 
@@ -2544,8 +2620,8 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
                 </div>
               </div>
 
-              {/* Top Winners Podium ("الفائز الأكبر لهذه الجولة") */}
-              <ResultDivider label="الفائز الأكبر لهذه الجولة" />
+              {/* Top 3 Winners Podium across the entire app */}
+              <ResultDivider label="أفضل 3 فائزين في التطبيق" />
               {topRoundWinners.length > 0 ? (
                 <div className="farm-result-podium">
                   {topRoundWinners.slice(0, 3).map((entry, idx) => (
@@ -2579,7 +2655,7 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
                   ))}
                 </div>
               ) : (
-                <p className="farm-result-empty-podium">لا يوجد رابحون مسجّلون في هذه الجولة</p>
+                <p className="farm-result-empty-podium">لا يوجد رابحون مسجّلون في هذه الجولة بالتطبيق</p>
               )}
 
               <div className="farm-result-actions">

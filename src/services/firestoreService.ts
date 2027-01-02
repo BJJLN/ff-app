@@ -6251,4 +6251,75 @@ export function subscribeRoomGreddyBets(
   );
 }
 
+export interface GlobalGreddyWinnerDoc {
+  roundId: number;
+  roomId: string;
+  userId: string;
+  displayName: string;
+  avatarUrl: string;
+  amount: number;
+  outcome: string;
+  updatedAt?: unknown;
+}
+
+export async function publishGlobalGreddyWinner(params: {
+  profile: UserProfile;
+  roomId: string;
+  roundId: number;
+  amount: number;
+  outcome: string;
+}): Promise<void> {
+  const cleanRoomId = sanitizeSafeDocId(params.roomId, '');
+  const uid = sanitizeSafeDocId(params.profile.id, '');
+  const safeRoundId = Number.isFinite(params.roundId) ? Math.max(0, Math.floor(params.roundId)) : 0;
+  const safeAmount = Number.isFinite(params.amount)
+    ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(params.amount)))
+    : 0;
+  const rawOutcome = typeof params.outcome === 'string' ? params.outcome.trim() : '';
+  if (!cleanRoomId || !uid || safeRoundId <= 0 || safeAmount <= 0) return;
+  if (!GREDDY_ALLOWED_OUTCOMES.has(rawOutcome) || rawOutcome === '') return;
+
+  const docId = `${safeRoundId}_${uid}`;
+  try {
+    await setDoc(doc(db, 'greddyRoundWinners', docId), {
+      roundId: safeRoundId,
+      roomId: cleanRoomId,
+      userId: uid,
+      displayName: cleanStr(params.profile.displayName, 40, 'لاعب'),
+      avatarUrl: cleanStr(params.profile.avatarUrl, 350_000, ''),
+      amount: safeAmount,
+      outcome: rawOutcome,
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-blocking: wallet payout has already succeeded
+  }
+}
+
+export function subscribeGlobalGreddyWinners(
+  roundId: number,
+  onChange: (entries: GlobalGreddyWinnerDoc[]) => void
+): () => void {
+  const safeRoundId = Number.isFinite(roundId) ? Math.max(0, Math.floor(roundId)) : 0;
+  if (safeRoundId <= 0) {
+    onChange([]);
+    return () => {};
+  }
+  return onSnapshot(
+    query(
+      collection(db, 'greddyRoundWinners'),
+      where('roundId', '==', safeRoundId),
+      limit(50)
+    ),
+    (snap) => {
+      const list = snap.docs.map((d) => d.data() as GlobalGreddyWinnerDoc);
+      onChange(list);
+    },
+    () => {
+      onChange([]);
+    }
+  );
+}
+
+
 

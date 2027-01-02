@@ -856,6 +856,22 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["roomId", "userId", "displayName", "avatarUrl", "roundId", "bets", "totalBet", "lastWinRoundId", "lastWinAmount", "lastWinOutcome", "updatedAt"]
+    },
+    "GreddyRoundWinner": {
+      "title": "GreddyRoundWinner",
+      "description": "Global per-round winning record for Greddy Cat shared across all voice rooms in the app.",
+      "type": "object",
+      "properties": {
+        "roundId": { "type": "integer" },
+        "roomId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarUrl": { "type": "string", "maxLength": 350000 },
+        "amount": { "type": "integer" },
+        "outcome": { "type": "string", "maxLength": 24 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roundId", "roomId", "userId", "displayName", "avatarUrl", "amount", "outcome", "updatedAt"]
     }
   },
   "firestore": {
@@ -1026,6 +1042,10 @@
     "/voiceRooms/{roomId}/greddyBets/{userId}": {
       "schema": { "$ref": "#/entities/RoomGreddyBet" },
       "description": "Live per-player round bets and round win podium entries for Greddy Cat inside a voice room."
+    },
+    "/greddyRoundWinners/{entryId}": {
+      "schema": { "$ref": "#/entities/GreddyRoundWinner" },
+      "description": "Global Greddy Cat round winners across all rooms for the top-3 podium."
     },
     "/adminLogs/{logId}": {
       "schema": { "$ref": "#/entities/AdminAuditLog" },
