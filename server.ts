@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 import express, { type Request, type Response } from 'express';
 import { importX509, jwtVerify } from 'jose';
 import { AccessToken, RoomServiceClient, TrackType } from 'livekit-server-sdk';
-import { attachFarmGameEngine } from './src/server/farmGameEngine';
+import { attachFarmGameEngine } from './src/server/farmGameEngine.ts';
 
 dotenv.config();
 

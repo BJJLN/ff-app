@@ -293,10 +293,13 @@ export const AuthGate: React.FC<{
       <div className="pointer-events-none absolute -bottom-40 left-10 w-[360px] h-[360px] rounded-full bg-[#9C7A1E]/10 blur-[110px]" />
 
       <div className="relative z-10 w-full max-w-md bg-[#15141C]/90 border border-[#D4AF37]/30 rounded-3xl p-6 md:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.7)] backdrop-blur-xl text-center">
-        <div className="w-16 h-16 mx-auto mb-3.5 rounded-full p-[3px] lux-gold-gradient shadow-[0_0_28px_rgba(212,175,55,0.4)]">
-          <div className="w-full h-full rounded-full bg-[#0A0A0F] flex items-center justify-center">
-            <Crown className="w-8 h-8 text-[#D4AF37]" />
-          </div>
+        <div className="w-20 h-20 mx-auto mb-3.5 rounded-[22px] overflow-hidden ring-1 ring-white/20 shadow-[0_14px_36px_rgba(0,0,0,0.6)]">
+          <img
+            src="/pwa-192x192.png"
+            alt="FFF KSA"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
         </div>
 
         <h1 className="font-display text-3xl font-extrabold tracking-widest lux-gold-text mb-1.5">

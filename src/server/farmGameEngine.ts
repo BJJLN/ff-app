@@ -26,7 +26,7 @@ import {
   type FarmRoundHistoryItem,
   type FarmRoundPhase,
   type FarmRoundUserSummary,
-} from '../types/farmGame';
+} from '../types/farmGame.ts';
 
 export interface VerifiedFarmUser {
   uid: string;

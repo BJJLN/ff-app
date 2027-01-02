@@ -786,10 +786,13 @@ const AppContent: React.FC = () => {
             aria-hidden="true"
             className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-[#F5B82E]/25 via-[#2DD4BF]/20 to-transparent blur-xl lux-center-orb-ring"
           />
-          <div className="relative w-16 h-16 rounded-full p-[3px] lux-gold-gradient shadow-[0_0_32px_rgba(245,184,46,0.35)]">
-            <div className="w-full h-full rounded-full bg-[#F5F3EE] dark:bg-[#08080D] flex items-center justify-center">
-              <Crown className="w-8 h-8 text-[#B47709] dark:text-[#F5B82E]" />
-            </div>
+          <div className="relative w-16 h-16 rounded-[20px] overflow-hidden ring-1 ring-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+            <img
+              src="/pwa-192x192.png"
+              alt="FFF KSA"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
         <div className="space-y-1">
@@ -807,10 +810,13 @@ const AppContent: React.FC = () => {
   if (!profile) {
     return (
       <div className="min-h-screen bg-[#F5F3EE] dark:bg-[#08080D] flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <div className="relative w-16 h-16 rounded-full p-[3px] bg-gradient-to-tr from-[#2DD4BF] via-[#F5B82E] to-[#FB7185] shadow-[0_0_30px_rgba(45,212,191,0.28)]">
-          <div className="w-full h-full rounded-full bg-[#F5F3EE] dark:bg-[#08080D] flex items-center justify-center">
-            <Crown className="w-7 h-7 text-[#B47709] dark:text-[#F5B82E] animate-pulse" />
-          </div>
+        <div className="relative w-16 h-16 rounded-[20px] overflow-hidden ring-1 ring-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] animate-pulse">
+          <img
+            src="/pwa-192x192.png"
+            alt="FFF KSA"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
         </div>
         <div className="space-y-1.5">
           <p className="text-sm font-extrabold text-[#15161D] dark:text-white">
@@ -842,8 +848,13 @@ const AppContent: React.FC = () => {
       <aside className="hidden lg:flex flex-col justify-between w-64 shrink-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(248,246,240,0.98)_100%)] dark:bg-[linear-gradient(180deg,rgba(18,18,27,0.97)_0%,rgba(11,11,18,0.99)_100%)] backdrop-blur-2xl border-l border-black/[0.08] dark:border-white/[0.08] shadow-[inset_1px_0_0_rgba(255,255,255,0.9)] dark:shadow-[inset_1px_0_0_rgba(255,255,255,0.05)] sticky top-0 h-screen p-5">
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-2xl lux-gold-gradient flex items-center justify-center shadow-[0_6px_22px_rgba(245,184,46,0.34),inset_0_1px_0_rgba(255,255,255,0.6)]">
-              <Crown className="w-5 h-5 text-black" />
+            <div className="w-11 h-11 rounded-[14px] overflow-hidden ring-1 ring-black/10 dark:ring-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.3)] shrink-0">
+              <img
+                src="/pwa-192x192.png"
+                alt="FFF KSA"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
               <span className="font-display text-2xl font-black tracking-widest lux-gold-text block leading-none">
