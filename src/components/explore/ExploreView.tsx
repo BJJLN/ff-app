@@ -99,14 +99,14 @@ export const ExploreView: React.FC<{
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0B0D] pb-28 lg:pb-10">
-      <header className="sticky top-0 z-30 lux-glass border-b border-black/[0.06] dark:border-white/[0.08] pt-[env(safe-area-inset-top)]">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 min-h-[58px] py-2 flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="w-8 h-8 rounded-xl bg-[#0D9488]/12 dark:bg-[#2DD4BF]/14 border border-[#0D9488]/20 dark:border-[#2DD4BF]/25 flex items-center justify-center">
-              <Compass className="w-4 h-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+    <div className="min-h-screen bg-[#09090D] pb-28 lg:pb-10">
+      <header className="sticky top-0 z-30 bg-[#09090D]/90 backdrop-blur-xl border-b border-white/[0.07] pt-[env(safe-area-inset-top)]">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 min-h-[56px] py-2 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-white/[0.07] border border-white/[0.12] flex items-center justify-center">
+              <Compass className="w-4 h-4 text-[#F4F4F7]" />
             </span>
-            <h1 className="font-display text-base sm:text-lg font-black text-[#15161D] dark:text-white leading-none">
+            <h1 className="font-display text-base sm:text-lg font-black text-white leading-none">
               استكشاف
             </h1>
           </div>
@@ -140,7 +140,7 @@ export const ExploreView: React.FC<{
       >
         <form onSubmit={handleCreatePrivateRoom} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#5C6070] dark:text-[#9A9CAE] mb-1.5">
+            <label className="block text-xs font-bold text-[#9A9CAE] mb-1.5">
               اسم الغرفة الخاصة
             </label>
             <input
@@ -149,15 +149,15 @@ export const ExploreView: React.FC<{
               value={privateRoomTitle}
               onChange={(e) => setPrivateRoomTitle(e.target.value)}
               placeholder={`غرفة ${profile.displayName} الخاصة`}
-              className="w-full min-h-[46px] bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.1] dark:border-white/[0.1] focus:border-[#0D9488]/60 dark:focus:border-[#2DD4BF]/70 rounded-2xl px-4 text-sm text-[#15161D] dark:text-white placeholder:text-[#8C90A0] dark:placeholder:text-[#7E8094] outline-none transition-colors"
+              className="w-full min-h-[46px] bg-[#13141C] border border-white/[0.1] focus:border-white/[0.32] rounded-2xl px-4 text-sm text-white placeholder:text-[#7E8094] outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#5C6070] dark:text-[#9A9CAE] mb-1.5">
+            <label className="block text-xs font-bold text-[#9A9CAE] mb-1.5">
               كلمة المرور (4-12 حرفاً)
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#5C6070] dark:text-[#9A9CAE] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="w-4 h-4 text-[#9A9CAE] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="password"
                 required
@@ -166,7 +166,7 @@ export const ExploreView: React.FC<{
                 value={privateRoomPin}
                 onChange={(e) => setPrivateRoomPin(e.target.value)}
                 placeholder="أدخل رمز الغرفة"
-                className="w-full min-h-[46px] bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.1] dark:border-white/[0.1] focus:border-[#0D9488]/60 dark:focus:border-[#2DD4BF]/70 rounded-2xl pr-10 pl-4 text-sm text-[#15161D] dark:text-white placeholder:text-[#8C90A0] dark:placeholder:text-[#7E8094] outline-none transition-colors"
+                className="w-full min-h-[46px] bg-[#13141C] border border-white/[0.1] focus:border-white/[0.32] rounded-2xl pr-10 pl-4 text-sm text-white placeholder:text-[#7E8094] outline-none transition-colors"
               />
             </div>
           </div>

@@ -870,30 +870,22 @@ export const MessagesView: React.FC<{
   );
 
   return (
-    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden lg:grid lg:grid-cols-12 bg-[#0B0B0D] font-['Alexandria',system-ui,sans-serif] text-[#E8E8EC]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden dark:block fixed inset-0 overflow-hidden z-0"
-      >
-        <div className="absolute -top-32 -right-24 w-96 h-96 rounded-full bg-[#2DD4BF]/[0.085] blur-[90px]" />
-        <div className="absolute top-1/3 -left-24 w-80 h-80 rounded-full bg-[#7C3AED]/[0.06] blur-[96px]" />
-        <div className="absolute bottom-20 left-1/4 w-72 h-72 rounded-full bg-[#F5B82E]/[0.055] blur-[88px]" />
-      </div>
+    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden lg:grid lg:grid-cols-12 bg-[#09090D] font-['Alexandria',system-ui,sans-serif] text-[#E8E8EC]">
       {/* Right Pane (in RTL): Inbox Sidebar / Mobile Home */}
-      <section className="relative z-10 lg:col-span-5 xl:col-span-4 lg:border-l lg:border-black/[0.06] dark:lg:border-white/[0.08] flex flex-col lg:h-full min-h-0 pb-24 lg:pb-0">
-        {/* 1. Calm Sticky Smoked-Glass Header with Compact Action Buttons */}
+      <section className="relative z-10 lg:col-span-5 xl:col-span-4 lg:border-l lg:border-white/[0.07] flex flex-col lg:h-full min-h-0 pb-24 lg:pb-0">
+        {/* 1. Calm Sticky Obsidian Header with Compact Action Buttons */}
         <header
-          className={`sticky top-0 z-20 shrink-0 pt-[calc(10px+env(safe-area-inset-top))] pb-2.5 px-4 flex items-center justify-between gap-2.5 bg-[#0B0B0D]/80 backdrop-blur-2xl transition-all duration-200 ${
+          className={`sticky top-0 z-20 shrink-0 pt-[calc(10px+env(safe-area-inset-top))] pb-2.5 px-4 flex items-center justify-between gap-2.5 bg-[#09090D]/92 backdrop-blur-xl transition-all duration-200 ${
             headerScrolled
-              ? 'border-b border-black/[0.06] dark:border-white/[0.1] shadow-[0_6px_20px_rgba(15,23,42,0.04)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]'
+              ? 'border-b border-white/[0.08] shadow-[0_10px_28px_rgba(0,0,0,0.45)]'
               : 'border-b border-transparent'
           }`}
         >
           <div className="min-w-0">
-            <h1 className="text-[22px] font-extrabold text-[#181A22] dark:text-[#F2F4F8] leading-tight tracking-tight">
+            <h1 className="text-[22px] font-extrabold text-white leading-tight tracking-tight">
               الرسائل
             </h1>
-            <p className="text-[11.5px] text-[#64697A] dark:text-[#98A0B8] mt-0.5 tabular-nums">
+            <p className="text-[11.5px] text-[#8E93A6] mt-0.5 tabular-nums">
               {headerSubtitle}
             </p>
           </div>
@@ -904,15 +896,15 @@ export const MessagesView: React.FC<{
               onClick={() => setPanel({ kind: 'notifications' })}
               aria-label="الإشعارات"
               title="الإشعارات"
-              className={`relative w-[42px] h-[42px] rounded-2xl border flex items-center justify-center active:scale-[0.95] transition-all duration-150 cursor-pointer shrink-0 dark:backdrop-blur-xl ${
+              className={`relative w-[42px] h-[42px] rounded-2xl border flex items-center justify-center active:scale-[0.95] transition-all duration-150 cursor-pointer shrink-0 ${
                 panel?.kind === 'notifications'
-                  ? 'bg-[#F5B82E]/14 dark:bg-[#2A210D]/72 border-[#D97706]/35 dark:border-[#F5B82E]/45 text-[#B47709] dark:text-[#F5B82E] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
-                  : 'bg-white/92 dark:bg-[#0D101B]/58 border-black/[0.07] dark:border-white/[0.12] hover:border-[#D97706]/40 dark:hover:border-[#F5B82E]/40 text-[#92580A] dark:text-[#F5B82E] shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.11)]'
+                  ? 'bg-[#E8D5A8]/[0.14] border-[#E8D5A8]/40 text-[#E8D5A8]'
+                  : 'bg-[#111218] border-white/[0.09] hover:border-white/[0.2] text-[#E8D5A8]'
               }`}
             >
               <SvgBell className="w-[18px] h-[18px]" />
               {unreadNotifs > 0 && (
-                <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E5484D] text-white text-[9.5px] font-extrabold border-2 border-[#F5F3EE] dark:border-[#070912] flex items-center justify-center tabular-nums shadow-sm">
+                <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E5484D] text-white text-[9.5px] font-extrabold border-2 border-[#09090D] flex items-center justify-center tabular-nums">
                   {unreadNotifs > 99 ? '99+' : unreadNotifs}
                 </span>
               )}
@@ -923,15 +915,15 @@ export const MessagesView: React.FC<{
               onClick={() => setPanel({ kind: 'gifts' })}
               aria-label="صندوق الهدايا"
               title="الهدايا"
-              className={`relative w-[42px] h-[42px] rounded-2xl border flex items-center justify-center active:scale-[0.95] transition-all duration-150 cursor-pointer shrink-0 dark:backdrop-blur-xl ${
+              className={`relative w-[42px] h-[42px] rounded-2xl border flex items-center justify-center active:scale-[0.95] transition-all duration-150 cursor-pointer shrink-0 ${
                 panel?.kind === 'gifts'
-                  ? 'bg-[#0D9488]/12 dark:bg-[#0F2629]/72 border-[#0D9488]/35 dark:border-[#2DD4BF]/45 text-[#0D9488] dark:text-[#2DD4BF] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
-                  : 'bg-white/92 dark:bg-[#0D101B]/58 border-black/[0.07] dark:border-white/[0.12] hover:border-[#0D9488]/40 dark:hover:border-[#2DD4BF]/40 text-[#0D9488] dark:text-[#5EEAD4] shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.11)]'
+                  ? 'bg-white/[0.14] border-white/[0.28] text-white'
+                  : 'bg-[#111218] border-white/[0.09] hover:border-white/[0.2] text-[#D8DAE6]'
               }`}
             >
               <SvgGift className="w-[18px] h-[18px]" />
               {unclaimedGifts > 0 && (
-                <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F5B82E] text-[#1C1404] text-[9.5px] font-extrabold border-2 border-[#F5F3EE] dark:border-[#070912] flex items-center justify-center tabular-nums shadow-sm">
+                <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E8D5A8] text-[#09090D] text-[9.5px] font-extrabold border-2 border-[#09090D] flex items-center justify-center tabular-nums">
                   {unclaimedGifts > 99 ? '99+' : unclaimedGifts}
                 </span>
               )}
@@ -942,7 +934,7 @@ export const MessagesView: React.FC<{
               onClick={() => setNewChatOpen(true)}
               aria-label="بدء محادثة جديدة"
               title="محادثة جديدة"
-              className="w-[42px] h-[42px] rounded-2xl bg-[#0D9488] dark:bg-[#2DD4BF]/18 dark:backdrop-blur-xl border border-[#0D9488] dark:border-[#2DD4BF]/40 hover:opacity-95 dark:hover:bg-[#2DD4BF]/26 text-white dark:text-[#2DD4BF] flex items-center justify-center active:scale-[0.95] transition-all duration-150 cursor-pointer shrink-0 shadow-[0_4px_14px_rgba(13,148,136,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_18px_rgba(0,0,0,0.28)]"
+              className="w-[42px] h-[42px] rounded-2xl bg-[#F4F4F7] hover:bg-white text-[#09090D] flex items-center justify-center active:scale-[0.95] transition-all duration-150 cursor-pointer shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
             >
               <SvgNewChat className="w-[19px] h-[19px]" />
             </button>
@@ -952,7 +944,7 @@ export const MessagesView: React.FC<{
         {/* 2. Search + 3. Sliding Filter Tabs */}
         <div className="shrink-0 px-4 pt-1.5 pb-2.5 space-y-2.5 bg-transparent">
           <div className="relative">
-            <span className="text-[#787D8E] dark:text-[#8E95AC] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+            <span className="text-[#82879B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
               <SvgSearch className="w-[16px] h-[16px]" />
             </span>
             <input
@@ -960,16 +952,16 @@ export const MessagesView: React.FC<{
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث بالاسم أو الرسالة..."
-              className="w-full h-[42px] bg-white/92 dark:bg-[#0D101B]/52 dark:backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.11] focus:border-[#0D9488]/50 dark:focus:border-[#2DD4BF]/50 rounded-[18px] pr-10 pl-10 text-[13.5px] text-[#181A22] dark:text-[#ECEEF5] placeholder:text-[#868B9C] dark:placeholder:text-[#8C93AC] outline-none transition-colors duration-150 shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+              className="w-full h-[42px] bg-[#111218] border border-white/[0.08] focus:border-white/[0.28] rounded-[16px] pr-10 pl-10 text-[13.5px] text-white placeholder:text-[#787D90] outline-none transition-colors duration-150"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="مسح البحث"
-                className="absolute left-0.5 top-1/2 -translate-y-1/2 w-[40px] h-[40px] rounded-full text-[#64697A] hover:text-[#181A22] dark:text-[#8E93A6] dark:hover:text-white flex items-center justify-center active:scale-95 cursor-pointer"
+                className="absolute left-0.5 top-1/2 -translate-y-1/2 w-[40px] h-[40px] rounded-full text-[#8E93A6] hover:text-white flex items-center justify-center active:scale-95 cursor-pointer"
               >
-                <span className="w-5 h-5 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-white/[0.09] flex items-center justify-center">
                   <SvgClose className="w-3 h-3" />
                 </span>
               </button>
@@ -979,11 +971,11 @@ export const MessagesView: React.FC<{
           <div
             ref={tabContainerRef}
             role="tablist"
-            className="relative grid grid-cols-3 p-1 bg-black/[0.045] dark:bg-[#0D101B]/52 dark:backdrop-blur-xl border border-black/[0.04] dark:border-white/[0.10] rounded-[18px] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+            className="relative grid grid-cols-3 p-1 bg-[#111218] border border-white/[0.08] rounded-[16px]"
           >
             <div
               aria-hidden="true"
-              className="absolute top-1 bottom-1 left-0 rounded-[14px] bg-white shadow-[0_1px_6px_rgba(15,23,42,0.07)] dark:bg-white/[0.12] dark:border dark:border-white/[0.14] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+              className="absolute top-1 bottom-1 left-0 rounded-[12px] bg-white/[0.12] border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
               style={{
                 width: `${tabIndicator.width}px`,
                 transform: `translateX(${tabIndicator.left}px)`,
@@ -997,16 +989,14 @@ export const MessagesView: React.FC<{
               onClick={() => setInboxFilter('all')}
               className={`relative z-10 min-h-[36px] px-2 rounded-xl text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 inboxFilter === 'all'
-                  ? 'text-[#181A22] dark:text-[#F2F4F8]'
-                  : 'text-[#64697A] hover:text-[#181A22] dark:text-[#868B9E] dark:hover:text-[#DCE0EB]'
+                  ? 'text-white'
+                  : 'text-[#84899E] hover:text-[#DCE0EB]'
               }`}
             >
               <span>الكل</span>
               <span
                 className={`text-[11px] tabular-nums ${
-                  inboxFilter === 'all'
-                    ? 'text-[#0D9488] dark:text-[#2DD4BF] font-extrabold'
-                    : 'text-[#868B9C] dark:text-[#666B7D]'
+                  inboxFilter === 'all' ? 'text-white font-extrabold' : 'text-[#666B7D]'
                 }`}
               >
                 {enrichedConversations.length}
@@ -1021,18 +1011,14 @@ export const MessagesView: React.FC<{
               onClick={() => setInboxFilter('unread')}
               className={`relative z-10 min-h-[36px] px-2 rounded-xl text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 inboxFilter === 'unread'
-                  ? 'text-[#181A22] dark:text-[#F2F4F8]'
-                  : 'text-[#64697A] hover:text-[#181A22] dark:text-[#868B9E] dark:hover:text-[#DCE0EB]'
+                  ? 'text-white'
+                  : 'text-[#84899E] hover:text-[#DCE0EB]'
               }`}
             >
               <span>غير مقروءة</span>
               <span
                 className={`text-[11px] tabular-nums ${
-                  inboxFilter === 'unread'
-                    ? 'text-[#0D9488] dark:text-[#2DD4BF] font-extrabold'
-                    : unreadConvCount > 0
-                      ? 'text-[#0D9488] dark:text-[#2DD4BF] font-bold'
-                      : 'text-[#868B9C] dark:text-[#666B7D]'
+                  unreadConvCount > 0 ? 'text-[#E8D5A8] font-extrabold' : 'text-[#666B7D]'
                 }`}
               >
                 {unreadConvCount}
@@ -1047,16 +1033,14 @@ export const MessagesView: React.FC<{
               onClick={() => setInboxFilter('friends')}
               className={`relative z-10 min-h-[36px] px-2 rounded-xl text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 inboxFilter === 'friends'
-                  ? 'text-[#181A22] dark:text-[#F2F4F8]'
-                  : 'text-[#64697A] hover:text-[#181A22] dark:text-[#868B9E] dark:hover:text-[#DCE0EB]'
+                  ? 'text-white'
+                  : 'text-[#84899E] hover:text-[#DCE0EB]'
               }`}
             >
               <span>الأصدقاء</span>
               <span
                 className={`text-[11px] tabular-nums ${
-                  inboxFilter === 'friends'
-                    ? 'text-[#0D9488] dark:text-[#2DD4BF] font-extrabold'
-                    : 'text-[#868B9C] dark:text-[#666B7D]'
+                  inboxFilter === 'friends' ? 'text-white font-extrabold' : 'text-[#666B7D]'
                 }`}
               >
                 {friendsConvCount}
@@ -1153,28 +1137,27 @@ export const MessagesView: React.FC<{
             </div>
           )}
 
-          {/* 5. Direct Conversations — Individual Floating Smoked-Glass Slices */}
-          <div className="space-y-2.5">
+          {/* 5. Direct Conversations — Crisp Obsidian Slices */}
+          <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-[12px] font-bold text-[#6E7385] dark:text-[#80859A]">
+              <h2 className="text-[12px] font-bold text-[#82879B]">
                 المحادثات الخاصة
               </h2>
               <button
                 type="button"
                 onClick={() => setNewChatOpen(true)}
-                className="min-h-[34px] px-2 -mx-2 text-[12px] font-bold text-[#0D9488] dark:text-[#2DD4BF] hover:opacity-80 active:scale-[0.97] inline-flex items-center gap-1 cursor-pointer transition-all"
+                className="min-h-[34px] px-2 -mx-2 text-[12px] font-bold text-[#E8D5A8] hover:opacity-80 active:scale-[0.97] inline-flex items-center gap-1 cursor-pointer transition-all"
               >
                 <span>+ رسالة جديدة</span>
               </button>
             </div>
 
             {!convsLoaded ? (
-              /* 6. Soft Floating Skeleton Loading */
-              <div className="space-y-2.5" aria-hidden="true">
+              <div className="space-y-2" aria-hidden="true">
                 {[0, 1, 2, 3, 4].map((row) => (
                   <div
                     key={row}
-                    className="rounded-[22px] bg-white/90 dark:bg-[#0D101B]/48 dark:backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.10] px-3.5 py-3 flex items-center gap-3 shadow-[0_3px_12px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+                    className="rounded-[20px] bg-[#101117] border border-white/[0.07] px-3.5 py-3 flex items-center gap-3"
                   >
                     <div className="w-12 h-12 rounded-full fff-skeleton shrink-0" />
                     <div className="flex-1 min-w-0 space-y-2">
@@ -1186,21 +1169,20 @@ export const MessagesView: React.FC<{
                 ))}
               </div>
             ) : filteredConversations.length === 0 ? (
-              /* 6. Calm Royal-Glass Empty State */
-              <div className="relative overflow-hidden bg-white/92 dark:bg-[#0D101B]/52 dark:backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.11] rounded-[24px] py-10 px-6 text-center fff-tab-enter shadow-[0_6px_22px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]">
+              <div className="relative overflow-hidden bg-[#101117] border border-white/[0.08] rounded-[22px] py-10 px-6 text-center fff-tab-enter">
                 <span
                   aria-hidden="true"
-                  className="hidden dark:block pointer-events-none absolute top-0 inset-x-8 h-px bg-gradient-to-l from-transparent via-white/25 to-transparent"
+                  className="pointer-events-none absolute top-0 inset-x-8 h-px bg-gradient-to-l from-transparent via-white/20 to-transparent"
                 />
-                <div className="w-14 h-14 rounded-2xl bg-[#0D9488]/10 text-[#0D9488] dark:bg-[#2DD4BF]/12 dark:text-[#2DD4BF] mx-auto mb-3.5 flex items-center justify-center border border-[#0D9488]/15 dark:border-[#2DD4BF]/25">
+                <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-[#F4F4F7] mx-auto mb-3.5 flex items-center justify-center border border-white/[0.1]">
                   <SvgMessagesEmpty className="w-7 h-7" />
                 </div>
-                <p className="text-[15px] font-extrabold text-[#181A22] dark:text-[#F0F2F7]">
+                <p className="text-[15px] font-extrabold text-white">
                   {searchQuery || inboxFilter !== 'all'
                     ? 'لا توجد محادثات مطابقة'
                     : 'لا توجد محادثات بعد'}
                 </p>
-                <p className="text-[12.5px] text-[#6E7385] dark:text-[#8E93A6] mt-1.5 leading-relaxed max-w-xs mx-auto">
+                <p className="text-[12.5px] text-[#8E93A6] mt-1.5 leading-relaxed max-w-xs mx-auto">
                   {searchQuery
                     ? 'جرّب البحث باسم آخر أو امسح نص البحث لعرض كل المحادثات.'
                     : 'ابدأ محادثة جديدة للتواصل الهادئ والمباشر مع أصدقائك.'}
@@ -1208,14 +1190,14 @@ export const MessagesView: React.FC<{
                 <button
                   type="button"
                   onClick={() => setNewChatOpen(true)}
-                  className="mt-4 min-h-[44px] px-5 rounded-2xl bg-[#0D9488] dark:bg-[#2DD4BF] text-white dark:text-[#07211E] text-[13px] font-extrabold inline-flex items-center gap-2 active:scale-[0.97] transition-transform cursor-pointer shadow-[0_6px_18px_rgba(13,148,136,0.25)]"
+                  className="mt-4 min-h-[44px] px-5 rounded-2xl bg-[#F4F4F7] hover:bg-white text-[#09090D] text-[13px] font-black inline-flex items-center gap-2 active:scale-[0.97] transition-all cursor-pointer shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
                 >
                   <SvgNewChat className="w-4 h-4" />
                   <span>ابدأ محادثة</span>
                 </button>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {filteredConversations.map(
                   (
                     {
@@ -1293,35 +1275,25 @@ export const MessagesView: React.FC<{
                               partnerAvatar,
                             });
                           }}
-                          className={`relative overflow-hidden w-full min-h-[72px] px-3.5 py-3 rounded-[22px] border flex items-center justify-between gap-3 text-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] cursor-pointer dark:backdrop-blur-xl ${
+                          className={`relative overflow-hidden w-full min-h-[72px] px-3.5 py-3 rounded-[20px] border flex items-center justify-between gap-3 text-right transition-all duration-150 active:scale-[0.988] cursor-pointer ${
                             isSelected
-                              ? 'bg-[#EAF7F4] dark:bg-[#0E262B]/68 border-[#0D9488]/35 dark:border-[#2DD4BF]/45 shadow-[0_6px_20px_rgba(13,148,136,0.10)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(94,234,212,0.22)]'
+                              ? 'bg-[#181922] border-white/[0.24] shadow-[0_10px_26px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,255,255,0.14)]'
                               : isUnread
-                                ? 'bg-[#F0FAF7] dark:bg-[#0E1E28]/64 border-[#0D9488]/28 dark:border-[#2DD4BF]/38 shadow-[0_4px_16px_rgba(13,148,136,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(94,234,212,0.18)]'
-                                : 'bg-white/92 hover:bg-white dark:bg-[#0D101B]/52 dark:hover:bg-[#131727]/64 border-black/[0.06] dark:border-white/[0.11] hover:border-black/[0.10] dark:hover:border-white/[0.17] shadow-[0_3px_14px_rgba(15,23,42,0.04)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.09)]'
+                                ? 'bg-[#14151D] border-[#E8D5A8]/[0.26] shadow-[0_8px_22px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(232,213,168,0.14)]'
+                                : 'bg-[#101117] hover:bg-[#15161F] border-white/[0.07] hover:border-white/[0.15]'
                           }`}
                         >
-                          {/* Subtle Top Specular Hairline (VIP-tinted when partner has VIP) */}
+                          {/* Subtle Top Specular Hairline */}
                           <span
                             aria-hidden="true"
-                            className="hidden dark:block pointer-events-none absolute top-0 inset-x-5 h-px opacity-80"
+                            className="pointer-events-none absolute top-0 inset-x-5 h-px opacity-75"
                             style={{
                               background:
                                 partnerVip > 0
-                                  ? `linear-gradient(90deg, transparent, ${vipC1}99, ${vipC2}AA, transparent)`
-                                  : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent)',
+                                  ? `linear-gradient(90deg, transparent, ${vipC1}90, ${vipC2}95, transparent)`
+                                  : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent)',
                             }}
                           />
-                          {/* Quiet Ambient VIP Radial Glow behind avatar side */}
-                          {partnerVip > 0 && (
-                            <span
-                              aria-hidden="true"
-                              className="hidden dark:block pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full opacity-[0.18] blur-2xl"
-                              style={{
-                                background: `radial-gradient(circle, ${vipC1}, transparent 70%)`,
-                              }}
-                            />
-                          )}
 
                           <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
                             {/* 48px Avatar — Subtle VIP ring + clean online indicator */}
@@ -1391,10 +1363,10 @@ export const MessagesView: React.FC<{
                               <p
                                 className={`text-[12.5px] truncate mt-0.5 leading-snug ${
                                   isPartnerTyping
-                                    ? 'text-[#0D9488] dark:text-[#2DD4BF] font-bold'
+                                    ? 'text-[#E8D5A8] font-bold'
                                     : isUnread
-                                      ? 'text-[#181A22] dark:text-[#E6E9F2] font-semibold'
-                                      : 'text-[#686D7E] dark:text-[#98A0B8]'
+                                      ? 'text-[#ECEEF5] font-semibold'
+                                      : 'text-[#8E93A6]'
                                 }`}
                               >
                                 {isPartnerTyping
@@ -1411,15 +1383,15 @@ export const MessagesView: React.FC<{
                           <div className="relative z-10 flex flex-col items-end justify-center gap-1.5 shrink-0">
                             <div className="flex items-center gap-1">
                               {isPinned && (
-                                <span className="text-[#0D9488] dark:text-[#2DD4BF]" title="مثبتة">
+                                <span className="text-[#E8D5A8]" title="مثبتة">
                                   <SvgPin className="w-3 h-3" />
                                 </span>
                               )}
                               <span
                                 className={`text-[11px] tabular-nums ${
                                   isUnread
-                                    ? 'text-[#0D9488] dark:text-[#2DD4BF] font-bold'
-                                    : 'text-[#828798] dark:text-[#8E95AC]'
+                                    ? 'text-[#E8D5A8] font-bold'
+                                    : 'text-[#7A7E92]'
                                 }`}
                               >
                                 {formatTimeAgo(conv.updatedAt)}
@@ -1427,13 +1399,11 @@ export const MessagesView: React.FC<{
                             </div>
 
                             {isUnread ? (
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488] dark:bg-[#2DD4BF] shrink-0 shadow-[0_0_8px_rgba(45,212,191,0.6)]" aria-label="غير مقروءة" />
+                              <span className="w-2.5 h-2.5 rounded-full bg-[#E8D5A8] shrink-0" aria-label="غير مقروءة" />
                             ) : sentByMe ? (
                               <span
                                 className={`inline-flex items-center ${
-                                  isReadByPartner
-                                    ? 'text-[#0D9488] dark:text-[#2DD4BF]'
-                                    : 'text-[#828798]/75 dark:text-[#8E95AC]/70'
+                                  isReadByPartner ? 'text-[#F4F4F7]' : 'text-[#6E7387]'
                                 }`}
                                 aria-label={isReadByPartner ? 'تمت القراءة' : 'تم الإرسال'}
                               >

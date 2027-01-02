@@ -528,7 +528,7 @@ export function SegmentedTabs<T extends string>({
 }) {
   return (
     <div
-      className={`inline-flex items-center gap-1 bg-black/[0.05] dark:bg-[#13131C]/95 p-1 rounded-2xl border border-black/[0.07] dark:border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
+      className={`inline-flex items-center gap-1 bg-[#111218] p-1 rounded-2xl border border-white/[0.08] ${
         fullWidth ? 'w-full grid' : ''
       } ${className}`}
       style={fullWidth ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` } : undefined}
@@ -537,10 +537,10 @@ export function SegmentedTabs<T extends string>({
         const active = opt.id === value;
         const activeClass =
           accent === 'gold'
-            ? 'lux-gold-gradient text-black font-black shadow-[0_3px_12px_rgba(245,184,46,0.28)]'
+            ? 'bg-gradient-to-b from-[#F3E2B8] to-[#DEC284] text-[#09090D] font-black shadow-[0_4px_14px_rgba(0,0,0,0.4)]'
             : accent === 'surface'
-              ? 'bg-white text-[#0F766E] dark:bg-[#232332] dark:text-[#2DD4BF] font-black shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-              : 'lux-teal-gradient text-black font-black shadow-[0_3px_12px_rgba(45,212,191,0.26)]';
+              ? 'bg-white/[0.12] text-white font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+              : 'bg-[#F4F4F7] text-[#09090D] font-black shadow-[0_4px_14px_rgba(0,0,0,0.4)]';
 
         return (
           <button
@@ -548,7 +548,7 @@ export function SegmentedTabs<T extends string>({
             type="button"
             onClick={() => onChange(opt.id)}
             className={`min-h-[40px] px-3.5 rounded-xl text-xs whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
-              active ? activeClass : 'text-[#5C6070] hover:text-[#15161D] dark:text-[#9A9CAE] dark:hover:text-white font-bold'
+              active ? activeClass : 'text-[#8E93A6] hover:text-white font-bold'
             }`}
           >
             <span>{opt.label}</span>

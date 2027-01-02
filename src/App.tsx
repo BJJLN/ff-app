@@ -994,11 +994,11 @@ const AppContent: React.FC = () => {
               />
             </div>
             <div>
-              <span className="font-display text-2xl font-black tracking-widest lux-gold-text block leading-none">
+              <span className="font-display text-2xl font-black tracking-[0.22em] text-white block leading-none">
                 FFF
               </span>
-              <span className="text-[11px] font-semibold text-[#5C6070] dark:text-[#8E90A4]">
-                المدينة الصوتية والألعاب
+              <span className="text-[11px] font-semibold text-[#8E92A4] mt-0.5 block">
+                الصوت والمجتمع
               </span>
             </div>
           </div>
@@ -1038,7 +1038,7 @@ const AppContent: React.FC = () => {
             {canManageApp && (
               <SidebarItem
                 active={adminOpen}
-                icon={<ShieldCheck className="w-5 h-5 text-[#F5B82E]" />}
+                icon={<ShieldCheck className="w-5 h-5 text-[#E8D5A8]" />}
                 label="لوحة الإدارة"
                 onClick={() => setAdminOpen(true)}
               />
@@ -1048,7 +1048,7 @@ const AppContent: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleCenterAction()}
-            className="w-full min-h-[48px] rounded-2xl lux-teal-gradient text-black font-black text-sm inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(45,212,191,0.3),inset_0_1px_0_rgba(255,255,255,0.55)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+            className="w-full min-h-[48px] rounded-2xl bg-[#F4F4F7] hover:bg-white text-[#09090D] font-black text-sm inline-flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] active:scale-[0.98] transition-all cursor-pointer"
           >
             <Castle className="w-5 h-5" />
             <span>{activeRoom && roomMinimized ? 'العودة للغرفة' : 'دخول غرفتي'}</span>
@@ -1061,7 +1061,7 @@ const AppContent: React.FC = () => {
           <button
             type="button"
             onClick={() => handleSelectTab('me')}
-            className="w-full lux-surface lux-card-interactive rounded-2xl p-3 flex items-center gap-3 text-right hover:border-[#2DD4BF]/40 cursor-pointer"
+            className="w-full bg-[#111218] hover:bg-[#161822] border border-white/[0.08] hover:border-white/[0.18] rounded-2xl p-3 flex items-center gap-3 text-right transition-all cursor-pointer"
           >
             <GoldAvatar
               url={profile.avatarUrl}
@@ -1079,7 +1079,7 @@ const AppContent: React.FC = () => {
                 />
                 <VipBadge level={myVip} size="sm" />
               </div>
-              <p className="text-[11px] text-[#B47709] dark:text-[#F5B82E] font-bold tabular-nums mt-0.5">
+              <p className="text-[11px] text-[#E8D5A8] font-bold tabular-nums mt-0.5">
                 {formatNum(wallet?.balance ?? 0)} عملة
               </p>
             </div>
@@ -1198,12 +1198,12 @@ const AppContent: React.FC = () => {
         )}
       </div>
 
-      {/* Mobile 5-Item Bottom Bar — RTL Thumb-Zone Royal Glass */}
+      {/* Mobile 5-Item Bottom Bar — Obsidian Machined Glass */}
       <nav
         aria-label="التنقل السفلي"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 ios-gpu bg-[linear-gradient(180deg,rgba(18,18,21,0.9)_0%,rgba(10,10,12,0.97)_100%)] backdrop-blur-2xl backdrop-saturate-140 border-t border-white/[0.075] shadow-[0_-10px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] select-none"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 ios-gpu bg-[#09090D]/95 backdrop-blur-xl border-t border-white/[0.08] shadow-[0_-12px_32px_rgba(0,0,0,0.65)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] select-none"
       >
-        <div className="h-[66px] grid grid-cols-5 items-center relative">
+        <div className="h-[64px] grid grid-cols-5 items-center relative">
           <BottomTabBtn
             active={tab === 'rooms'}
             icon={<AudioLines className="w-5 h-5" />}
@@ -1217,27 +1217,23 @@ const AppContent: React.FC = () => {
             onClick={() => handleSelectTab('explore')}
           />
 
-          {/* Center Raised Royal Emblem Button */}
+          {/* Center Raised Machined Titanium Emblem Button */}
           <div className="flex flex-col items-center justify-center">
             <button
               type="button"
               onClick={() => void handleCenterAction()}
               aria-label={activeRoom && roomMinimized ? 'العودة للغرفة' : 'غرفتي'}
               disabled={openingMyRoom}
-              className="group relative -mt-3.5 min-w-[48px] min-h-[48px] w-[52px] h-[52px] rounded-full p-[2px] bg-gradient-to-tr from-[#2DD4BF] via-[#F5B82E] to-[#FB7185] shadow-[0_8px_22px_rgba(45,212,191,0.28),0_0_18px_rgba(245,184,46,0.24)] hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B82E] transition-all cursor-pointer disabled:opacity-70"
+              className="group relative -mt-3 min-w-[48px] min-h-[48px] w-[50px] h-[50px] rounded-full p-[1.5px] bg-gradient-to-b from-white/85 via-[#E8D5A8]/65 to-white/20 shadow-[0_8px_22px_rgba(0,0,0,0.7)] hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition-all cursor-pointer disabled:opacity-70"
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr from-[#2DD4BF]/35 via-[#F5B82E]/30 to-[#FB7185]/35 blur-md lux-center-orb-ring"
-              />
-              <div className="relative z-10 w-full h-full rounded-full bg-gradient-to-b from-[#232328] to-[#0D0D10] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center">
-                <Castle className="w-[23px] h-[23px] text-[#F3DBA2] drop-shadow-[0_1px_6px_rgba(229,185,92,0.42)] group-active:scale-95 transition-transform" />
+              <div className="relative z-10 w-full h-full rounded-full bg-gradient-to-b from-[#1E2028] to-[#0B0C10] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] flex items-center justify-center">
+                <Castle className="w-[21px] h-[21px] text-[#F4F4F7] group-active:scale-95 transition-transform" />
                 {activeRoom && (
-                  <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#2DD4BF] border-2 border-[#0D0D10] animate-pulse" />
+                  <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#E8D5A8] border-2 border-[#0B0C10]" />
                 )}
               </div>
             </button>
-            <span className="text-[10px] font-extrabold text-[#B47709] dark:text-[#F5DE9A] mt-0.5 leading-none">
+            <span className="text-[10px] font-extrabold text-[#D8D8E2] mt-0.5 leading-none">
               {activeRoom && roomMinimized ? 'مباشر' : 'غرفتي'}
             </span>
           </div>
@@ -1314,17 +1310,17 @@ const AppContent: React.FC = () => {
                 handleOpenConversation(liveDmAlert.convId, liveDmAlert.partnerName);
               }
             }}
-            className="pointer-events-auto rounded-2xl p-2.5 pr-3 bg-[#13131C]/95 backdrop-blur-2xl border border-[#2DD4BF]/40 text-white shadow-[0_16px_42px_rgba(0,0,0,0.56),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center gap-3 cursor-pointer animate-[sheetSlideUp_0.22s_cubic-bezier(0.16,1,0.3,1)]"
+            className="pointer-events-auto rounded-2xl p-2.5 pr-3 bg-[#111218]/96 backdrop-blur-xl border border-white/[0.14] text-white shadow-[0_18px_44px_rgba(0,0,0,0.62)] flex items-center gap-3 cursor-pointer animate-[sheetSlideUp_0.22s_cubic-bezier(0.16,1,0.3,1)]"
           >
             <GoldAvatar url={liveDmAlert.partnerAvatar} name={liveDmAlert.partnerName} size="sm" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#2DD4BF] shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E8D5A8] shrink-0" />
                 <p className="text-xs font-extrabold truncate">{liveDmAlert.partnerName}</p>
               </div>
-              <p className="text-[11.5px] text-white/80 truncate mt-0.5">{liveDmAlert.preview}</p>
+              <p className="text-[11.5px] text-white/75 truncate mt-0.5">{liveDmAlert.preview}</p>
             </div>
-            <span className="px-3 py-1.5 rounded-xl bg-[#2DD4BF]/18 border border-[#2DD4BF]/35 text-[#5EEAD4] text-[11px] font-black shrink-0">
+            <span className="px-3 py-1.5 rounded-xl bg-[#F4F4F7] text-[#09090D] text-[11px] font-black shrink-0">
               رد
             </span>
             <button
@@ -1372,23 +1368,21 @@ const AppContent: React.FC = () => {
                 }
               }
             }}
-            className={`pointer-events-auto rounded-2xl p-2.5 pr-3.5 backdrop-blur-2xl border shadow-[0_16px_42px_rgba(0,0,0,0.56),inset_0_1px_0_rgba(255,255,255,0.1)] flex items-center gap-3 cursor-pointer animate-[sheetSlideUp_0.22s_cubic-bezier(0.16,1,0.3,1)] ${
+            className={`pointer-events-auto rounded-2xl p-2.5 pr-3.5 backdrop-blur-xl border shadow-[0_18px_44px_rgba(0,0,0,0.62)] flex items-center gap-3 cursor-pointer animate-[sheetSlideUp_0.22s_cubic-bezier(0.16,1,0.3,1)] ${
               liveNotif.severity === 'critical' || liveNotif.type === 'security'
-                ? 'bg-[#281218]/95 border-[#FB7185]/50 text-white'
+                ? 'bg-[#211015]/96 border-[#FB7185]/45 text-white'
                 : liveNotif.type === 'warning'
-                ? 'bg-[#261E11]/95 border-[#F5B82E]/45 text-white'
-                : 'bg-[#13131C]/95 border-[#2DD4BF]/38 text-white'
+                ? 'bg-[#1D1810]/96 border-[#E8D5A8]/40 text-white'
+                : 'bg-[#111218]/96 border-white/[0.14] text-white'
             }`}
           >
             <span
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 liveNotif.severity === 'critical' || liveNotif.type === 'security'
-                  ? 'bg-[#E5484D]/25 text-[#FB7185]'
+                  ? 'bg-[#E5484D]/22 text-[#FB7185]'
                   : liveNotif.type === 'warning'
-                  ? 'bg-[#F5B82E]/22 text-[#FDE68A]'
-                  : liveNotif.type === 'room'
-                  ? 'bg-[#38BDF8]/20 text-[#7DD3FC]'
-                  : 'bg-[#2DD4BF]/20 text-[#5EEAD4]'
+                  ? 'bg-[#E8D5A8]/18 text-[#E8D5A8]'
+                  : 'bg-white/[0.08] text-[#F4F4F7]'
               }`}
             >
               {liveNotif.severity === 'critical' || liveNotif.type === 'security' ? (
@@ -1465,16 +1459,16 @@ const SidebarItem: React.FC<{
     type="button"
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    className={`w-full min-h-[46px] px-4 rounded-2xl flex items-center justify-between font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]/70 active:scale-[0.97] transition-all duration-200 ease-out cursor-pointer ${
+    className={`w-full min-h-[46px] px-4 rounded-2xl flex items-center justify-between font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer ${
       active
-        ? 'bg-gradient-to-l from-[#0D9488]/16 via-[#F5B82E]/[0.08] to-transparent dark:from-[#2DD4BF]/18 dark:via-[#F5B82E]/[0.08] dark:to-transparent text-[#0F766E] dark:text-[#5EEAD4] border border-[#0D9488]/30 dark:border-[#2DD4BF]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(94,234,212,0.18)]'
-        : 'text-[#5C6070] hover:text-[#15161D] hover:bg-black/[0.04] dark:text-[#9A9CAE] dark:hover:text-white dark:hover:bg-white/[0.05] border border-transparent'
+        ? 'bg-white/[0.09] text-white border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+        : 'text-[#8E92A4] hover:text-white hover:bg-white/[0.04] border border-transparent'
     }`}
   >
     <div className="flex items-center gap-3">
       <span
         className={`transition-transform duration-200 ease-out ${
-          active ? 'text-[#0D9488] dark:text-[#2DD4BF] scale-110' : ''
+          active ? 'text-[#F4F4F7] scale-105' : ''
         }`}
       >
         {icon}
@@ -1482,7 +1476,7 @@ const SidebarItem: React.FC<{
       <span>{label}</span>
     </div>
     {badge !== undefined && badge > 0 && (
-      <span className="px-2 py-0.5 rounded-full bg-[#E5484D] text-white text-[11px] font-black tabular-nums shadow-[0_2px_8px_rgba(229,72,77,0.4)]">
+      <span className="px-2 py-0.5 rounded-full bg-[#E5484D] text-white text-[11px] font-black tabular-nums">
         {badge > 99 ? '99+' : badge}
       </span>
     )}
@@ -1500,39 +1494,33 @@ const BottomTabBtn: React.FC<{
     type="button"
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    className={`relative min-w-[44px] min-h-[48px] h-full flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:text-[#0D9488] dark:focus-visible:text-[#2DD4BF] active:scale-[0.92] transition-all duration-200 ease-out cursor-pointer ${
-      active
-        ? 'text-[#0D9488] dark:text-[#2DD4BF]'
-        : 'text-[#6E7282] hover:text-[#15161D] dark:text-[#8E90A4] dark:hover:text-[#E4E4F0]'
+    className={`relative min-w-[44px] min-h-[48px] h-full flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:text-white active:scale-[0.92] transition-all duration-200 ease-out cursor-pointer ${
+      active ? 'text-white' : 'text-[#7E8294] hover:text-[#D4D6E2]'
     }`}
   >
     <div
       className={`relative px-3 py-1 rounded-2xl transition-all duration-200 ease-out ${
-        active
-          ? 'ios-icon-pop scale-105 bg-[#0D9488]/10 dark:bg-gradient-to-tr dark:from-[#2DD4BF]/16 dark:to-[#F5B82E]/12'
-          : 'scale-100'
+        active ? 'ios-icon-pop scale-105 bg-white/[0.09]' : 'scale-100'
       }`}
     >
       {icon}
       {badge !== undefined && badge > 0 && (
-        <span className="absolute -top-0.5 left-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E5484D] text-white text-[9.5px] font-black flex items-center justify-center tabular-nums shadow-[0_2px_8px_rgba(229,72,77,0.48)] ring-2 ring-[#0E0E11]">
+        <span className="absolute -top-0.5 left-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E5484D] text-white text-[9.5px] font-black flex items-center justify-center tabular-nums ring-2 ring-[#09090D]">
           {badge > 99 ? '99+' : badge}
         </span>
       )}
     </div>
     <span
       className={`text-[10.5px] font-extrabold leading-none transition-colors duration-200 ${
-        active ? 'text-[#0F766E] dark:text-[#F5DE9A]' : ''
+        active ? 'text-white' : ''
       }`}
     >
       {label}
     </span>
     <span
       aria-hidden="true"
-      className={`h-[2.5px] rounded-full bg-gradient-to-r from-[#2DD4BF] via-[#F5B82E] to-[#2DD4BF] transition-all duration-300 ios-spring ${
-        active
-          ? 'w-5 opacity-100 mt-0.5 shadow-[0_0_10px_rgba(245,184,46,0.5)]'
-          : 'w-0 opacity-0'
+      className={`h-[2px] rounded-full bg-white transition-all duration-250 ${
+        active ? 'w-4 opacity-90 mt-0.5' : 'w-0 opacity-0'
       }`}
     />
   </button>

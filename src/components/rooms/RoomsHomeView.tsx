@@ -73,7 +73,7 @@ const BANNER_SLIDES: RoomBannerSlide[] = [
     subtitle: 'غرف حية ومسابقات أسبوعية مع نخبة المضيفين',
     ctaLabel: 'انضم لأقوى Room',
     image: partyImg,
-    accentHex: '#2DD4BF',
+    accentHex: '#F4F4F7',
   },
   {
     id: 'challenges',
@@ -82,7 +82,7 @@ const BANNER_SLIDES: RoomBannerSlide[] = [
     subtitle: 'فعاليات صوتية وتحديات PK فورية مع جوائز يومية',
     ctaLabel: 'تصفح الفعاليات',
     image: diwaniyaBannerImg,
-    accentHex: '#F5B82E',
+    accentHex: '#E8D5A8',
   },
   {
     id: 'acoustic',
@@ -91,7 +91,7 @@ const BANNER_SLIDES: RoomBannerSlide[] = [
     subtitle: 'مايكات مفتوحة وجودة صوت نقية على مدار الساعة',
     ctaLabel: 'جلسات الطرب',
     image: acousticBannerImg,
-    accentHex: '#C084FC',
+    accentHex: '#D4D7E2',
   },
 ];
 
@@ -482,7 +482,7 @@ export const RoomsHomeView: React.FC<{
           setBannerIndex((prev) => (prev - 1 + BANNER_SLIDES.length) % BANNER_SLIDES.length);
         }
       }}
-      className="relative rounded-[22px] overflow-hidden border border-black/[0.08] dark:border-[#2DD4BF]/25 h-[126px] sm:h-[144px] bg-[#07080F] select-none shadow-[0_12px_30px_rgba(0,0,0,0.2)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(94,234,212,0.18)]"
+      className="relative rounded-[22px] overflow-hidden border border-white/[0.1] h-[132px] sm:h-[150px] bg-[#0B0C11] select-none shadow-[0_14px_34px_rgba(0,0,0,0.56),inset_0_1px_0_rgba(255,255,255,0.12)]"
     >
       {BANNER_SLIDES.map((slide, idx) => (
         <img
@@ -500,11 +500,11 @@ export const RoomsHomeView: React.FC<{
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-l from-[#06070D]/96 via-[#0A0C16]/82 to-[#06070D]/32"
+        className="absolute inset-0 bg-gradient-to-l from-[#09090D]/96 via-[#0C0D13]/82 to-[#09090D]/36"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#2DD4BF]/55 to-transparent"
+        className="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
       />
 
       <div className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-5">
@@ -519,7 +519,7 @@ export const RoomsHomeView: React.FC<{
             <h2 className="font-display text-base sm:text-xl font-black text-white leading-snug text-balance truncate mt-0.5">
               {activeSlide.title}
             </h2>
-            <p className="text-[11.5px] sm:text-xs text-[#B9C0D2] line-clamp-1 mt-0.5">
+            <p className="text-[11.5px] sm:text-xs text-[#AEB3C4] line-clamp-1 mt-0.5">
               {activeSlide.subtitle}
             </p>
           </div>
@@ -551,7 +551,7 @@ export const RoomsHomeView: React.FC<{
                   style={{
                     width: bannerIndex === idx ? '20px' : '6px',
                     backgroundColor:
-                      bannerIndex === idx ? activeSlide.accentHex : 'rgba(255,255,255,0.38)',
+                      bannerIndex === idx ? activeSlide.accentHex : 'rgba(255,255,255,0.32)',
                   }}
                 />
               </button>
@@ -575,9 +575,9 @@ export const RoomsHomeView: React.FC<{
         ] as const);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0D] pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12">
-      {/* 1. Compact Single-Row Sticky Header (<= 56px, well under 15% mobile cap) */}
-      <header className="sticky top-0 z-30 lux-glass border-b border-black/[0.07] dark:border-white/[0.08] pt-[env(safe-area-inset-top)]">
+    <div className="min-h-screen bg-[#09090D] pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12">
+      {/* 1. Compact Single-Row Sticky Header (<= 56px, Flagship Obsidian Glass) */}
+      <header className="sticky top-0 z-30 bg-[#09090D]/90 backdrop-blur-xl border-b border-white/[0.07] pt-[env(safe-area-inset-top)]">
         <div className="max-w-6xl mx-auto px-4 h-[56px] flex items-center justify-between gap-3">
           <div ref={modeNavRef} className="relative flex items-center gap-6 h-full">
             <button
@@ -586,8 +586,8 @@ export const RoomsHomeView: React.FC<{
               onClick={() => setMode('popular')}
               className={`min-h-[44px] px-1 font-display transition-colors cursor-pointer whitespace-nowrap flex items-center ${
                 mode === 'popular'
-                  ? 'text-[21px] font-black text-[#15161D] dark:text-white'
-                  : 'text-[17px] font-bold text-[#6E7282] hover:text-[#15161D] dark:text-[#7C7E92] dark:hover:text-white/85'
+                  ? 'text-[20px] font-black text-white'
+                  : 'text-[16.5px] font-bold text-[#7A7E90] hover:text-white/85'
               }`}
             >
               الأكثر
@@ -598,15 +598,15 @@ export const RoomsHomeView: React.FC<{
               onClick={() => setMode('my_rooms')}
               className={`min-h-[44px] px-1 font-display transition-colors cursor-pointer whitespace-nowrap flex items-center ${
                 mode === 'my_rooms'
-                  ? 'text-[21px] font-black text-[#15161D] dark:text-white'
-                  : 'text-[17px] font-bold text-[#6E7282] hover:text-[#15161D] dark:text-[#7C7E92] dark:hover:text-white/85'
+                  ? 'text-[20px] font-black text-white'
+                  : 'text-[16.5px] font-bold text-[#7A7E90] hover:text-white/85'
               }`}
             >
               غرفي
             </button>
             <span
               aria-hidden="true"
-              className="absolute bottom-0 left-0 h-[3px] rounded-full bg-gradient-to-r from-[#0D9488] to-[#14B8A6] dark:from-[#2DD4BF] dark:to-[#F5B82E] shadow-[0_0_10px_rgba(45,212,191,0.42)] transition-all duration-300 ease-out pointer-events-none"
+              className="absolute bottom-0 left-0 h-[2.5px] rounded-full bg-white transition-all duration-300 ease-out pointer-events-none"
               style={{
                 width: `${modeIndicator.width}px`,
                 transform: `translateX(${modeIndicator.left}px)`,
@@ -621,28 +621,28 @@ export const RoomsHomeView: React.FC<{
                 onClick={() => setQuickAdminOpen(true)}
                 aria-label="أدوات الإدارة السريعة"
                 title="أدوات الإدارة السريعة"
-                className="w-[44px] h-[44px] rounded-2xl border border-[#B47709]/30 bg-[#F5B82E]/12 text-[#92580A] hover:bg-[#F5B82E]/20 dark:border-amber-400/35 dark:bg-amber-400/14 dark:text-amber-300 dark:hover:bg-amber-400/22 flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+                className="w-[42px] h-[42px] rounded-2xl border border-[#E8D5A8]/28 bg-[#E8D5A8]/[0.08] text-[#E8D5A8] hover:bg-[#E8D5A8]/[0.15] flex items-center justify-center active:scale-95 transition-all cursor-pointer"
               >
-                <ShieldCheck className="w-[19px] h-[19px]" />
+                <ShieldCheck className="w-[18px] h-[18px]" />
               </button>
             )}
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="بحث عن غرفة"
-              className={`w-[44px] h-[44px] rounded-2xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer ${
+              className={`w-[42px] h-[42px] rounded-2xl border flex items-center justify-center active:scale-95 transition-all cursor-pointer ${
                 searchOpen
-                  ? 'bg-[#0D9488]/12 border-[#0D9488]/40 text-[#0F766E] dark:bg-[#2DD4BF]/16 dark:border-[#2DD4BF]/45 dark:text-[#2DD4BF]'
-                  : 'bg-black/[0.04] border-black/[0.08] text-[#2D303A] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:border-white/[0.11] dark:text-white/90 dark:hover:bg-white/[0.1]'
+                  ? 'bg-white/[0.14] border-white/[0.28] text-white'
+                  : 'bg-white/[0.05] border-white/[0.09] text-white/85 hover:bg-white/[0.1]'
               }`}
             >
-              <Search className="w-[19px] h-[19px]" />
+              <Search className="w-[18px] h-[18px]" />
             </button>
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
               aria-label="إنشاء غرفة"
-              className="min-h-[44px] px-3.5 rounded-2xl bg-[#0D9488]/12 border border-[#0D9488]/35 text-[#0F766E] hover:bg-[#0D9488]/18 dark:bg-[#2DD4BF]/16 dark:border-[#2DD4BF]/45 dark:text-[#2DD4BF] dark:hover:bg-[#2DD4BF]/24 inline-flex items-center gap-1.5 text-xs font-extrabold active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              className="min-h-[42px] px-3.5 rounded-2xl bg-[#F4F4F7] hover:bg-white text-[#09090D] inline-flex items-center gap-1.5 text-xs font-black active:scale-95 transition-all cursor-pointer whitespace-nowrap shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
             >
               <Plus className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">غرفة جديدة</span>
@@ -659,31 +659,31 @@ export const RoomsHomeView: React.FC<{
           <div className="overflow-hidden">
             <div className="max-w-6xl mx-auto px-4 pt-1 pb-3 space-y-2">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#7C8090] dark:text-[#9A9CAE] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#8E92A4] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                   placeholder="ابحث باسم الغرفة أو رقم الـ ID أو المضيف..."
-                  className="w-full h-[46px] bg-white dark:bg-[#13131C] border border-black/[0.09] dark:border-white/[0.1] focus:border-[#0D9488]/60 dark:focus:border-[#2DD4BF]/70 rounded-2xl pr-11 pl-12 text-sm text-[#15161D] dark:text-white placeholder:text-[#7C8090] dark:placeholder:text-[#7E8094] outline-none transition-all"
+                  className="w-full h-[46px] bg-[#12131A] border border-white/[0.1] focus:border-white/[0.3] rounded-2xl pr-11 pl-12 text-sm text-white placeholder:text-[#7A7E90] outline-none transition-all"
                 />
                 {searchText && (
                   <button
                     type="button"
                     onClick={() => setSearchText('')}
                     aria-label="مسح البحث"
-                    className="absolute left-0.5 top-1/2 -translate-y-1/2 w-[44px] h-[44px] rounded-full text-[#5C6070] hover:text-[#15161D] dark:text-[#9A9CAE] dark:hover:text-white flex items-center justify-center cursor-pointer"
+                    className="absolute left-0.5 top-1/2 -translate-y-1/2 w-[44px] h-[44px] rounded-full text-[#8E92A4] hover:text-white flex items-center justify-center cursor-pointer"
                   >
-                    <span className="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/[0.08] flex items-center justify-center">
+                    <span className="w-6 h-6 rounded-full bg-white/[0.08] flex items-center justify-center">
                       <X className="w-3.5 h-3.5" />
                     </span>
                   </button>
                 )}
               </div>
-              <div className="flex items-center justify-between px-1 text-[11px] font-bold text-[#5C6070] dark:text-[#9A9CAE] tabular-nums">
+              <div className="flex items-center justify-between px-1 text-[11px] font-bold text-[#8E92A4] tabular-nums">
                 <span>{formatNum(filteredRooms.length)} غرفة</span>
                 {searchText.trim() && (
-                  <span className="text-[#0F766E] dark:text-[#2DD4BF]">نتائج البحث الفوري</span>
+                  <span className="text-white">نتائج البحث الفوري</span>
                 )}
               </div>
             </div>
@@ -691,10 +691,10 @@ export const RoomsHomeView: React.FC<{
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 pt-3.5 space-y-4">
-        {/* 2. Single Lightweight Filter & Category Strip (Scrolls naturally, zero sticky crowding) */}
+      <main className="max-w-6xl mx-auto px-4 pt-4 space-y-4">
+        {/* 2. Single Lightweight Filter & Category Strip */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-black/[0.045] dark:bg-[#13131C] border border-black/[0.07] dark:border-white/[0.08] shrink-0">
+          <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-[#111218] border border-white/[0.08] shrink-0">
             {subTabs.map((item) => {
               const active = mode === 'popular' ? popSubTab === item.id : mySubTab === item.id;
               return (
@@ -710,8 +710,8 @@ export const RoomsHomeView: React.FC<{
                   }}
                   className={`min-h-[36px] px-3.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
                     active
-                      ? 'bg-white text-[#15161D] shadow-sm dark:bg-[#222232] dark:text-white'
-                      : 'text-[#5C6070] hover:text-[#15161D] dark:text-[#9A9CAE] dark:hover:text-white'
+                      ? 'bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                      : 'text-[#8E92A4] hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -725,8 +725,8 @@ export const RoomsHomeView: React.FC<{
             onClick={() => setCategoryPickerOpen(true)}
             className={`min-h-[44px] px-3.5 rounded-2xl border inline-flex items-center gap-1.5 text-xs font-extrabold shrink-0 whitespace-nowrap active:scale-[0.98] transition-colors cursor-pointer ${
               selectedCategory !== 'الكل'
-                ? 'bg-[#0D9488]/10 border-[#0D9488]/40 text-[#0F766E] dark:bg-[#2DD4BF]/14 dark:border-[#2DD4BF]/50 dark:text-[#2DD4BF]'
-                : 'bg-white border-black/[0.08] text-[#2D303A] hover:border-black/20 dark:bg-[#13131C] dark:border-white/[0.08] dark:text-white/90 dark:hover:border-white/20'
+                ? 'bg-white/[0.12] border-white/[0.26] text-white'
+                : 'bg-[#111218] border-white/[0.08] text-white/85 hover:border-white/[0.2]'
             }`}
           >
             <Filter className="w-3.5 h-3.5 shrink-0" />
@@ -737,7 +737,7 @@ export const RoomsHomeView: React.FC<{
             type="button"
             onClick={() => setLeaderboardOpen(true)}
             aria-label="المتصدرين"
-            className="min-h-[44px] px-3.5 rounded-2xl bg-white dark:bg-[#13131C] border border-[#B47709]/25 hover:border-[#B47709]/45 text-[#92580A] dark:border-[#F5B82E]/25 dark:hover:border-[#F5B82E]/50 dark:text-[#F5B82E] inline-flex items-center gap-1.5 text-xs font-extrabold shrink-0 whitespace-nowrap active:scale-[0.98] transition-colors cursor-pointer"
+            className="min-h-[44px] px-3.5 rounded-2xl bg-[#111218] border border-[#E8D5A8]/[0.22] hover:border-[#E8D5A8]/[0.42] text-[#E8D5A8] inline-flex items-center gap-1.5 text-xs font-extrabold shrink-0 whitespace-nowrap active:scale-[0.98] transition-colors cursor-pointer"
           >
             <Trophy className="w-3.5 h-3.5 shrink-0" />
             <span>المتصدرين</span>
@@ -747,20 +747,20 @@ export const RoomsHomeView: React.FC<{
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-[44px] px-3 rounded-2xl bg-black/[0.045] border border-black/[0.09] hover:bg-black/[0.08] text-[#2D303A] dark:bg-white/[0.06] dark:border-white/[0.12] dark:hover:bg-white/[0.1] dark:text-[#E4E4EC] inline-flex items-center gap-1.5 text-xs font-bold shrink-0 whitespace-nowrap active:scale-[0.98] transition-colors cursor-pointer"
+              className="min-h-[44px] px-3 rounded-2xl bg-white/[0.06] border border-white/[0.11] hover:bg-white/[0.1] text-[#E4E4EC] inline-flex items-center gap-1.5 text-xs font-bold shrink-0 whitespace-nowrap active:scale-[0.98] transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+              <RotateCcw className="w-3.5 h-3.5 text-white" />
               <span>مسح</span>
             </button>
           )}
         </div>
 
-        {/* 3. Personal Room Quick Broadcast Card — Obsidian Neon Edition */}
+        {/* 3. Personal Room Quick Broadcast Card — Flagship Obsidian & Platinum */}
         {myPersonalRoom && (
           <button
             type="button"
             onClick={() => void handleOpenRoom(myPersonalRoom)}
-            className="group relative overflow-hidden w-full obsidian-overlay-card rounded-[22px] p-3.5 sm:px-4 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4 text-right hover:border-[#2DD4BF]/55 hover:shadow-[0_18px_46px_rgba(0,0,0,0.78),0_0_28px_rgba(45,212,191,0.16),inset_0_1px_0_rgba(94,234,212,0.32)] active:scale-[0.988] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]/70 transition-all duration-200 cursor-pointer"
+            className="group relative overflow-hidden w-full rounded-[22px] p-3.5 sm:px-4 sm:py-4 bg-gradient-to-l from-[#171822] via-[#12131A] to-[#0E0F15] border border-white/[0.11] hover:border-white/[0.24] flex items-center justify-between gap-3 sm:gap-4 text-right shadow-[0_14px_32px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.12)] active:scale-[0.988] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 transition-all duration-200 cursor-pointer"
           >
             {/* Subtle Ambient Cover Texture Faded Into Obsidian */}
             {personalCoverUrl && !personalCoverFailed && (
@@ -772,24 +772,20 @@ export const RoomsHomeView: React.FC<{
                 decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setPersonalCoverFailed(true)}
-                className="pointer-events-none absolute inset-y-0 right-0 w-3/5 h-full object-cover opacity-[0.22] blur-[1px] [mask-image:linear-gradient(to_left,black_15%,transparent_100%)] group-hover:opacity-[0.3] group-hover:scale-105 transition-all duration-300"
+                className="pointer-events-none absolute inset-y-0 right-0 w-3/5 h-full object-cover opacity-[0.18] [mask-image:linear-gradient(to_left,black_15%,transparent_100%)] group-hover:opacity-[0.26] group-hover:scale-105 transition-all duration-300"
               />
             )}
 
-            {/* Refined Top Dual-Tone Neon Hairline */}
+            {/* Refined Top Champagne-Silver Hairline */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#2DD4BF]/70 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-10 right-8 w-28 h-20 rounded-full bg-[#2DD4BF]/14 blur-2xl group-hover:bg-[#2DD4BF]/22 transition-colors"
+              className="pointer-events-none absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#E8D5A8]/55 to-transparent opacity-75 group-hover:opacity-100 transition-opacity"
             />
 
             {/* Room Identity Cluster */}
             <div className="relative z-10 flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-              <div className="relative w-[54px] h-[54px] sm:w-[58px] sm:h-[58px] rounded-[18px] p-[1.5px] bg-gradient-to-br from-[#5EEAD4]/80 via-[#2DD4BF]/35 to-[#F5B82E]/50 shadow-[0_8px_20px_rgba(0,0,0,0.52),0_0_16px_rgba(45,212,191,0.16)] shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
-                <div className="w-full h-full rounded-[16.5px] overflow-hidden bg-gradient-to-br from-[#122026] via-[#0B0E17] to-[#08090F] flex items-center justify-center">
+              <div className="relative w-[54px] h-[54px] sm:w-[58px] sm:h-[58px] rounded-[18px] p-[1.5px] bg-gradient-to-b from-white/65 via-[#E8D5A8]/45 to-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.52)] shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
+                <div className="w-full h-full rounded-[16.5px] overflow-hidden bg-gradient-to-b from-[#1D1F2A] to-[#0B0C11] flex items-center justify-center">
                   {personalCoverUrl && !personalCoverFailed ? (
                     <img
                       src={personalCoverUrl}
@@ -801,26 +797,26 @@ export const RoomsHomeView: React.FC<{
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <AudioLines className="w-6 h-6 text-[#5EEAD4]" />
+                    <AudioLines className="w-6 h-6 text-[#F4F4F7]" />
                   )}
                 </div>
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-1 -left-1 w-5 h-5 rounded-lg bg-[#070B12]/95 border border-[#2DD4BF]/55 text-[#5EEAD4] flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+                  className="absolute -bottom-1 -left-1 w-5 h-5 rounded-lg bg-[#09090D] border border-white/[0.22] text-[#E8D5A8] flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
                 >
                   <Radio className="w-2.5 h-2.5" />
                 </span>
               </div>
 
               <div className="min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#5EEAD4] tracking-wide leading-none">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#E8D5A8] tracking-wide leading-none">
                   <AudioLines className="w-3 h-3 shrink-0" />
                   <span>غرفتك الشخصية</span>
                 </span>
                 <p className="font-display font-black text-[15px] sm:text-base text-white truncate leading-snug mt-1">
                   {formatRoomDisplayTitle(myPersonalRoom.title)}
                 </p>
-                <p className="text-[11.5px] font-semibold text-[#9BA6B8] mt-0.5 truncate tabular-nums">
+                <p className="text-[11.5px] font-semibold text-[#9499AC] mt-0.5 truncate tabular-nums">
                   <span>ID {formatShortRoomId(myPersonalRoom.id)}</span>
                   <span className="mx-1.5 text-white/25" aria-hidden="true">·</span>
                   <span>{formatNum(myPersonalRoom.memberCount || 0)} متواجد</span>
@@ -829,7 +825,7 @@ export const RoomsHomeView: React.FC<{
             </div>
 
             {/* Primary Broadcast Action */}
-            <span className="relative z-10 min-h-[42px] px-3.5 sm:px-4 rounded-[14px] lux-teal-gradient text-[#041514] text-xs font-black inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap shadow-[0_8px_20px_rgba(45,212,191,0.28),inset_0_1px_0_rgba(255,255,255,0.6)] group-hover:brightness-105 transition-all">
+            <span className="relative z-10 min-h-[42px] px-3.5 sm:px-4 rounded-[14px] bg-[#F4F4F7] group-hover:bg-white text-[#09090D] text-xs font-black inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap shadow-[0_8px_20px_rgba(0,0,0,0.42)] transition-all">
               <Radio className="w-3.5 h-3.5 shrink-0" />
               <span>ابدأ البث</span>
               <ChevronLeft className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" />
@@ -839,12 +835,12 @@ export const RoomsHomeView: React.FC<{
 
         {/* 4. Active Rooms Section — Clean Editorial Rhythm */}
         <section className="space-y-3.5 pt-1">
-          <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-black/[0.07] dark:border-white/[0.07]">
+          <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/[0.07]">
             <div className="flex items-baseline gap-2 min-w-0">
-              <h2 className="font-display text-[15px] sm:text-base font-black text-[#15161D] dark:text-white truncate">
+              <h2 className="font-display text-[15px] sm:text-base font-black text-white truncate">
                 {sectionHeading}
               </h2>
-              <span className="text-xs font-bold text-[#6B7080] dark:text-[#8E96AB] tabular-nums shrink-0">
+              <span className="text-xs font-bold text-[#8E93A6] tabular-nums shrink-0">
                 <span aria-hidden="true" className="ml-1.5 opacity-45">·</span>
                 {formatNum(filteredRooms.length)} غرفة
               </span>
@@ -855,13 +851,13 @@ export const RoomsHomeView: React.FC<{
                 type="button"
                 disabled={joiningId !== null}
                 onClick={() => void handleOpenRoom(quickJoinTarget)}
-                className="min-h-[38px] px-3.5 rounded-xl bg-[#0D9488]/10 border border-[#0D9488]/28 text-[#0F766E] hover:bg-[#0D9488]/16 dark:bg-[#0E1820] dark:border-[#2DD4BF]/35 dark:text-[#5EEAD4] dark:hover:border-[#2DD4BF]/60 dark:hover:bg-[#112028] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                className="min-h-[38px] px-3.5 rounded-xl bg-white/[0.06] border border-white/[0.12] text-[#F4F4F7] hover:border-white/[0.26] hover:bg-white/[0.1] text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
               >
-                <Radio className="w-3.5 h-3.5 shrink-0" />
+                <Radio className="w-3.5 h-3.5 shrink-0 text-[#E8D5A8]" />
                 <span>دخول سريع</span>
               </button>
             ) : !loading && !error ? (
-              <span className="text-[11px] font-semibold text-[#6B7080] dark:text-[#7E859A] shrink-0">
+              <span className="text-[11px] font-semibold text-[#7E859A] shrink-0">
                 {mode === 'popular' ? 'مرتبة حسب التفاعل' : 'تحديث مباشر'}
               </span>
             ) : null}
@@ -967,21 +963,21 @@ export const RoomsHomeView: React.FC<{
       >
         <form onSubmit={handleCreateRoom} className="space-y-4">
           {/* Simple Live Preview Card */}
-          <div className="rounded-2xl lux-surface border-[#0D9488]/25 dark:border-[#2DD4BF]/25 p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[#12131A] border border-white/[0.1] p-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-12 h-12 rounded-2xl bg-[#0D9488]/12 dark:bg-[#2DD4BF]/15 border border-[#0D9488]/25 dark:border-[#2DD4BF]/30 flex items-center justify-center shrink-0 text-[#0D9488] dark:text-[#2DD4BF]">
+              <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center shrink-0 text-[#F4F4F7]">
                 <AudioLines className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-extrabold text-[#15161D] dark:text-white truncate">
+                <p className="text-sm font-extrabold text-white truncate">
                   {newTitle.trim() || 'اسم غرفتك سيظهر هنا'}
                 </p>
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F766E] dark:text-[#2DD4BF] mt-0.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#9A9CAE] mt-0.5">
                   <span>{newCategory}</span>
                   {newPassword.trim() && (
                     <>
-                      <span className="text-black/20 dark:text-white/25">·</span>
-                      <span className="inline-flex items-center gap-1 text-[#B47709] dark:text-[#F5B82E]">
+                      <span className="text-white/25">·</span>
+                      <span className="inline-flex items-center gap-1 text-[#E8D5A8]">
                         <Lock className="w-3 h-3" />
                         <span>مقفلة</span>
                       </span>
@@ -990,13 +986,13 @@ export const RoomsHomeView: React.FC<{
                 </div>
               </div>
             </div>
-            <span className="text-[10px] font-bold text-[#5C6070] dark:text-[#9A9CAE] shrink-0">
+            <span className="text-[10px] font-bold text-[#7A7E90] shrink-0">
               معاينة
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#5C6070] dark:text-[#9A9CAE] mb-1.5">
+            <label className="block text-xs font-bold text-[#9A9CAE] mb-1.5">
               اسم الغرفة
             </label>
             <input
@@ -1005,13 +1001,13 @@ export const RoomsHomeView: React.FC<{
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="مثال: رويال الرياض"
-              className="w-full min-h-[48px] bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.1] dark:border-white/[0.1] focus:border-[#0D9488] dark:focus:border-[#2DD4BF] rounded-2xl px-4 text-sm text-[#15161D] dark:text-white placeholder:text-[#8C90A0] dark:placeholder:text-[#7E8094] outline-none transition-colors"
+              className="w-full min-h-[48px] bg-[#13141C] border border-white/[0.1] focus:border-white/[0.32] rounded-2xl px-4 text-sm text-white placeholder:text-[#7E8094] outline-none transition-colors"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#5C6070] dark:text-[#9A9CAE] mb-2">
+            <label className="block text-xs font-bold text-[#9A9CAE] mb-2">
               التصنيف
             </label>
             <div className="flex flex-wrap gap-2">
@@ -1022,8 +1018,8 @@ export const RoomsHomeView: React.FC<{
                   onClick={() => setNewCategory(cat)}
                   className={`min-h-[44px] px-4 rounded-2xl text-xs font-extrabold transition-all active:scale-[0.98] cursor-pointer ${
                     newCategory === cat
-                      ? 'lux-teal-gradient text-black shadow-[0_4px_14px_rgba(45,212,191,0.28)]'
-                      : 'bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.08] dark:border-white/[0.08] text-[#5C6070] dark:text-[#9A9CAE] hover:text-[#15161D] dark:hover:text-white'
+                      ? 'bg-[#F4F4F7] text-[#09090D] shadow-[0_6px_16px_rgba(0,0,0,0.4)]'
+                      : 'bg-[#13141C] border border-white/[0.08] text-[#9A9CAE] hover:text-white'
                   }`}
                 >
                   {cat}
@@ -1033,7 +1029,7 @@ export const RoomsHomeView: React.FC<{
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#5C6070] dark:text-[#9A9CAE] mb-1.5">
+            <label className="block text-xs font-bold text-[#9A9CAE] mb-1.5">
               وصف الغرفة
             </label>
             <textarea
@@ -1042,12 +1038,12 @@ export const RoomsHomeView: React.FC<{
               value={newAnnouncement}
               onChange={(e) => setNewAnnouncement(e.target.value)}
               placeholder="مرحباً بالجميع..."
-              className="w-full bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.1] dark:border-white/[0.1] focus:border-[#0D9488] dark:focus:border-[#2DD4BF] rounded-2xl p-3.5 text-sm text-[#15161D] dark:text-white placeholder:text-[#8C90A0] dark:placeholder:text-[#7E8094] outline-none resize-none transition-colors"
+              className="w-full bg-[#13141C] border border-white/[0.1] focus:border-white/[0.32] rounded-2xl p-3.5 text-sm text-white placeholder:text-[#7E8094] outline-none resize-none transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#5C6070] dark:text-[#9A9CAE] mb-1.5">
+            <label className="block text-xs font-bold text-[#9A9CAE] mb-1.5">
               كلمة مرور الغرفة (اختياري — 4 إلى 12 حرفاً)
             </label>
             <input
@@ -1056,19 +1052,19 @@ export const RoomsHomeView: React.FC<{
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="اتركه فارغاً لغرفة عامة"
-              className="w-full min-h-[48px] bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.1] dark:border-white/[0.1] focus:border-[#0D9488] dark:focus:border-[#2DD4BF] rounded-2xl px-4 text-sm text-[#15161D] dark:text-white placeholder:text-[#8C90A0] dark:placeholder:text-[#7E8094] outline-none transition-colors"
+              className="w-full min-h-[48px] bg-[#13141C] border border-white/[0.1] focus:border-white/[0.32] rounded-2xl px-4 text-sm text-white placeholder:text-[#7E8094] outline-none transition-colors"
             />
           </div>
 
-          <label className="min-h-[48px] flex items-center justify-between bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl px-4 py-3 cursor-pointer">
-            <span className="text-sm font-bold text-[#15161D] dark:text-white">
+          <label className="min-h-[48px] flex items-center justify-between bg-[#13141C] border border-white/[0.08] rounded-2xl px-4 py-3 cursor-pointer">
+            <span className="text-sm font-bold text-white">
               إبراز في تبويب «الأكثر»
             </span>
             <input
               type="checkbox"
               checked={newFeatured}
               onChange={(e) => setNewFeatured(e.target.checked)}
-              className="w-5 h-5 accent-[#0D9488] dark:accent-[#2DD4BF]"
+              className="w-5 h-5 accent-[#E8D5A8]"
             />
           </label>
 
@@ -1116,13 +1112,13 @@ export const RoomsHomeView: React.FC<{
         }
       >
         <div className="space-y-4">
-          <div className="rounded-2xl lux-surface p-3.5 flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-[#F5B82E]/15 text-[#B47709] dark:text-[#F5B82E] flex items-center justify-center shrink-0">
+          <div className="rounded-2xl bg-[#13141C] border border-white/[0.08] p-3.5 flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-[#E8D5A8]/14 text-[#E8D5A8] flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5" />
             </span>
-            <p className="text-sm text-[#5C6070] dark:text-[#A1A3B4]">
+            <p className="text-sm text-[#A1A3B4]">
               أدخل كلمة مرور غرفة{' '}
-              <strong className="text-[#15161D] dark:text-white">{passwordModalRoom?.title}</strong>
+              <strong className="text-white">{passwordModalRoom?.title}</strong>
             </p>
           </div>
           <input
@@ -1131,7 +1127,7 @@ export const RoomsHomeView: React.FC<{
             value={passwordInput}
             onChange={(e) => setPasswordInput(e.target.value)}
             placeholder="أدخل كلمة المرور..."
-            className="w-full min-h-[48px] bg-black/[0.04] dark:bg-[#1C1C28] border border-black/[0.1] dark:border-white/[0.1] focus:border-[#0D9488] dark:focus:border-[#2DD4BF] rounded-2xl px-4 text-sm text-[#15161D] dark:text-white placeholder:text-[#8C90A0] dark:placeholder:text-[#7E8094] outline-none transition-colors"
+            className="w-full min-h-[48px] bg-[#13141C] border border-white/[0.1] focus:border-white/[0.32] rounded-2xl px-4 text-sm text-white placeholder:text-[#7E8094] outline-none transition-colors"
           />
         </div>
       </BottomSheetModal>
