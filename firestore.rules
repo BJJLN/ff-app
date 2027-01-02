@@ -926,17 +926,17 @@ service cloud.firestore {
         && data.roundId is int && data.roundId >= 0
         && data.bets is map
         && data.bets.keys().hasOnly(['corn', 'tomato', 'pepper', 'carrot', 'shrimp', 'goat', 'fish', 'chicken'])
-        && (!('corn' in data.bets) || (data.bets.corn is int && data.bets.corn >= 0 && data.bets.corn <= 10000000))
-        && (!('tomato' in data.bets) || (data.bets.tomato is int && data.bets.tomato >= 0 && data.bets.tomato <= 10000000))
-        && (!('pepper' in data.bets) || (data.bets.pepper is int && data.bets.pepper >= 0 && data.bets.pepper <= 10000000))
-        && (!('carrot' in data.bets) || (data.bets.carrot is int && data.bets.carrot >= 0 && data.bets.carrot <= 10000000))
-        && (!('shrimp' in data.bets) || (data.bets.shrimp is int && data.bets.shrimp >= 0 && data.bets.shrimp <= 10000000))
-        && (!('goat' in data.bets) || (data.bets.goat is int && data.bets.goat >= 0 && data.bets.goat <= 10000000))
-        && (!('fish' in data.bets) || (data.bets.fish is int && data.bets.fish >= 0 && data.bets.fish <= 10000000))
-        && (!('chicken' in data.bets) || (data.bets.chicken is int && data.bets.chicken >= 0 && data.bets.chicken <= 10000000))
-        && data.totalBet is int && data.totalBet >= 0 && data.totalBet <= 10000000
+        && (!('corn' in data.bets) || (data.bets.corn is int && data.bets.corn >= 0))
+        && (!('tomato' in data.bets) || (data.bets.tomato is int && data.bets.tomato >= 0))
+        && (!('pepper' in data.bets) || (data.bets.pepper is int && data.bets.pepper >= 0))
+        && (!('carrot' in data.bets) || (data.bets.carrot is int && data.bets.carrot >= 0))
+        && (!('shrimp' in data.bets) || (data.bets.shrimp is int && data.bets.shrimp >= 0))
+        && (!('goat' in data.bets) || (data.bets.goat is int && data.bets.goat >= 0))
+        && (!('fish' in data.bets) || (data.bets.fish is int && data.bets.fish >= 0))
+        && (!('chicken' in data.bets) || (data.bets.chicken is int && data.bets.chicken >= 0))
+        && data.totalBet is int && data.totalBet >= 0
         && data.lastWinRoundId is int && data.lastWinRoundId >= 0
-        && data.lastWinAmount is int && data.lastWinAmount >= 0 && data.lastWinAmount <= 50000000
+        && data.lastWinAmount is int && data.lastWinAmount >= 0
         && data.lastWinOutcome is string && data.lastWinOutcome.size() <= 24
         && data.lastWinOutcome in ['', 'corn', 'tomato', 'pepper', 'carrot', 'shrimp', 'goat', 'fish', 'chicken', 'salata', 'pizza']
         && data.updatedAt == request.time;

@@ -156,6 +156,106 @@ function formatSignedCoins(value: number): string {
   return '0';
 }
 
+interface PendingGreddyPayout {
+  voucherId: string;
+  roundNumber: number;
+  payout: number;
+  jackpotWon: number;
+  outcomeName: string;
+  roomId: string;
+  dueAtMs: number;
+}
+
+const creditedVouchersInSession = new Set<string>();
+const pendingPayoutTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+function pendingPayoutsKey(uid: string): string {
+  return `fff_gc_pending_payouts_v1_${String(uid || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48)}`;
+}
+
+function readPendingPayouts(uid: string): PendingGreddyPayout[] {
+  if (!uid) return [];
+  try {
+    const raw = localStorage.getItem(pendingPayoutsKey(uid));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingPayouts(uid: string, list: PendingGreddyPayout[]): void {
+  if (!uid) return;
+  try {
+    if (list.length === 0) {
+      localStorage.removeItem(pendingPayoutsKey(uid));
+    } else {
+      localStorage.setItem(pendingPayoutsKey(uid), JSON.stringify(list.slice(-20)));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function savePendingPayout(uid: string, entry: PendingGreddyPayout): void {
+  const list = readPendingPayouts(uid).filter((item) => item.voucherId !== entry.voucherId);
+  list.push(entry);
+  writePendingPayouts(uid, list);
+}
+
+function removePendingPayout(uid: string, voucherId: string): void {
+  const prev = readPendingPayouts(uid);
+  const next = prev.filter((item) => item.voucherId !== voucherId);
+  if (next.length !== prev.length) {
+    writePendingPayouts(uid, next);
+  }
+  const timer = pendingPayoutTimers.get(voucherId);
+  if (timer) {
+    clearTimeout(timer);
+    pendingPayoutTimers.delete(voucherId);
+  }
+}
+
+async function settleGreddyPayoutOnce(profile: UserProfile, entry: PendingGreddyPayout): Promise<void> {
+  if (!profile.id || entry.payout <= 0) return;
+  if (creditedVouchersInSession.has(entry.voucherId)) {
+    removePendingPayout(profile.id, entry.voucherId);
+    return;
+  }
+  creditedVouchersInSession.add(entry.voucherId);
+  try {
+    await creditGreddyCatWin({
+      profile,
+      payout: entry.payout,
+      jackpotWon: entry.jackpotWon,
+      roundNumber: entry.roundNumber,
+      voucherId: entry.voucherId,
+      outcomeName: entry.outcomeName,
+      roomId: entry.roomId,
+    });
+    removePendingPayout(profile.id, entry.voucherId);
+  } catch (err) {
+    creditedVouchersInSession.delete(entry.voucherId);
+    throw err;
+  }
+}
+
+function schedulePendingPayout(profile: UserProfile, entry: PendingGreddyPayout): void {
+  if (!profile.id || entry.payout <= 0) return;
+  savePendingPayout(profile.id, entry);
+  const existing = pendingPayoutTimers.get(entry.voucherId);
+  if (existing) clearTimeout(existing);
+  const delayMs = Math.max(0, entry.dueAtMs - Date.now());
+  const timer = setTimeout(() => {
+    pendingPayoutTimers.delete(entry.voucherId);
+    void settleGreddyPayoutOnce(profile, entry).catch(() => {
+      // Kept in localStorage so reopening recovers it automatically
+    });
+  }, delayMs);
+  pendingPayoutTimers.set(entry.voucherId, timer);
+}
+
 function summarizeBetsLabel(bets: Bets): string {
   const entries = (Object.entries(bets) as Array<[BetKey, number | undefined]>).filter(
     ([, amt]) => typeof amt === 'number' && amt > 0,
@@ -562,6 +662,21 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
     return subscribeRoomGreddyBets(roomId, setRoomBetDocs);
   }, [roomId]);
 
+  // Recover any uncredited winning tickets saved if modal was closed mid-spin
+  const recoveryProfileRef = useRef(profile);
+  recoveryProfileRef.current = profile;
+  useEffect(() => {
+    const activeProfile = recoveryProfileRef.current;
+    const pendingList = readPendingPayouts(profile.id);
+    for (const entry of pendingList) {
+      if (Date.now() >= entry.dueAtMs) {
+        void settleGreddyPayoutOnce(activeProfile, entry).catch(() => {});
+      } else {
+        schedulePendingPayout(activeProfile, entry);
+      }
+    }
+  }, [profile.id]);
+
   // Refs for race-free round lifecycle
   const betsRef = useRef(bets);
   betsRef.current = bets;
@@ -806,6 +921,7 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
             : null;
 
         betsRef.current = {};
+        displayedCoinsRef.current = availableCoins;
         setBets({});
         setPendingWalletStake(0);
 
@@ -893,8 +1009,24 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
       pushLiveRoomState(placedAtLock, activeCycleId, true);
 
       const ticketId = `${voucherId}_${profileRef.current.id.slice(0, 12)}`;
+      const lockedProfile = profileRef.current;
+      const lockedRoomId = roomIdRef.current;
+      const lockedSnapshot = getRoomCycleSnapshot();
+      const msUntilResult = Math.max(
+        500,
+        (ROUND_SECONDS + DRAW_SECONDS + 1) * 1000 - lockedSnapshot.elapsedInCycleMs,
+      );
+      const predictedSettled = settleRound({
+        roundNumber: currentRoundNumber,
+        bets: placedAtLock,
+        result,
+        currentPot: localPotRef.current,
+        config: JACKPOT_CONFIG,
+      });
+      const predictedAward = predictedSettled.win + predictedSettled.jackpot.payout;
+
       walletDebitPromise = debitGreddyCatBet({
-        uid: profileRef.current.id,
+        uid: lockedProfile.id,
         amount: stakeAtLock,
         roundNumber: currentRoundNumber,
         ticketId,
@@ -904,6 +1036,18 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
           setPendingWalletStake(0);
           if (pendingRoundRef.current?.cycleId === activeCycleId) {
             pendingRoundRef.current.walletDebitOk = true;
+          }
+          // Schedule payout outside React lifecycle so closing modal mid-spin still credits wins
+          if (predictedAward > 0) {
+            schedulePendingPayout(lockedProfile, {
+              voucherId,
+              roundNumber: currentRoundNumber,
+              payout: predictedAward,
+              jackpotWon: predictedSettled.jackpot.payout,
+              outcomeName: getRoundResultMeta(result).name,
+              roomId: lockedRoomId,
+              dueAtMs: Date.now() + msUntilResult,
+            });
           }
           return true;
         })
@@ -1076,16 +1220,16 @@ const GreddyCatGameInner: React.FC<GreddyCatGameInnerProps> = ({
         pushLiveRoomState(placed, activeCycleId, true, winRecord);
 
         const outcomeName = getRoundResultMeta(result).name;
-        creditGreddyCatWin({
-          profile: profileRef.current,
+        void settleGreddyPayoutOnce(profileRef.current, {
+          voucherId,
+          roundNumber: currentRoundNumber,
           payout: totalAward,
           jackpotWon: settled.jackpot.payout,
-          roundNumber: currentRoundNumber,
-          voucherId,
           outcomeName,
           roomId: roomIdRef.current,
+          dueAtMs: Date.now(),
         }).catch(() => {
-          toastRef.current('حدث خطأ مؤقت أثناء إضافة الأرباح للمحفظة.', 'error');
+          toastRef.current('حدث خطأ مؤقت أثناء إضافة الأرباح للمحفظة، ستُضاف تلقائياً.', 'error');
         });
       }
 

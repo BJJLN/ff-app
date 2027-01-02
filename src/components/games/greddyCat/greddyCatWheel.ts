@@ -804,6 +804,8 @@ export function formatCoins(n: number): string {
   if (!Number.isFinite(n)) return "0";
   const sign = n < 0 ? "-" : "";
   const abs = Math.abs(n);
+  if (abs >= 1_000_000_000_000) return `${sign}${+(abs / 1_000_000_000_000).toFixed(2)}T`;
+  if (abs >= 1_000_000_000) return `${sign}${+(abs / 1_000_000_000).toFixed(2)}B`;
   if (abs >= 1_000_000) return `${sign}${+(abs / 1_000_000).toFixed(1)}M`;
   if (abs >= 1000) return `${sign}${+(abs / 1000).toFixed(1)}K`;
   return `${sign}${Math.round(abs)}`;

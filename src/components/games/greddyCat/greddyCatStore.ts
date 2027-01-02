@@ -35,7 +35,7 @@ export interface GreddyCatPersistedState {
 }
 
 const STORAGE_VERSION = 2;
-const MAX_COINS = 1_000_000_000;
+const MAX_COINS = Number.MAX_SAFE_INTEGER;
 
 export const INITIAL_GREDDY_CAT_STATE: GreddyCatPersistedState = {
   storageVersion: STORAGE_VERSION,

@@ -5867,7 +5867,7 @@ export async function debitFarmBetToWallet(params: {
   ticketId: string;
   betLabel: string;
 }): Promise<void> {
-  const safeAmount = Math.min(10_000_000, Math.max(0, Math.floor(params.amount)));
+  const safeAmount = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(params.amount)));
   if (!params.uid || safeAmount <= 0) return;
 
   const walletRef = doc(db, 'wallets', params.uid);
@@ -5921,7 +5921,7 @@ export async function creditFarmWinToWallet(params: {
   roomId?: string;
 }): Promise<number> {
   const uid = params.profile.id;
-  const safePayout = Math.min(10_000_000, Math.max(0, Math.floor(params.voucher.payout)));
+  const safePayout = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(params.voucher.payout)));
   if (!uid || safePayout <= 0) return 0;
 
   const walletRef = doc(db, 'wallets', uid);
@@ -5938,7 +5938,7 @@ export async function creditFarmWinToWallet(params: {
       if (!wSnap.exists()) return;
 
       const curBal = (wSnap.data().balance as number) || 0;
-      const nextBal = Math.min(500_000_000, curBal + safePayout);
+      const nextBal = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, curBal + safePayout));
       const actualAdded = Math.max(0, nextBal - curBal);
 
       tx.update(walletRef, {
@@ -6005,7 +6005,7 @@ export async function debitGreddyCatBet(params: {
   ticketId: string;
   betLabel: string;
 }): Promise<void> {
-  const safeAmount = Math.min(10_000_000, Math.max(0, Math.floor(params.amount)));
+  const safeAmount = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(params.amount)));
   if (!params.uid || safeAmount <= 0) return;
 
   const walletRef = doc(db, 'wallets', params.uid);
@@ -6062,8 +6062,8 @@ export async function creditGreddyCatWin(params: {
   roomId?: string;
 }): Promise<number> {
   const uid = params.profile.id;
-  const safePayout = Math.min(10_000_000, Math.max(0, Math.floor(params.payout)));
-  const safeJackpot = Math.min(10_000_000, Math.max(0, Math.floor(params.jackpotWon ?? 0)));
+  const safePayout = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(params.payout)));
+  const safeJackpot = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(params.jackpotWon ?? 0)));
   if (!uid || safePayout <= 0) return 0;
 
   const walletRef = doc(db, 'wallets', uid);
@@ -6080,7 +6080,7 @@ export async function creditGreddyCatWin(params: {
       if (!wSnap.exists()) return;
 
       const curBal = (wSnap.data().balance as number) || 0;
-      const nextBal = Math.min(500_000_000, curBal + safePayout);
+      const nextBal = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, curBal + safePayout));
       const actualAdded = Math.max(0, nextBal - curBal);
 
       tx.update(walletRef, {
@@ -6189,18 +6189,18 @@ export async function syncRoomGreddyBet(params: {
   for (const key of GREDDY_ALLOWED_BET_KEYS) {
     const raw = params.bets[key];
     if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
-      const clamped = Math.min(10_000_000, Math.floor(raw));
+      const clamped = Math.min(Number.MAX_SAFE_INTEGER, Math.floor(raw));
       cleanBets[key] = clamped;
       sum += clamped;
     }
   }
-  const safeTotalBet = Math.min(10_000_000, Math.max(0, sum));
+  const safeTotalBet = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, sum));
   const safeRoundId = Number.isFinite(params.roundId) ? Math.max(0, Math.floor(params.roundId)) : 0;
   const safeLastWinRoundId = Number.isFinite(params.lastWinRoundId ?? 0)
     ? Math.max(0, Math.floor(params.lastWinRoundId ?? 0))
     : 0;
   const safeLastWinAmount = Number.isFinite(params.lastWinAmount ?? 0)
-    ? Math.min(50_000_000, Math.max(0, Math.floor(params.lastWinAmount ?? 0)))
+    ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(params.lastWinAmount ?? 0)))
     : 0;
   const rawOutcome = typeof params.lastWinOutcome === 'string' ? params.lastWinOutcome.trim() : '';
   const safeLastWinOutcome = GREDDY_ALLOWED_OUTCOMES.has(rawOutcome) ? rawOutcome : '';
