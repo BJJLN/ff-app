@@ -1,25 +1,22 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#07070A" />
+    <meta name="theme-color" content="#0B0B0D" />
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('fff_theme');
           var root = document.documentElement;
-          if (t === 'light') {
-            root.classList.remove('dark');
-            root.style.colorScheme = 'light';
-            root.dataset.theme = 'light';
-            var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.setAttribute('content', '#F5F3EE');
-          } else {
-            root.classList.add('dark');
-            root.style.colorScheme = 'dark';
-            root.dataset.theme = 'dark';
-          }
+          root.classList.add('dark');
+          root.style.colorScheme = 'dark';
+          root.dataset.theme = 'dark';
+          var c = localStorage.getItem('fff_dark_contrast');
+          if (c !== 'balanced' && c !== 'comfort' && c !== 'oled') c = 'balanced';
+          root.dataset.darkContrast = c;
+          var metaColors = { balanced: '#0B0B0D', comfort: '#111113', oled: '#050506' };
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', metaColors[c]);
         } catch (e) {}
       })();
     </script>
@@ -84,7 +81,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F5F3EE] text-[#15161D] dark:bg-[#07070A] dark:text-[#F4F4F7] antialiased selection:bg-[#D4AF37]/30 selection:text-[#92580A] dark:selection:text-[#F5DE9A]">
+  <body class="bg-[#0B0B0D] text-[#E8E8EC] antialiased selection:bg-[#71717A]/35 selection:text-[#F4F4F6]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

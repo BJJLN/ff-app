@@ -2354,15 +2354,15 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           >
                             <span
                               className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                                st.id === 'monochrome' ? 'border border-white/60' : ''
+                                st.id === 'monochrome' || st.id === 'graphite' ? 'border border-white/50' : ''
                               }`}
                               style={
-                                st.id === 'monochrome'
-                                  ? { background: 'linear-gradient(135deg, #FFFFFF 50%, #09090B 50%)' }
+                                st.previewGradient
+                                  ? { background: st.previewGradient }
                                   : { backgroundColor: st.previewSwatch }
                               }
                             />
-                            <span>{st.label}</span>
+                            <span className="truncate">{st.label}</span>
                           </button>
                         );
                       })}

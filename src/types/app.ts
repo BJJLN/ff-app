@@ -73,13 +73,13 @@ export const VIP_BADGE_CATALOG: VipBadgeSpec[] = [
   { level: 20, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الإمبراطوري الأعلى', accent: '#FFE885', colors: ['#FFE885', '#9F1239'] },
   { level: 21, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الوردي الإمبراطوري', accent: '#FF75C3', colors: ['#FF75C3', '#9D174D'] },
   { level: 22, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'العرش البلاتيني المظلم', accent: '#E2E8F0', colors: ['#E2E8F0', '#1E293B'] },
-  { level: 23, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الأسود الملكي', accent: '#FFFFFF', colors: ['#FFFFFF', '#050507'] },
+  { level: 23, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'الأوبسيديان الأسود والرمادي', accent: '#D4D4D8', colors: ['#D4D4D8', '#09090B'] },
 ];
 
 export function vipColors(level: number): [string, string] {
   const match = VIP_BADGE_CATALOG.find((item) => item.level === level);
   if (match) return match.colors;
-  if (level >= 23) return ['#FFFFFF', '#050507'];
+  if (level >= 23) return ['#D4D4D8', '#09090B'];
   if (level >= 22) return ['#E2E8F0', '#1E293B'];
   if (level >= 21) return ['#FF75C3', '#9D174D'];
   if (level >= 20) return ['#FFE885', '#9F1239'];
@@ -206,9 +206,9 @@ const VIP_NAME_GRADIENTS: Record<number, { base: string; highlight: string; glow
     glow: 'drop-shadow(0 0 8px rgba(226, 232, 240, 0.85)) drop-shadow(0 1px 6px rgba(15, 23, 42, 0.65))',
   },
   23: {
-    base: 'linear-gradient(128deg, #FFFFFF 0%, #E5E7EB 26%, #A1A1AA 46%, #FFFFFF 66%, #D4D4D8 84%, #FFFFFF 100%)',
-    highlight: 'rgba(255, 255, 255, 1)',
-    glow: 'drop-shadow(0 0 9px rgba(255, 255, 255, 0.92)) drop-shadow(0 1px 8px rgba(0, 0, 0, 0.9))',
+    base: 'linear-gradient(128deg, #E4E4E7 0%, #A1A1AA 26%, #D4D4D8 48%, #52525B 70%, #E4E4E7 100%)',
+    highlight: 'rgba(228, 228, 231, 0.9)',
+    glow: 'drop-shadow(0 0 7px rgba(161, 161, 170, 0.55)) drop-shadow(0 0 14px rgba(82, 82, 91, 0.42)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.96))',
   },
 };
 
@@ -265,14 +265,14 @@ export function vipTierPerksFor(level: number): VipTierPerkDetail {
   const lvl = Math.max(0, Math.min(23, Math.floor(level)));
   if (lvl >= 23) {
     return {
-      rankTitle: 'التاج الأسود الملكي — أوبسيديان',
-      entryBanner: 'موكب الأوبسيديان الأسود والأبيض + تاج سباعي متوهج بالأبيض النقي',
-      chatBubbleUnlock: 'فقاعة دردشة سوداء فاخرة (أوبسيديان) بإطار أبيض مضيء',
-      highlightSeat: 'هالة الأوبسيديان الخماسية مع موجات وتوهج أبيض نقي',
+      rankTitle: 'العرش الإمبراطوري — أوبسيديان أسود ورمادي',
+      entryBanner: 'موكب الأوبسيديان الأسود المجنّح + تاج تساعي بلمعة رمادية هادئة',
+      chatBubbleUnlock: 'فقاعة المرسوم الملكي السوداء بإطار رمادي مصقول',
+      highlightSeat: 'هالة سداسية الحلقات بالأسود الفاحم والرمادي الخفيف',
       perks: [
-        'الشارة السوداء الأسطورية VIP 23 بتاج سباعي وإطار أبيض نقي عالي الفخامة',
-        'موكب دخول ملكي بالأسود والأبيض يهيمن على أجواء الغرفة للجميع',
-        'فقاعة دردشة سوداء حصرية وموجات صوتية خماسية بتوهج أبيض ساطع',
+        'الشارة الإمبراطورية VIP 23 باللون الأسود الفاحم ولمسات رمادية ناعمة',
+        'إطار بروفايل دائري دوّار بالأوبسيديان الأسود والرمادي المصقول',
+        'فقاعة دردشة سوداء حصرية وموجات صوتية سداسية الحلقات بهيبة هادئة',
         'أعلى رتبة هيبة في التطبيق بصلاحية كاملة 365 يوماً وأقصى أولوية ظهور',
       ],
     };
@@ -437,10 +437,10 @@ export function vipChatBubbleStyle(level: number): React.CSSProperties | undefin
   if (clamped >= 23) {
     return {
       background:
-        'linear-gradient(128deg, rgba(4, 4, 6, 0.97) 0%, rgba(24, 24, 28, 0.95) 52%, rgba(0, 0, 0, 0.99) 100%)',
-      border: '1px solid rgba(255, 255, 255, 0.72)',
+        'linear-gradient(128deg, rgba(5, 5, 6, 0.98) 0%, rgba(20, 20, 24, 0.96) 50%, rgba(7, 7, 9, 0.99) 100%)',
+      border: '1px solid rgba(161, 161, 170, 0.5)',
       boxShadow:
-        '0 4px 22px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.14)',
+        '0 8px 28px rgba(0, 0, 0, 0.94), 0 0 14px rgba(161, 161, 170, 0.16), inset 0 1px 0 rgba(212, 212, 216, 0.28), inset 0 -1px 0 rgba(82, 82, 91, 0.26)',
     };
   }
   if (clamped >= 22) {
@@ -531,9 +531,10 @@ export function vipChatTextStyle(
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
       fontWeight: 700,
-      color: '#FFFFFF',
-      letterSpacing: '0.015em',
-      textShadow: '0 0 12px rgba(255,255,255,0.42), 0 1px 2px rgba(0,0,0,0.85)',
+      color: '#E4E4E7',
+      letterSpacing: '0.02em',
+      textShadow:
+        '0 0 10px rgba(161,161,170,0.34), 0 1px 3px rgba(0,0,0,0.95)',
     };
   }
   if (clamped >= 22) {
@@ -648,23 +649,68 @@ export type PublicIdStyleId =
   | 'blue'
   | 'pink'
   | 'green'
-  | 'monochrome';
+  | 'monochrome'
+  | 'crimson'
+  | 'ruby'
+  | 'copper'
+  | 'champagne'
+  | 'orange'
+  | 'cyan'
+  | 'teal'
+  | 'navy'
+  | 'rose_gold'
+  | 'graphite'
+  | 'lavender'
+  | 'aurora';
 
 export interface PublicIdStyleSpec {
   id: PublicIdStyleId;
   label: string;
   previewSwatch: string;
+  previewGradient?: string;
 }
 
 export const PUBLIC_ID_STYLES: readonly PublicIdStyleSpec[] = [
   { id: 'default', label: 'افتراضي', previewSwatch: '#94A3B8' },
   { id: 'silver', label: 'فضي', previewSwatch: '#E2E8F0' },
   { id: 'gold', label: 'ذهبي', previewSwatch: '#F5B82E' },
-  { id: 'purple', label: 'بنفسجي', previewSwatch: '#A78BFA' },
-  { id: 'blue', label: 'أزرق', previewSwatch: '#60A5FA' },
+  { id: 'champagne', label: 'شامبين', previewSwatch: '#E6D2A2' },
+  { id: 'copper', label: 'نحاسي', previewSwatch: '#D97745' },
+  {
+    id: 'rose_gold',
+    label: 'ذهب وردي',
+    previewSwatch: '#E8A0A8',
+    previewGradient: 'linear-gradient(135deg, #F5D0D4 0%, #E8A0A8 52%, #B76E79 100%)',
+  },
+  { id: 'orange', label: 'عنبري', previewSwatch: '#FB923C' },
+  { id: 'crimson', label: 'قرمزي', previewSwatch: '#F43F5E' },
+  { id: 'ruby', label: 'ياقوتي', previewSwatch: '#DC2626' },
   { id: 'pink', label: 'وردي', previewSwatch: '#F472B6' },
+  { id: 'lavender', label: 'خزامي', previewSwatch: '#C084FC' },
+  { id: 'purple', label: 'بنفسجي', previewSwatch: '#A78BFA' },
+  { id: 'navy', label: 'كحلي ملكي', previewSwatch: '#3B82F6' },
+  { id: 'blue', label: 'أزرق', previewSwatch: '#60A5FA' },
+  { id: 'cyan', label: 'سماوي', previewSwatch: '#22D3EE' },
+  { id: 'teal', label: 'فيروزي', previewSwatch: '#2DD4BF' },
   { id: 'green', label: 'أخضر', previewSwatch: '#22C55E' },
-  { id: 'monochrome', label: 'أبيض وأسود', previewSwatch: '#FFFFFF' },
+  {
+    id: 'graphite',
+    label: 'جرافيت',
+    previewSwatch: '#71717A',
+    previewGradient: 'linear-gradient(135deg, #D4D4D8 0%, #52525B 55%, #18181B 100%)',
+  },
+  {
+    id: 'monochrome',
+    label: 'أبيض وأسود',
+    previewSwatch: '#FFFFFF',
+    previewGradient: 'linear-gradient(135deg, #FFFFFF 50%, #09090B 50%)',
+  },
+  {
+    id: 'aurora',
+    label: 'شفق',
+    previewSwatch: '#38BDF8',
+    previewGradient: 'linear-gradient(135deg, #22D3EE 0%, #A855F7 52%, #FB7185 100%)',
+  },
 ] as const;
 
 export function resolvePublicIdStyle(styleId?: string | null): PublicIdStyleSpec {

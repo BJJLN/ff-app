@@ -505,7 +505,7 @@ export const MeView: React.FC<{
   }, [activeRelations, combinedProfiles, profile.id]);
 
   return (
-    <div className="relative pb-28 lg:pb-10 min-h-screen bg-[#F5F3EE] dark:bg-[#08080D]">
+    <div className="relative pb-28 lg:pb-10 min-h-screen bg-[#0B0B0D]">
       <div className="relative z-10 max-w-6xl mx-auto lg:px-6 lg:pt-5">
         <div className="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
           {/* Right / Signature Stage Hero Column */}

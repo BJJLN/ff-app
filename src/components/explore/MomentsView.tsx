@@ -1348,16 +1348,16 @@ export const MomentsView: React.FC<{
     !loadingMoments;
 
   return (
-    <div className="relative min-h-screen bg-[#F5F3EE] dark:bg-[#06070D] pb-28 lg:pb-12 overflow-x-clip">
-      {/* Subtle Ambient Glow (Dark Mode) */}
-      <div aria-hidden="true" className="hidden dark:block pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-28 right-[-8%] w-[340px] h-[340px] rounded-full bg-[#2DD4BF]/[0.055] blur-[120px]" />
-        <div className="absolute bottom-[-10%] left-[-8%] w-[320px] h-[320px] rounded-full bg-[#F5B82E]/[0.04] blur-[125px]" />
+    <div className="relative min-h-screen bg-[#0B0B0D] pb-28 lg:pb-12 overflow-x-clip">
+      {/* Subtle Ambient Smoked Gray Glow */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute -top-28 right-[-8%] w-[340px] h-[340px] rounded-full bg-white/[0.025] blur-[120px]" />
+        <div className="absolute bottom-[-10%] left-[-8%] w-[320px] h-[320px] rounded-full bg-[#71717A]/[0.03] blur-[125px]" />
       </div>
 
       {/* Detached Floating Smoked-Glass Header */}
-      <header className="sticky top-0 z-30 pt-[max(0.5rem,env(safe-area-inset-top))] px-3.5 lg:px-6 pb-2 bg-gradient-to-b from-[#F5F3EE]/95 via-[#F5F3EE]/70 to-transparent dark:from-[#06070D]/88 dark:via-[#06070D]/45 dark:to-transparent pointer-events-none">
-        <div className="max-w-5xl mx-auto pointer-events-auto rounded-[22px] px-2.5 py-2 flex items-center justify-between gap-2 bg-white/88 dark:bg-[#0D101B]/62 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.11] shadow-[0_6px_22px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.1)]">
+      <header className="sticky top-0 z-30 pt-[max(0.5rem,env(safe-area-inset-top))] px-3.5 lg:px-6 pb-2 bg-gradient-to-b from-[#0B0B0D]/90 via-[#0B0B0D]/45 to-transparent pointer-events-none">
+        <div className="max-w-5xl mx-auto pointer-events-auto rounded-[22px] px-2.5 py-2 flex items-center justify-between gap-2 bg-[#141417]/78 backdrop-blur-xl border border-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
             {onBack && (
               <button
@@ -1610,7 +1610,7 @@ export const MomentsView: React.FC<{
                               : 'bg-black/[0.12] dark:bg-white/[0.14]'
                         }`}
                       >
-                        <div className="p-[2px] rounded-full bg-[#F5F3EE] dark:bg-[#06070D]">
+                        <div className="p-[2px] rounded-full bg-[#0B0B0D]">
                           <GoldAvatar
                             url={profile.avatarUrl}
                             name={profile.displayName}
@@ -1652,7 +1652,7 @@ export const MomentsView: React.FC<{
                                 : 'bg-black/[0.12] dark:bg-white/[0.15]'
                           }`}
                         >
-                          <div className="p-[2px] rounded-full bg-[#F5F3EE] dark:bg-[#06070D]">
+                          <div className="p-[2px] rounded-full bg-[#0B0B0D]">
                             <GoldAvatar
                               url={g.authorAvatar}
                               name={g.authorName}

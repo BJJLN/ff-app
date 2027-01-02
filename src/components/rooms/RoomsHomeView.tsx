@@ -575,7 +575,7 @@ export const RoomsHomeView: React.FC<{
         ] as const);
 
   return (
-    <div className="min-h-screen bg-[#F5F3EE] dark:bg-[#08080D] pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12">
+    <div className="min-h-screen bg-[#0B0B0D] pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12">
       {/* 1. Compact Single-Row Sticky Header (<= 56px, well under 15% mobile cap) */}
       <header className="sticky top-0 z-30 lux-glass border-b border-black/[0.07] dark:border-white/[0.08] pt-[env(safe-area-inset-top)]">
         <div className="max-w-6xl mx-auto px-4 h-[56px] flex items-center justify-between gap-3">

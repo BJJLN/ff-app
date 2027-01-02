@@ -99,7 +99,7 @@ export const ExploreView: React.FC<{
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F3EE] dark:bg-[#08080D] pb-28 lg:pb-10">
+    <div className="min-h-screen bg-[#0B0B0D] pb-28 lg:pb-10">
       <header className="sticky top-0 z-30 lux-glass border-b border-black/[0.06] dark:border-white/[0.08] pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 min-h-[58px] py-2 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 shrink-0">

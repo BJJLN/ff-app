@@ -191,7 +191,7 @@ export const NotificationsPanel: React.FC<{
   ];
 
   return (
-    <div className="relative flex flex-col h-full overflow-hidden bg-[#F5F3EE] dark:bg-[#05060B] text-[#181A22] dark:text-[#ECEEF5]">
+    <div className="relative flex flex-col h-full overflow-hidden bg-[#0B0B0D] text-[#E8E8EC]">
       <div
         aria-hidden="true"
         className="pointer-events-none hidden dark:block absolute inset-0 overflow-hidden"
@@ -475,7 +475,7 @@ export const GiftsInboxPanel: React.FC<{
     GIFT_CATALOG.find((item) => item.id === giftId)?.emoji || '🎁';
 
   return (
-    <div className="relative flex flex-col h-full overflow-hidden bg-[#F5F3EE] dark:bg-[#05060B] text-[#181A22] dark:text-[#ECEEF5]">
+    <div className="relative flex flex-col h-full overflow-hidden bg-[#0B0B0D] text-[#E8E8EC]">
       <div
         aria-hidden="true"
         className="pointer-events-none hidden dark:block absolute inset-0 overflow-hidden"

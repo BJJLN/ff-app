@@ -1204,8 +1204,6 @@ export const SettingsSubView: React.FC<{
   });
   const { showToast } = useToast();
   const {
-    theme,
-    setTheme,
     darkContrast,
     setDarkContrast,
     voiceNightComfort,
@@ -1271,209 +1269,111 @@ export const SettingsSubView: React.FC<{
           )
         ) : (
           <div className="space-y-5">
-            <MenuGroup label="المظهر">
+            <MenuGroup label="المظهر الليلي">
               <div className="p-3.5 sm:p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-[14px] font-extrabold text-[#15161D] dark:text-white">نمط الإضاءة</p>
-                    <p className="text-xs text-[#5C6070] dark:text-[#8E8E9B] mt-0.5">
-                      بدّل بسلاسة بين المظهر الليلي الفاخر والوضع النهاري المضيء
+                    <p className="text-[14px] font-extrabold text-[#EAEAEF]">درجة السواد والرمادي</p>
+                    <p className="text-xs text-[#9A9AA3] mt-0.5">
+                      التطبيق مفعّل بالكامل بالوضع الداكن مع درجات الرمادي الفاخر لراحة عينيك ليلاً
                     </p>
                   </div>
-                  <span className="text-[11px] font-bold text-[#0F766E] dark:text-[#5EEAD4] shrink-0">
-                    {theme === 'dark' ? 'داكن' : 'نهاري'}
+                  <span className="text-[11px] font-bold text-[#D4D4D8] shrink-0">
+                    {DARK_CONTRAST_MODES.find((m) => m.id === darkContrast)?.shortLabel}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="اختيار مظهر التطبيق">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={theme === 'dark'}
-                    onClick={() => {
-                      if (theme !== 'dark') {
-                        setTheme('dark');
-                        showToast('تم تفعيل الوضع الداكن', 'success');
-                      }
-                    }}
-                    className={`rounded-2xl p-2.5 border text-right transition-all cursor-pointer ${
-                      theme === 'dark'
-                        ? 'border-[#2DD4BF]/70 bg-[#2DD4BF]/[0.08] shadow-[0_0_0_1px_rgba(45,212,191,0.35)]'
-                        : 'border-black/[0.08] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/20 bg-black/[0.02] dark:bg-white/[0.02]'
-                    }`}
-                  >
-                    <div className="h-14 rounded-xl bg-gradient-to-br from-[#171722] to-[#08080D] border border-white/[0.08] p-2 flex flex-col justify-between mb-2">
-                      <div className="flex items-center justify-between">
-                        <span className="w-8 h-1.5 rounded-full bg-[#F5B82E]/85" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#2DD4BF]" />
-                      </div>
-                      <div className="space-y-1">
-                        <span className="block w-14 h-1.5 rounded-full bg-white/30" />
-                        <span className="block w-9 h-1.5 rounded-full bg-white/15" />
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#15161D] dark:text-white">
-                        <Moon className="w-3.5 h-3.5 text-[#F5B82E]" />
-                        <span>داكن</span>
-                      </span>
-                      {theme === 'dark' && (
-                        <span className="w-5 h-5 rounded-full bg-[#2DD4BF] text-black flex items-center justify-center shrink-0">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </span>
-                      )}
-                    </div>
-                  </button>
+                <div
+                  className="grid grid-cols-3 gap-2"
+                  role="radiogroup"
+                  aria-label="مستوى تباين الوضع الداكن"
+                >
+                  {DARK_CONTRAST_MODES.map((mode) => {
+                    const selected = darkContrast === mode.id;
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => {
+                          if (!selected) {
+                            setDarkContrast(mode.id);
+                            showToast(`تم تفعيل "${mode.shortLabel}"`, 'success');
+                          }
+                        }}
+                        className={`rounded-2xl p-2 border text-right transition-all cursor-pointer active:scale-[0.98] ${
+                          selected
+                            ? 'border-[#D4D4D8]/65 bg-white/[0.06] shadow-[0_0_0_1px_rgba(212,212,216,0.22)]'
+                            : 'border-white/[0.07] hover:border-white/20 bg-white/[0.02]'
+                        }`}
+                      >
+                        <div
+                          className="h-11 rounded-xl border border-white/[0.07] p-1.5 flex flex-col justify-between mb-1.5"
+                          style={{ backgroundColor: mode.previewBg }}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span
+                              className="w-6 h-1.5 rounded-full"
+                              style={{ backgroundColor: mode.previewAccent }}
+                            />
+                            <span
+                              className="w-2 h-2 rounded-full opacity-85"
+                              style={{ backgroundColor: mode.previewText }}
+                            />
+                          </div>
+                          <div
+                            className="rounded-md p-1 space-y-1"
+                            style={{ backgroundColor: mode.previewSurface }}
+                          >
+                            <span
+                              className="block w-9 h-1 rounded-full opacity-80"
+                              style={{ backgroundColor: mode.previewText }}
+                            />
+                            <span
+                              className="block w-6 h-1 rounded-full opacity-35"
+                              style={{ backgroundColor: mode.previewText }}
+                            />
+                          </div>
+                        </div>
 
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={theme === 'light'}
-                    onClick={() => {
-                      if (theme !== 'light') {
-                        setTheme('light');
-                        showToast('تم تفعيل الوضع النهاري المضيء', 'success');
-                      }
-                    }}
-                    className={`rounded-2xl p-2.5 border text-right transition-all cursor-pointer ${
-                      theme === 'light'
-                        ? 'border-[#0D9488]/70 bg-[#0D9488]/[0.08] shadow-[0_0_0_1px_rgba(13,148,136,0.3)]'
-                        : 'border-black/[0.08] dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/20 bg-black/[0.02] dark:bg-white/[0.02]'
-                    }`}
-                  >
-                    <div className="h-14 rounded-xl bg-gradient-to-br from-[#FFFFFF] to-[#EEEBE2] border border-black/[0.09] p-2 flex flex-col justify-between mb-2">
-                      <div className="flex items-center justify-between">
-                        <span className="w-8 h-1.5 rounded-full bg-[#D97706]/85" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488]" />
-                      </div>
-                      <div className="space-y-1">
-                        <span className="block w-14 h-1.5 rounded-full bg-[#15161D]/25" />
-                        <span className="block w-9 h-1.5 rounded-full bg-[#15161D]/12" />
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#15161D] dark:text-white">
-                        <Sun className="w-3.5 h-3.5 text-[#D97706]" />
-                        <span>نهاري مضيء</span>
-                      </span>
-                      {theme === 'light' && (
-                        <span className="w-5 h-5 rounded-full bg-[#0D9488] text-white flex items-center justify-center shrink-0">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </span>
-                      )}
-                    </div>
-                  </button>
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[11px] font-extrabold text-[#EAEAEF] truncate">
+                            {mode.shortLabel}
+                          </span>
+                          {selected && (
+                            <span className="w-4 h-4 rounded-full bg-[#D4D4D8] text-[#0B0B0D] flex items-center justify-center shrink-0">
+                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {theme === 'dark' && (
-                  <div className="pt-3 border-t border-white/[0.06] space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-[13px] font-extrabold text-white">تباين الوضع الداكن</p>
-                        <p className="text-[11px] text-[#8E8E9B] mt-0.5">
-                          خصّص حدة السطوع والدفء لراحة عينيك أثناء الاستخدام الليلي الطويل
-                        </p>
-                      </div>
-                      <span className="text-[11px] font-bold text-[#5EEAD4] shrink-0">
-                        {DARK_CONTRAST_MODES.find((m) => m.id === darkContrast)?.shortLabel}
-                      </span>
-                    </div>
-
-                    <div
-                      className="grid grid-cols-3 gap-2"
-                      role="radiogroup"
-                      aria-label="مستوى تباين الوضع الداكن"
-                    >
-                      {DARK_CONTRAST_MODES.map((mode) => {
-                        const selected = darkContrast === mode.id;
-                        return (
-                          <button
-                            key={mode.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            onClick={() => {
-                              if (!selected) {
-                                setDarkContrast(mode.id);
-                                showToast(`تم تفعيل تباين "${mode.shortLabel}"`, 'success');
-                              }
-                            }}
-                            className={`rounded-2xl p-2 border text-right transition-all cursor-pointer active:scale-[0.98] ${
-                              selected
-                                ? 'border-[#2DD4BF]/70 bg-[#2DD4BF]/[0.08] shadow-[0_0_0_1px_rgba(45,212,191,0.3)]'
-                                : 'border-white/[0.08] hover:border-white/20 bg-white/[0.02]'
-                            }`}
-                          >
-                            <div
-                              className="h-11 rounded-xl border border-white/[0.08] p-1.5 flex flex-col justify-between mb-1.5"
-                              style={{ backgroundColor: mode.previewBg }}
-                            >
-                              <div className="flex items-center justify-between gap-1">
-                                <span
-                                  className="w-6 h-1.5 rounded-full"
-                                  style={{ backgroundColor: mode.previewAccent }}
-                                />
-                                <span
-                                  className="w-2 h-2 rounded-full opacity-90"
-                                  style={{ backgroundColor: mode.previewText }}
-                                />
-                              </div>
-                              <div
-                                className="rounded-md p-1 space-y-1"
-                                style={{ backgroundColor: mode.previewSurface }}
-                              >
-                                <span
-                                  className="block w-9 h-1 rounded-full opacity-85"
-                                  style={{ backgroundColor: mode.previewText }}
-                                />
-                                <span
-                                  className="block w-6 h-1 rounded-full opacity-40"
-                                  style={{ backgroundColor: mode.previewText }}
-                                />
-                              </div>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="text-[11px] font-extrabold text-white truncate">
-                                {mode.shortLabel}
-                              </span>
-                              {selected && (
-                                <span className="w-4 h-4 rounded-full bg-[#2DD4BF] text-black flex items-center justify-center shrink-0">
-                                  <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <p className="text-[11px] text-[#9A9AA6] leading-relaxed px-0.5">
-                      {DARK_CONTRAST_MODES.find((m) => m.id === darkContrast)?.description}
-                    </p>
-                  </div>
-                )}
+                <p className="text-[11px] text-[#9A9AA3] leading-relaxed px-0.5">
+                  {DARK_CONTRAST_MODES.find((m) => m.id === darkContrast)?.description}
+                </p>
               </div>
 
-              {theme === 'dark' && (
-                <SettingsSwitchRow
-                  icon={<Eye className="w-4 h-4" />}
-                  iconClass="text-[#F5B82E]"
-                  iconBgClass="bg-[#F5B82E]/12"
-                  title="حماية العين في الغرف الصوتية ليلاً"
-                  subtitle="يخفف وهج الخلفيات، النصوص البيضاء، ومؤثرات الإضاءة أثناء البقاء الطويل في الغرف"
-                  checked={voiceNightComfort}
-                  onChange={(next) => {
-                    setVoiceNightComfort(next);
-                    showToast(
-                      next
-                        ? 'تم تفعيل وضع راحة العين في الغرف الصوتية'
-                        : 'تم إيقاف وضع راحة العين في الغرف الصوتية',
-                      'gold'
-                    );
-                  }}
-                />
-              )}
+              <SettingsSwitchRow
+                icon={<Eye className="w-4 h-4" />}
+                iconClass="text-[#D4D4D8]"
+                iconBgClass="bg-white/[0.08]"
+                title="حماية العين في الغرف الصوتية ليلاً"
+                subtitle="يخفف وهج الخلفيات، النصوص البيضاء، ومؤثرات الإضاءة أثناء البقاء الطويل في الغرف"
+                checked={voiceNightComfort}
+                onChange={(next) => {
+                  setVoiceNightComfort(next);
+                  showToast(
+                    next
+                      ? 'تم تفعيل وضع راحة العين في الغرف الصوتية'
+                      : 'تم إيقاف وضع راحة العين في الغرف الصوتية',
+                    'gold'
+                  );
+                }}
+              />
             </MenuGroup>
 
             <MenuGroup label="الحساب">

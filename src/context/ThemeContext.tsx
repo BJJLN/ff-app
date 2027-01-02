@@ -18,36 +18,36 @@ export interface DarkContrastMeta {
 export const DARK_CONTRAST_MODES: readonly DarkContrastMeta[] = [
   {
     id: 'balanced',
-    label: 'تباين متوازن',
-    shortLabel: 'متوازن',
-    description: 'تباين واضح وألوان زاهية للاستخدام اليومي العام',
-    metaThemeColor: '#07070A',
-    previewBg: '#07070A',
-    previewSurface: '#14141C',
-    previewAccent: '#2DD4BF',
-    previewText: '#FFFFFF',
+    label: 'رمادي فاخر',
+    shortLabel: 'رمادي فاخر',
+    description: 'سواد مطفي مع درجات الجرافيت والرمادي الفضي لراحة بصرية متوازنة ليلاً',
+    metaThemeColor: '#0B0B0D',
+    previewBg: '#0B0B0D',
+    previewSurface: '#151518',
+    previewAccent: '#C4C4CC',
+    previewText: '#E8E8EC',
   },
   {
     id: 'comfort',
-    label: 'مريح للعين',
-    shortLabel: 'مريح للعين',
-    description: 'أبيض دافئ مخفف وخلفيات هادئة تقلل إجهاد السهر الطويل',
-    metaThemeColor: '#101116',
-    previewBg: '#101116',
-    previewSurface: '#1B1D26',
-    previewAccent: '#58BCAE',
-    previewText: '#E6E0D4',
+    label: 'فحمي هادئ',
+    shortLabel: 'فحمي هادئ',
+    description: 'درجات رمادي فحمي ناعمة وتباين مخفف يقلل إجهاد العين في السهر الطويل',
+    metaThemeColor: '#111113',
+    previewBg: '#111113',
+    previewSurface: '#1B1B1F',
+    previewAccent: '#A1A1AA',
+    previewText: '#DFDFDE',
   },
   {
     id: 'oled',
     label: 'ليلي عميق',
     shortLabel: 'ليلي عميق',
-    description: 'سواد خافت وتوهج منخفض جداً لغرف الظلام التام',
-    metaThemeColor: '#020204',
-    previewBg: '#020204',
-    previewSurface: '#0B0C10',
-    previewAccent: '#C9A45A',
-    previewText: '#CFCAC0',
+    description: 'سواد أوبسيديان عميق وإضاءة خافتة جداً لغرف الظلام التام',
+    metaThemeColor: '#050506',
+    previewBg: '#050506',
+    previewSurface: '#0F0F12',
+    previewAccent: '#8E8E96',
+    previewText: '#D2D2D8',
   },
 ];
 
@@ -56,13 +56,6 @@ const CONTRAST_STORAGE_KEY = 'fff_dark_contrast';
 const VOICE_NIGHT_COMFORT_KEY = 'fff_voice_night_comfort';
 
 function getInitialTheme(): AppTheme {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // ignore storage access issues
-  }
   return 'dark';
 }
 
@@ -78,40 +71,33 @@ function getInitialDarkContrast(): DarkContrastMode {
 }
 
 function getInitialVoiceNightComfort(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined') return true;
   try {
-    return window.localStorage.getItem(VOICE_NIGHT_COMFORT_KEY) === 'true';
+    const saved = window.localStorage.getItem(VOICE_NIGHT_COMFORT_KEY);
+    if (saved === 'false') return false;
+    return true;
   } catch {
-    return false;
+    return true;
   }
 }
 
 function applyAppearanceToDom(
-  theme: AppTheme,
+  _theme: AppTheme,
   darkContrast: DarkContrastMode,
   voiceNightComfort: boolean
 ) {
   const root = document.documentElement;
-  if (theme === 'dark') {
-    root.classList.add('dark');
-    root.style.colorScheme = 'dark';
-  } else {
-    root.classList.remove('dark');
-    root.style.colorScheme = 'light';
-  }
-  root.dataset.theme = theme;
+  root.classList.add('dark');
+  root.style.colorScheme = 'dark';
+  root.dataset.theme = 'dark';
   root.dataset.darkContrast = darkContrast;
   root.dataset.voiceNightComfort = voiceNightComfort ? 'on' : 'off';
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    if (theme === 'light') {
-      meta.setAttribute('content', '#F5F3EE');
-    } else {
-      const modeMeta =
-        DARK_CONTRAST_MODES.find((m) => m.id === darkContrast) || DARK_CONTRAST_MODES[0];
-      meta.setAttribute('content', modeMeta.metaThemeColor);
-    }
+    const modeMeta =
+      DARK_CONTRAST_MODES.find((m) => m.id === darkContrast) || DARK_CONTRAST_MODES[0];
+    meta.setAttribute('content', modeMeta.metaThemeColor);
   }
 }
 
@@ -161,7 +147,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   theme: 'dark',
   isDark: true,
   darkContrast: 'balanced',
-  voiceNightComfort: false,
+  voiceNightComfort: true,
   setTheme: () => {},
   toggleTheme: () => {},
   setDarkContrast: () => {},
@@ -169,7 +155,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<AppTheme>(() => getInitialTheme());
+  const [theme] = useState<AppTheme>(() => getInitialTheme());
   const [darkContrast, setDarkContrastState] = useState<DarkContrastMode>(() =>
     getInitialDarkContrast()
   );
@@ -178,23 +164,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+    } catch {
+      // ignore storage restrictions
+    }
     applyAppearanceToDom(theme, darkContrast, voiceNightComfort);
   }, [theme, darkContrast, voiceNightComfort]);
 
   const setTheme = useCallback(
-    (next: AppTheme) => {
-      setThemeState((prev) => {
-        if (prev === next) return prev;
-        try {
-          window.localStorage.setItem(THEME_STORAGE_KEY, next);
-        } catch {
-          // ignore storage restrictions
-        }
-        runWithSmoothTransition(() =>
-          applyAppearanceToDom(next, darkContrast, voiceNightComfort)
-        );
-        return next;
-      });
+    (_next: AppTheme) => {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+      } catch {
+        // ignore storage restrictions
+      }
+      applyAppearanceToDom('dark', darkContrast, voiceNightComfort);
     },
     [darkContrast, voiceNightComfort]
   );
@@ -209,12 +194,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           // ignore storage restrictions
         }
         runWithSmoothTransition(() =>
-          applyAppearanceToDom(theme, next, voiceNightComfort)
+          applyAppearanceToDom('dark', next, voiceNightComfort)
         );
         return next;
       });
     },
-    [theme, voiceNightComfort]
+    [voiceNightComfort]
   );
 
   const setVoiceNightComfort = useCallback(
@@ -227,17 +212,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           // ignore storage restrictions
         }
         runWithSmoothTransition(() =>
-          applyAppearanceToDom(theme, darkContrast, next)
+          applyAppearanceToDom('dark', darkContrast, next)
         );
         return next;
       });
     },
-    [theme, darkContrast]
+    [darkContrast]
   );
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  }, [theme, setTheme]);
+    setTheme('dark');
+  }, [setTheme]);
 
   return (
     <ThemeContext.Provider

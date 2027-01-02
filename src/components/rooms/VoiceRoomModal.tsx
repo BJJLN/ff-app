@@ -3953,10 +3953,10 @@ export const VoiceRoomModal: React.FC<{
   const isCustomBg = Boolean(room.backgroundId && room.backgroundId !== 'default');
   const defaultRoomBgClass =
     isDark && darkContrast === 'comfort'
-      ? 'bg-[radial-gradient(ellipse_90%_50%_at_50%_0%,rgba(232,226,215,0.025),transparent_60%),linear-gradient(180deg,#151720_0%,#0F1117_60%,#0A0B0F_100%)]'
+      ? 'bg-[radial-gradient(ellipse_90%_50%_at_50%_0%,rgba(212,212,216,0.025),transparent_62%),linear-gradient(180deg,#18181B_0%,#111113_60%,#0A0A0C_100%)]'
       : isDark && darkContrast === 'oled'
-        ? 'bg-[linear-gradient(180deg,#050507_0%,#020203_60%,#000000_100%)]'
-        : 'bg-[radial-gradient(ellipse_90%_50%_at_50%_0%,rgba(255,255,255,0.03),transparent_60%),linear-gradient(180deg,#0D0D10_0%,#060607_60%,#000000_100%)]';
+        ? 'bg-[linear-gradient(180deg,#09090B_0%,#050506_60%,#000000_100%)]'
+        : 'bg-[radial-gradient(ellipse_90%_50%_at_50%_0%,rgba(212,212,216,0.032),transparent_62%),linear-gradient(180deg,#121215_0%,#0B0B0D_60%,#060607_100%)]';
   const effectiveBgClass = isCustomBg ? roomBgClass : defaultRoomBgClass;
 
   const seatsLockedAll =

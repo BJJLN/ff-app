@@ -551,16 +551,16 @@ function getVipPillTheme(vipLevel: number) {
   if (clamped === 23) {
     return {
       tier: 'imperial' as const,
-      c1: '#FFFFFF',
+      c1: '#D4D4D8',
       c2: '#09090B',
-      rim: 'linear-gradient(135deg, #FFFFFF 0%, #71717A 32%, #09090B 62%, #FFFFFF 100%)',
-      innerBg: 'linear-gradient(135deg, #18181B 0%, #050507 50%, #27272A 100%)',
-      textGrad: 'linear-gradient(180deg, #FFFFFF 0%, #E4E4E7 62%, #A1A1AA 100%)',
-      glow: '0 0 18px rgba(255,255,255,0.32), 0 4px 14px rgba(0,0,0,0.65)',
+      rim: 'linear-gradient(135deg, #D4D4D8 0%, #71717A 26%, #27272A 50%, #09090B 66%, #A1A1AA 86%, #52525B 100%)',
+      innerBg: 'linear-gradient(135deg, #18181B 0%, #050506 52%, #1F1F23 100%)',
+      textGrad: 'linear-gradient(180deg, #E4E4E7 0%, #A1A1AA 64%, #71717A 100%)',
+      glow: '0 0 18px rgba(161,161,170,0.3), 0 4px 16px rgba(0,0,0,0.88)',
       radiusClass: 'rounded-full',
       innerRadiusClass: 'rounded-full',
-      crownColor: '#FFFFFF',
-      rimTint: '#E4E4E7',
+      crownColor: '#D4D4D8',
+      rimTint: '#71717A',
     };
   }
 

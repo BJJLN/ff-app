@@ -90,7 +90,11 @@ service cloud.firestore {
     }
 
     function isValidPublicIdStyle(style) {
-      return style is string && style in ['default', 'silver', 'gold', 'purple', 'blue', 'pink', 'green', 'monochrome'];
+      return style is string && style in [
+        'default', 'silver', 'gold', 'purple', 'blue', 'pink', 'green', 'monochrome',
+        'crimson', 'ruby', 'copper', 'champagne', 'orange', 'cyan', 'teal', 'navy',
+        'rose_gold', 'graphite', 'lavender', 'aurora'
+      ];
     }
 
     function isValidPublicIdDigits(n, len) {

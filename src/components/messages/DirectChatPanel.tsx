@@ -848,7 +848,7 @@ export const DirectChatPanel: React.FC<{
   );
 
   return (
-    <div className="relative flex flex-col h-full min-h-0 overflow-hidden bg-[#F5F3EE] dark:bg-[#05060B] text-[#181A22] dark:text-[#ECEEF5]">
+    <div className="relative flex flex-col h-full min-h-0 overflow-hidden bg-[#0B0B0D] text-[#E8E8EC]">
       {/* Subtle Ambient Obsidian + Partner VIP Glow Backdrop */}
       <div
         aria-hidden="true"

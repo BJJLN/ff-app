@@ -70,29 +70,82 @@ import {
 } from './components/safety/AccountSafetyOverlays';
 import { ThemeProvider } from './context/ThemeContext';
 
-const MessagesView = lazy(() =>
+const CHUNK_RELOAD_KEY = 'fff_chunk_reload_v1';
+
+function isDynamicImportFailure(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk \d+ failed|Unable to preload CSS/i.test(
+    msg
+  );
+}
+
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+): React.LazyExoticComponent<T> {
+  return lazy(async () => {
+    const delays = [350, 900];
+    let lastError: unknown;
+    for (let attempt = 0; attempt <= delays.length; attempt += 1) {
+      try {
+        const mod = await factory();
+        try {
+          sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+        } catch {
+          // Ignore storage restrictions
+        }
+        return mod;
+      } catch (err) {
+        lastError = err;
+        if (!isDynamicImportFailure(err) || attempt === delays.length) {
+          break;
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, delays[attempt]));
+      }
+    }
+
+    if (isDynamicImportFailure(lastError) && typeof window !== 'undefined') {
+      let alreadyReloaded = false;
+      try {
+        alreadyReloaded = sessionStorage.getItem(CHUNK_RELOAD_KEY) === '1';
+        if (!alreadyReloaded) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+        }
+      } catch {
+        alreadyReloaded = true;
+      }
+      if (!alreadyReloaded) {
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+    }
+
+    throw lastError;
+  });
+}
+
+const MessagesView = lazyWithRetry(() =>
   import('./components/messages/MessagesView').then((m) => ({ default: m.MessagesView }))
 );
-const MeView = lazy(() =>
+const MeView = lazyWithRetry(() =>
   import('./components/profile/MeView').then((m) => ({ default: m.MeView }))
 );
-const UserProfileModal = lazy(() =>
+const UserProfileModal = lazyWithRetry(() =>
   import('./components/profile/UserProfileModal').then((m) => ({ default: m.UserProfileModal }))
 );
-const RoomsHomeView = lazy(() =>
+const RoomsHomeView = lazyWithRetry(() =>
   import('./components/rooms/RoomsHomeView').then((m) => ({ default: m.RoomsHomeView }))
 );
-const VoiceRoomModal = lazy(() =>
+const VoiceRoomModal = lazyWithRetry(() =>
   import('./components/rooms/VoiceRoomModal').then((m) => ({ default: m.VoiceRoomModal }))
 );
-const AdminPanelModal = lazy(() =>
+const AdminPanelModal = lazyWithRetry(() =>
   import('./components/admin/AdminPanelModal').then((m) => ({ default: m.AdminPanelModal }))
 );
 
 const LazyTabFallback: React.FC = () => (
-  <div className="min-h-screen bg-[#F5F3EE] dark:bg-[#08080D] flex flex-col items-center justify-center gap-3 px-6">
-    <div className="w-11 h-11 rounded-2xl lux-surface-elevated flex items-center justify-center shadow-[0_0_24px_rgba(45,212,191,0.18)]">
-      <div className="w-5 h-5 rounded-full border-2 border-[#0D9488]/25 dark:border-[#2DD4BF]/25 border-t-[#0D9488] dark:border-t-[#2DD4BF] animate-spin" />
+  <div className="min-h-screen bg-[#0B0B0D] flex flex-col items-center justify-center gap-3 px-6">
+    <div className="w-11 h-11 rounded-2xl lux-surface-elevated flex items-center justify-center shadow-[0_0_24px_rgba(161,161,170,0.12)]">
+      <div className="w-5 h-5 rounded-full border-2 border-white/15 border-t-[#D4D4D8] animate-spin" />
     </div>
   </div>
 );
@@ -524,10 +577,10 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     if (!profile) return;
     const prefetch = () => {
-      void import('./components/rooms/RoomsHomeView');
-      void import('./components/messages/MessagesView');
-      void import('./components/profile/MeView');
-      void import('./components/profile/UserProfileModal');
+      void import('./components/rooms/RoomsHomeView').catch(() => undefined);
+      void import('./components/messages/MessagesView').catch(() => undefined);
+      void import('./components/profile/MeView').catch(() => undefined);
+      void import('./components/profile/UserProfileModal').catch(() => undefined);
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -784,7 +837,7 @@ const AppContent: React.FC = () => {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F5F3EE] dark:bg-[#08080D] flex flex-col items-center justify-center gap-4 px-6 text-center">
+      <div className="min-h-screen bg-[#0B0B0D] flex flex-col items-center justify-center gap-4 px-6 text-center">
         <div className="relative">
           <span
             aria-hidden="true"
@@ -813,7 +866,7 @@ const AppContent: React.FC = () => {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-[#F5F3EE] dark:bg-[#08080D] flex flex-col items-center justify-center gap-4 px-6 text-center">
+      <div className="min-h-screen bg-[#0B0B0D] flex flex-col items-center justify-center gap-4 px-6 text-center">
         <div className="relative w-16 h-16 rounded-[20px] overflow-hidden ring-1 ring-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] animate-pulse">
           <img
             src="/pwa-192x192.png"
@@ -840,9 +893,9 @@ const AppContent: React.FC = () => {
   const canManageApp = isAppAdmin(profile, user?.email || auth.currentUser?.email);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F5F3EE] text-[#15161D] dark:bg-[#08080D] dark:text-[#F8F8FC] flex">
+    <div className="min-h-screen overflow-x-clip bg-[#0B0B0D] text-[#E8E8EC] flex">
       {/* Desktop Sidebar Navigation Rail */}
-      <aside className="hidden lg:flex flex-col justify-between w-64 shrink-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(248,246,240,0.98)_100%)] dark:bg-[linear-gradient(180deg,rgba(18,18,27,0.97)_0%,rgba(11,11,18,0.99)_100%)] backdrop-blur-2xl border-l border-black/[0.08] dark:border-white/[0.08] shadow-[inset_1px_0_0_rgba(255,255,255,0.9)] dark:shadow-[inset_1px_0_0_rgba(255,255,255,0.05)] sticky top-0 h-screen p-5">
+      <aside className="hidden lg:flex flex-col justify-between w-64 shrink-0 bg-[linear-gradient(180deg,rgba(19,19,22,0.98)_0%,rgba(11,11,13,0.99)_100%)] backdrop-blur-2xl border-l border-white/[0.07] shadow-[inset_1px_0_0_rgba(255,255,255,0.04)] sticky top-0 h-screen p-5">
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2">
             <div className="w-11 h-11 rounded-[14px] overflow-hidden ring-1 ring-black/10 dark:ring-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.3)] shrink-0">
@@ -1047,7 +1100,7 @@ const AppContent: React.FC = () => {
       {/* Mobile 5-Item Bottom Bar — RTL Thumb-Zone Royal Glass */}
       <nav
         aria-label="التنقل السفلي"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 ios-gpu bg-[linear-gradient(180deg,rgba(255,253,249,0.9)_0%,rgba(245,243,238,0.97)_100%)] dark:bg-[linear-gradient(180deg,rgba(19,19,28,0.88)_0%,rgba(10,10,16,0.96)_100%)] backdrop-blur-2xl backdrop-saturate-150 border-t border-black/[0.08] dark:border-white/[0.09] shadow-[0_-8px_24px_rgba(20,20,30,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_-10px_32px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] select-none"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 ios-gpu bg-[linear-gradient(180deg,rgba(18,18,21,0.9)_0%,rgba(10,10,12,0.97)_100%)] backdrop-blur-2xl backdrop-saturate-140 border-t border-white/[0.075] shadow-[0_-10px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] select-none"
       >
         <div className="h-[66px] grid grid-cols-5 items-center relative">
           <BottomTabBtn
@@ -1076,10 +1129,10 @@ const AppContent: React.FC = () => {
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr from-[#2DD4BF]/35 via-[#F5B82E]/30 to-[#FB7185]/35 blur-md lux-center-orb-ring"
               />
-              <div className="relative z-10 w-full h-full rounded-full bg-gradient-to-b from-[#232334] to-[#0D0D15] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] flex items-center justify-center">
-                <Castle className="w-[23px] h-[23px] text-[#FDE68A] drop-shadow-[0_1px_6px_rgba(245,184,46,0.5)] group-active:scale-95 transition-transform" />
+              <div className="relative z-10 w-full h-full rounded-full bg-gradient-to-b from-[#232328] to-[#0D0D10] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center">
+                <Castle className="w-[23px] h-[23px] text-[#F3DBA2] drop-shadow-[0_1px_6px_rgba(229,185,92,0.42)] group-active:scale-95 transition-transform" />
                 {activeRoom && (
-                  <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#2DD4BF] border-2 border-[#0D0D15] animate-pulse" />
+                  <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#2DD4BF] border-2 border-[#0D0D10] animate-pulse" />
                 )}
               </div>
             </button>
@@ -1361,7 +1414,7 @@ const BottomTabBtn: React.FC<{
     >
       {icon}
       {badge !== undefined && badge > 0 && (
-        <span className="absolute -top-0.5 left-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E5484D] text-white text-[9.5px] font-black flex items-center justify-center tabular-nums shadow-[0_2px_8px_rgba(229,72,77,0.48)] ring-2 ring-[#F5F3EE] dark:ring-[#0F0F17]">
+        <span className="absolute -top-0.5 left-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E5484D] text-white text-[9.5px] font-black flex items-center justify-center tabular-nums shadow-[0_2px_8px_rgba(229,72,77,0.48)] ring-2 ring-[#0E0E11]">
           {badge > 99 ? '99+' : badge}
         </span>
       )}

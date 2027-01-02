@@ -859,7 +859,7 @@ export const MessagesView: React.FC<{
   );
 
   return (
-    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden lg:grid lg:grid-cols-12 bg-[#F5F3EE] dark:bg-[#05060B] font-['Alexandria',system-ui,sans-serif] text-[#181A22] dark:text-[#ECEEF5]">
+    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden lg:grid lg:grid-cols-12 bg-[#0B0B0D] font-['Alexandria',system-ui,sans-serif] text-[#E8E8EC]">
       <div
         aria-hidden="true"
         className="pointer-events-none hidden dark:block fixed inset-0 overflow-hidden z-0"
@@ -872,7 +872,7 @@ export const MessagesView: React.FC<{
       <section className="relative z-10 lg:col-span-5 xl:col-span-4 lg:border-l lg:border-black/[0.06] dark:lg:border-white/[0.08] flex flex-col lg:h-full min-h-0 pb-24 lg:pb-0">
         {/* 1. Calm Sticky Smoked-Glass Header with Compact Action Buttons */}
         <header
-          className={`sticky top-0 z-20 shrink-0 pt-[calc(10px+env(safe-area-inset-top))] pb-2.5 px-4 flex items-center justify-between gap-2.5 bg-[#F5F3EE]/88 dark:bg-[#05060B]/48 backdrop-blur-2xl transition-all duration-200 ${
+          className={`sticky top-0 z-20 shrink-0 pt-[calc(10px+env(safe-area-inset-top))] pb-2.5 px-4 flex items-center justify-between gap-2.5 bg-[#0B0B0D]/80 backdrop-blur-2xl transition-all duration-200 ${
             headerScrolled
               ? 'border-b border-black/[0.06] dark:border-white/[0.1] shadow-[0_6px_20px_rgba(15,23,42,0.04)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]'
               : 'border-b border-transparent'
@@ -939,7 +939,7 @@ export const MessagesView: React.FC<{
         </header>
 
         {/* 2. Search + 3. Sliding Filter Tabs */}
-        <div className="shrink-0 px-4 pt-1.5 pb-2.5 space-y-2.5 bg-[#F5F3EE] dark:bg-transparent">
+        <div className="shrink-0 px-4 pt-1.5 pb-2.5 space-y-2.5 bg-transparent">
           <div className="relative">
             <span className="text-[#787D8E] dark:text-[#8E95AC] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
               <SvgSearch className="w-[16px] h-[16px]" />
@@ -1449,8 +1449,8 @@ export const MessagesView: React.FC<{
       <section
         className={
           panel
-            ? 'fixed inset-0 z-50 h-dvh bg-[#F5F3EE] dark:bg-[#05060B] flex flex-col animate-[sheetSlideUp_0.2s_cubic-bezier(0.16,1,0.3,1)] lg:static lg:z-auto lg:col-span-7 xl:col-span-8 lg:h-full lg:animate-none'
-            : 'hidden lg:flex lg:relative lg:z-10 lg:col-span-7 xl:col-span-8 lg:h-full lg:flex-col bg-[#F5F3EE] dark:bg-transparent'
+            ? 'fixed inset-0 z-50 h-dvh bg-[#0B0B0D] flex flex-col animate-[sheetSlideUp_0.2s_cubic-bezier(0.16,1,0.3,1)] lg:static lg:z-auto lg:col-span-7 xl:col-span-8 lg:h-full lg:animate-none'
+            : 'hidden lg:flex lg:relative lg:z-10 lg:col-span-7 xl:col-span-8 lg:h-full lg:flex-col bg-transparent'
         }
       >
         {panel?.kind === 'chat' ? (

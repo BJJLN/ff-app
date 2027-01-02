@@ -476,7 +476,7 @@ export const ActionSheetOption: React.FC<{
           ? 'bg-[#E5484D]/10 dark:bg-[#E5484D]/14 border border-[#E5484D]/35 text-[#DC2626] dark:text-[#FF8C90] hover:bg-[#E5484D]/18 dark:hover:bg-[#E5484D]/22 font-extrabold'
           : variant === 'ghost'
             ? 'bg-transparent text-[#5C6070] hover:text-[#15161D] hover:bg-black/[0.04] dark:text-[#9A9AA6] dark:hover:text-white dark:hover:bg-white/[0.04] font-bold'
-            : 'bg-white dark:bg-[#1C1C23] border border-black/[0.08] dark:border-white/[0.07] hover:border-black/20 dark:hover:border-white/20 hover:bg-[#F7F5F0] dark:hover:bg-[#22222B] text-[#15161D] dark:text-white font-bold';
+            : 'bg-[#1C1C20] border border-white/[0.08] hover:border-white/[0.18] hover:bg-[#242429] text-[#EAEAEF] font-bold';
 
   return (
     <button
@@ -580,16 +580,16 @@ export function vipWaveMeta(vipLevel: number): VipWaveMeta {
   if (vipLevel >= 23) {
     return {
       tier: 11,
-      title: 'موجات الأوبسيديان الملكي (V23)',
-      description: 'موجات سوداء فاخرة خماسية الحلقات بتوهج أبيض نقي وهالة إمبراطورية',
-      primary: '#FFFFFF',
-      secondary: '#111114',
-      accent: '#FFFFFF',
-      ringCount: 5,
+      title: 'العرش الإمبراطوري — أوبسيديان أسود ورمادي (V23)',
+      description: 'موجات أوبسيديان سوداء سداسية الحلقات بلمعة رمادية هادئة',
+      primary: '#A1A1AA',
+      secondary: '#3F3F46',
+      accent: '#E4E4E7',
+      ringCount: 6,
       wide: true,
       hasOrbit: true,
       hasDoubleOrbit: true,
-      sparkCount: 8,
+      sparkCount: 12,
     };
   }
   if (vipLevel >= 22) {
@@ -911,9 +911,12 @@ export const AVATAR_FRAME_STYLES: Record<string, AvatarFrameSpec> = {
 export function resolveVipAvatarFrame(vipLevel: number): AvatarFrameSpec | null {
   if (vipLevel >= 23) {
     return {
-      ringClass: 'p-[2.5px] bg-[conic-gradient(from_140deg,#09090D,#FFFFFF,#71717A,#FFFFFF,#18181B,#09090D)]',
-      shadowStyle: '0 0 16px rgba(255,255,255,0.44)',
-      outerHaloBg: 'conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.9) 55deg, transparent 145deg, transparent 360deg)',
+      ringClass:
+        'p-[3px] bg-[conic-gradient(from_120deg,#050506,#D4D4D8,#52525B,#A1A1AA,#0E0E11,#71717A,#27272A,#E4E4E7,#050506)]',
+      shadowStyle:
+        '0 0 18px rgba(161,161,170,0.38), 0 0 32px rgba(63,63,70,0.36), 0 4px 16px rgba(0,0,0,0.95)',
+      outerHaloBg:
+        'conic-gradient(from 0deg, transparent 0deg, rgba(212,212,216,0.75) 36deg, rgba(82,82,91,0.58) 66deg, transparent 132deg, transparent 180deg, rgba(161,161,170,0.6) 216deg, transparent 278deg, transparent 360deg)',
       animated: true,
     };
   }
@@ -1197,7 +1200,7 @@ export const VipUsername: React.FC<{
   );
 });
 
-export const VipBadge: React.FC<{ level: number; size?: 'xs' | 'sm' | 'md' | 'lg'; staticMode?: boolean }> = React.memo(({
+export const VipBadge: React.FC<{ level: number; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; staticMode?: boolean }> = React.memo(({
   level,
   size = 'sm',
   staticMode = false,
@@ -1215,264 +1218,279 @@ export const VipBadge: React.FC<{ level: number; size?: 'xs' | 'sm' | 'md' | 'lg
   const [c1, c2] = vipColors(clamped);
 
   const heightClass =
-    size === 'lg'
-      ? 'h-14'
-      : size === 'md'
-        ? 'h-9'
-        : size === 'xs'
-          ? 'h-[20px]'
-          : 'h-[26px]';
+    size === 'xl'
+      ? 'h-20 sm:h-24'
+      : size === 'lg'
+        ? 'h-14'
+        : size === 'md'
+          ? 'h-9'
+          : size === 'xs'
+            ? 'h-[20px]'
+            : 'h-[26px]';
 
   if (clamped === 23) {
     return (
       <span
         dir="ltr"
         className={`relative inline-flex items-center justify-center shrink-0 select-none ${heightClass}`}
-        title="VIP 23"
+        title="VIP 23 — العرش الإمبراطوري"
       >
-        {/* Stark monochrome black & pure-white pulsing aura glow */}
+        {/* Multi-layer Stealth Matte Black & Soft Gray Aura */}
         {!staticMode && (
           <>
             <span
               aria-hidden="true"
               style={{
                 background:
-                  'radial-gradient(ellipse at center, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.3) 34%, rgba(0,0,0,0.82) 68%, transparent 86%)',
+                  'radial-gradient(ellipse at center, rgba(161,161,170,0.46) 0%, rgba(82,82,91,0.28) 36%, rgba(24,24,27,0.68) 62%, rgba(0,0,0,0.92) 78%, transparent 92%)',
               }}
-              className="pointer-events-none absolute -inset-2 rounded-full vip-badge-aura-obsidian"
+              className="pointer-events-none absolute -inset-2.5 rounded-full vip-badge-aura-obsidian"
             />
             <span
               aria-hidden="true"
               style={{
-                border: '1px solid rgba(255,255,255,0.34)',
-                boxShadow: '0 0 14px rgba(255,255,255,0.28), inset 0 0 10px rgba(0,0,0,0.85)',
+                border: '1px solid rgba(161,161,170,0.34)',
+                boxShadow:
+                  '0 0 16px rgba(161,161,170,0.22), inset 0 0 12px rgba(0,0,0,0.94)',
               }}
-              className="pointer-events-none absolute -inset-[3px] rounded-full opacity-70 vip-badge-aura-glow"
+              className="pointer-events-none absolute -inset-[3.5px] rounded-full opacity-80 vip-badge-aura-glow"
             />
           </>
         )}
         <svg
-          viewBox="0 0 384 128"
+          viewBox="0 0 436 140"
           aria-label="VIP 23"
           style={
             staticMode
               ? undefined
               : {
                   filter:
-                    'drop-shadow(0 0 11px rgba(255,255,255,0.78)) drop-shadow(0 3px 9px rgba(0,0,0,0.96))',
+                    'drop-shadow(0 0 10px rgba(161,161,170,0.48)) drop-shadow(0 4px 12px rgba(0,0,0,0.98))',
                 }
           }
           className={`relative z-10 ${heightClass} w-auto overflow-visible`}
         >
           <defs>
             <linearGradient id="vip-bezel-v23" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="22%" stopColor="#E4E4E7" />
-              <stop offset="46%" stopColor="#27272A" />
-              <stop offset="68%" stopColor="#FFFFFF" />
-              <stop offset="86%" stopColor="#71717A" />
-              <stop offset="100%" stopColor="#FFFFFF" />
+              <stop offset="0%" stopColor="#D4D4D8" />
+              <stop offset="22%" stopColor="#A1A1AA" />
+              <stop offset="44%" stopColor="#52525B" />
+              <stop offset="56%" stopColor="#18181B" />
+              <stop offset="76%" stopColor="#A1A1AA" />
+              <stop offset="90%" stopColor="#52525B" />
+              <stop offset="100%" stopColor="#D4D4D8" />
             </linearGradient>
             <linearGradient id="vip-plate-v23" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#000000" />
-              <stop offset="28%" stopColor="#141417" />
-              <stop offset="50%" stopColor="#050506" />
-              <stop offset="72%" stopColor="#1C1C20" />
-              <stop offset="100%" stopColor="#000000" />
+              <stop offset="0%" stopColor="#030304" />
+              <stop offset="26%" stopColor="#141417" />
+              <stop offset="50%" stopColor="#060607" />
+              <stop offset="74%" stopColor="#1C1C21" />
+              <stop offset="100%" stopColor="#020203" />
+            </linearGradient>
+            <linearGradient id="vip-wing-v23" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#A1A1AA" />
+              <stop offset="38%" stopColor="#52525B" />
+              <stop offset="72%" stopColor="#27272A" />
+              <stop offset="100%" stopColor="#09090B" />
+            </linearGradient>
+            <linearGradient id="vip-gold-glint-v23" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#E4E4E7" />
+              <stop offset="45%" stopColor="#A1A1AA" />
+              <stop offset="100%" stopColor="#3F3F46" />
             </linearGradient>
             <linearGradient id="vip-facet-v23" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgba(255,255,255,0)" />
-              <stop offset="50%" stopColor="rgba(255,255,255,0.18)" />
-              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+              <stop offset="0%" stopColor="rgba(161,161,170,0)" />
+              <stop offset="50%" stopColor="rgba(161,161,170,0.14)" />
+              <stop offset="100%" stopColor="rgba(161,161,170,0)" />
             </linearGradient>
             <linearGradient id="vip-gloss-v23" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(255,255,255,0.34)" />
-              <stop offset="42%" stopColor="rgba(255,255,255,0.05)" />
-              <stop offset="50%" stopColor="rgba(0,0,0,0.34)" />
-              <stop offset="100%" stopColor="rgba(255,255,255,0.16)" />
+              <stop offset="0%" stopColor="rgba(228,228,231,0.2)" />
+              <stop offset="40%" stopColor="rgba(161,161,170,0.04)" />
+              <stop offset="54%" stopColor="rgba(0,0,0,0.5)" />
+              <stop offset="100%" stopColor="rgba(82,82,91,0.16)" />
             </linearGradient>
             <linearGradient id="vip-crown-v23" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="36%" stopColor="#E4E4E7" />
-              <stop offset="70%" stopColor="#A1A1AA" />
+              <stop offset="0%" stopColor="#E4E4E7" />
+              <stop offset="28%" stopColor="#A1A1AA" />
+              <stop offset="56%" stopColor="#52525B" />
+              <stop offset="82%" stopColor="#71717A" />
               <stop offset="100%" stopColor="#18181B" />
             </linearGradient>
             <linearGradient id="vip-text-v23" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="45%" stopColor="#F4F4F5" />
-              <stop offset="60%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#D4D4D8" />
+              <stop offset="0%" stopColor="#E4E4E7" />
+              <stop offset="48%" stopColor="#A1A1AA" />
+              <stop offset="100%" stopColor="#71717A" />
             </linearGradient>
             <clipPath id="vip-clip-v23">
-              <polygon points="40,36 344,36 368,62 346,112 38,112 16,62" />
+              <polygon points="66,42 370,42 394,72 370,120 66,120 42,72" />
             </clipPath>
           </defs>
 
-          {/* Outer pitch-black shadow silhouette with crisp white hairline */}
+          {/* Sweeping Matte Black & Smoked-Gray Blade Wings (Left & Right) */}
+          <g stroke="#000000" strokeWidth="2.2" strokeLinejoin="round">
+            <path d="M58,58 L4,34 L26,64 L10,72 L30,78 L14,98 L56,88 Z" fill="url(#vip-wing-v23)" />
+            <path d="M56,64 L22,50 L36,70 L24,84 L54,80 Z" fill="#09090B" stroke="url(#vip-bezel-v23)" strokeWidth="1.2" />
+            <path d="M378,58 L432,34 L410,64 L426,72 L406,78 L422,98 L380,88 Z" fill="url(#vip-wing-v23)" />
+            <path d="M380,64 L414,50 L400,70 L412,84 L382,80 Z" fill="#09090B" stroke="url(#vip-bezel-v23)" strokeWidth="1.2" />
+          </g>
+
+          {/* Outer Pitch-Black Crest Silhouette with Smoked-Gray Rim */}
           <polygon
-            points="28,31 356,31 380,62 356,119 28,119 4,62"
+            points="54,37 382,37 408,72 382,127 54,127 28,72"
             fill="#000000"
-            stroke="rgba(255,255,255,0.55)"
-            strokeWidth="2"
+            stroke="rgba(161,161,170,0.52)"
+            strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          {/* Primary sculpted white-chrome bevel */}
+          {/* Primary Sculpted Brushed-Gray Bevel */}
           <polygon
-            points="33,34 351,34 373,62 351,114 33,114 11,62"
+            points="59,40 377,40 401,72 377,122 59,122 35,72"
             fill="url(#vip-bezel-v23)"
             stroke="#000000"
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          {/* Recessed pure black trench */}
+          {/* Recessed Deep Black Trench */}
           <polygon
-            points="40,39 344,39 364,62 344,108 40,108 20,62"
-            fill="#020203"
+            points="66,45 370,45 391,72 370,116 66,116 45,72"
+            fill="#040405"
             stroke="url(#vip-bezel-v23)"
             strokeWidth="1.6"
             strokeLinejoin="round"
           />
-          {/* Inner liquid-obsidian jewel plate */}
+          {/* Inner Multi-Facet Matte Obsidian Plate */}
           <polygon
-            points="45,43 339,43 357,62 339,104 45,104 27,62"
+            points="72,49 364,49 384,72 364,112 72,112 52,72"
             fill="url(#vip-plate-v23)"
-            stroke="#FFFFFF"
-            strokeWidth="1.2"
+            stroke="#A1A1AA"
+            strokeWidth="1.25"
             strokeLinejoin="round"
           />
 
-          {/* Subtle diamond-cut facet reflections */}
-          <g clipPath="url(#vip-clip-v23)" opacity="0.9">
-            <polygon points="95,43 155,43 120,104 60,104" fill="url(#vip-facet-v23)" />
-            <polygon points="229,43 289,43 324,104 264,104" fill="url(#vip-facet-v23)" />
-            <line x1="45" y1="62" x2="339" y2="62" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+          {/* Subtle Smoked-Gray Facets & Horizon Hairline */}
+          <g clipPath="url(#vip-clip-v23)" opacity="0.95">
+            <polygon points="105,49 175,49 135,112 65,112" fill="url(#vip-facet-v23)" />
+            <polygon points="261,49 331,49 371,112 301,112" fill="url(#vip-facet-v23)" />
+            <polygon points="196,49 240,49 218,112 174,112" fill="rgba(161,161,170,0.06)" />
+            <line x1="52" y1="72" x2="384" y2="72" stroke="rgba(161,161,170,0.12)" strokeWidth="1" />
           </g>
 
-          {/* Gloss top coat */}
+          {/* Satin Gloss Top Coat */}
           <polygon
-            points="45,43 339,43 357,62 339,104 45,104 27,62"
+            points="72,49 364,49 384,72 364,112 72,112 52,72"
             fill="url(#vip-gloss-v23)"
             clipPath="url(#vip-clip-v23)"
           />
 
-          {/* Twin monochrome imperial chevron wings */}
+          {/* Twin Gray Chevrons & Graphite Studs */}
           <polyline
-            points="66,52 50,73.5 66,95"
+            points="92,59 74,80.5 92,102"
             fill="none"
-            stroke="url(#vip-bezel-v23)"
+            stroke="url(#vip-gold-glint-v23)"
             strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <polyline
-            points="78,56 64,73.5 78,91"
+            points="344,59 362,80.5 344,102"
             fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity="0.82"
-          />
-          <polyline
-            points="318,52 334,73.5 318,95"
-            fill="none"
-            stroke="url(#vip-bezel-v23)"
+            stroke="url(#vip-gold-glint-v23)"
             strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <polyline
-            points="306,56 320,73.5 306,91"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity="0.82"
-          />
+          <polygon points="108,80.5 115,73.5 122,80.5 115,87.5" fill="url(#vip-gold-glint-v23)" stroke="#000000" strokeWidth="1.2" />
+          <polygon points="328,80.5 321,73.5 314,80.5 321,87.5" fill="url(#vip-gold-glint-v23)" stroke="#000000" strokeWidth="1.2" />
 
-          {/* Flanked white diamond studs */}
-          <polygon points="86,73.5 92,67.5 98,73.5 92,79.5" fill="#FFFFFF" stroke="#000000" strokeWidth="1.2" />
-          <polygon points="298,73.5 292,67.5 286,73.5 292,79.5" fill="#FFFFFF" stroke="#000000" strokeWidth="1.2" />
+          {/* Four-Point Soft-Gray Star Sparklers on Corners */}
+          <g fill="#D4D4D8" className={!staticMode ? 'vip-crown-glint-23' : undefined}>
+            <path d="M74,55 L76,60 L81,62 L76,64 L74,69 L72,64 L67,62 L72,60 Z" />
+            <path d="M362,55 L364,60 L369,62 L364,64 L362,69 L360,64 L355,62 L360,60 Z" />
+            <circle cx="74" cy="105" r="2.2" fill="#71717A" />
+            <circle cx="362" cy="105" r="2.2" fill="#71717A" />
+          </g>
 
-          {/* Corner white rivets */}
-          <circle cx="48" cy="49" r="2.2" fill="#FFFFFF" />
-          <circle cx="336" cy="49" r="2.2" fill="#FFFFFF" />
-          <circle cx="48" cy="98" r="2.2" fill="#FFFFFF" />
-          <circle cx="336" cy="98" r="2.2" fill="#FFFFFF" />
-
-          {/* Fine monochrome divider bars */}
-          <line x1="108" y1="49" x2="136" y2="49" stroke="#FFFFFF" strokeWidth="1.8" opacity="0.82" />
-          <line x1="248" y1="49" x2="276" y2="49" stroke="#FFFFFF" strokeWidth="1.8" opacity="0.82" />
-          <line x1="108" y1="98" x2="136" y2="98" stroke="#FFFFFF" strokeWidth="1.8" opacity="0.82" />
-          <line x1="248" y1="98" x2="276" y2="98" stroke="#FFFFFF" strokeWidth="1.8" opacity="0.82" />
-
-          {/* Grand 7-point Black & White Sovereign Crown */}
+          {/* Grand 9-Point Stealth Obsidian & Brushed-Gray Crown */}
           <g>
             <polygon
-              points="142,37 131,15 154,25 166,10 179,23 192,4 205,23 218,10 230,25 253,15 242,37"
+              points="154,43 136,18 162,28 172,11 186,25 198,6 218,22 238,6 250,25 264,11 274,28 300,18 282,43"
               fill="url(#vip-crown-v23)"
               stroke="#000000"
               strokeWidth="2.8"
               strokeLinejoin="round"
             />
-            {/* Black enamel inner crown inlay */}
             <polygon
-              points="151,33 145,21 161,28 172,18 184,27 192,13 200,27 212,18 223,28 239,21 233,33"
-              fill="#000000"
-              opacity="0.82"
+              points="165,39 152,24 170,32 180,20 194,30 218,12 242,30 256,20 266,32 284,24 271,39"
+              fill="#070709"
+              opacity="0.94"
             />
             <rect
-              x="141"
-              y="32"
-              width="102"
-              height="6.5"
-              rx="3"
+              x="156"
+              y="38"
+              width="124"
+              height="7"
+              rx="3.5"
               fill="url(#vip-bezel-v23)"
               stroke="#000000"
               strokeWidth="1.8"
             />
-            {/* Pure white tip pearls & sovereign diamond */}
-            <circle cx="131" cy="14" r="3.4" fill="#FFFFFF" stroke="#000000" strokeWidth="1.4" />
-            <circle cx="166" cy="9" r="3.6" fill="#E4E4E7" stroke="#000000" strokeWidth="1.4" />
-            <circle cx="192" cy="3.5" r="4.4" fill="#FFFFFF" stroke="#000000" strokeWidth="1.5" />
-            <circle cx="218" cy="9" r="3.6" fill="#E4E4E7" stroke="#000000" strokeWidth="1.4" />
-            <circle cx="253" cy="14" r="3.4" fill="#FFFFFF" stroke="#000000" strokeWidth="1.4" />
-            <polygon points="192,18 199,26 192,34 185,26" fill="#FFFFFF" stroke="#000000" strokeWidth="1.3" />
+            {/* Crown Tip Gray Pearls */}
+            <circle cx="136" cy="17" r="3.4" fill="#D4D4D8" stroke="#000000" strokeWidth="1.4" />
+            <circle cx="172" cy="10" r="3.6" fill="#A1A1AA" stroke="#000000" strokeWidth="1.4" />
+            <circle cx="198" cy="5.5" r="3.8" fill="#E4E4E7" stroke="#000000" strokeWidth="1.4" />
+            <circle cx="238" cy="5.5" r="3.8" fill="#E4E4E7" stroke="#000000" strokeWidth="1.4" />
+            <circle cx="264" cy="10" r="3.6" fill="#A1A1AA" stroke="#000000" strokeWidth="1.4" />
+            <circle cx="300" cy="17" r="3.4" fill="#D4D4D8" stroke="#000000" strokeWidth="1.4" />
+            {/* Sovereign Faceted Smoked-Gray Center Jewel */}
+            <polygon
+              points="218,15 227,26 218,37 209,26"
+              fill="url(#vip-gold-glint-v23)"
+              stroke="#000000"
+              strokeWidth="1.5"
+            />
+            <polygon points="218,18 223,26 218,26" fill="#E4E4E7" opacity="0.88" />
           </g>
 
-          {/* Razor-sharp pure white italic typography */}
+          {/* Bottom Sovereign Jewel Clasp */}
+          <polygon
+            points="218,113 227,121 218,129 209,121"
+            fill="url(#vip-gold-glint-v23)"
+            stroke="#000000"
+            strokeWidth="1.6"
+          />
+
+          {/* Razor-sharp Imperial Italic Typography */}
           <text
-            x="192"
-            y="86"
+            x="218"
+            y="95"
             textAnchor="middle"
             fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif"
-            fontSize="40"
+            fontSize="43"
             fontWeight="900"
             fontStyle="italic"
-            letterSpacing="1.6"
+            letterSpacing="2"
             fill="url(#vip-text-v23)"
             stroke="#000000"
-            strokeWidth="8"
+            strokeWidth="8.5"
             paintOrder="stroke fill"
           >
             VIP 23
           </text>
         </svg>
 
-        {/* Crisp white diagonal sheen sweep clipped to plate */}
+        {/* Subtle Satin-Gray Diagonal Sheen Sweep */}
         {!staticMode && (
           <span
             aria-hidden="true"
             style={{
-              clipPath: 'polygon(11% 28%, 89% 28%, 95% 49%, 89% 87%, 11% 87%, 5% 49%)',
+              clipPath: 'polygon(14% 28%, 86% 28%, 92% 52%, 86% 86%, 14% 86%, 8% 52%)',
             }}
             className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
           >
             <span
               style={{
                 background:
-                  'linear-gradient(106deg, transparent 0%, rgba(255,255,255,0.3) 26%, rgba(255,255,255,1) 50%, rgba(255,255,255,0.36) 74%, transparent 100%)',
+                  'linear-gradient(106deg, transparent 0%, rgba(161,161,170,0.2) 24%, rgba(228,228,231,0.78) 50%, rgba(82,82,91,0.24) 76%, transparent 100%)',
               }}
               className="vip-badge-sheen vip-badge-sheen-obsidian"
             />
@@ -2571,16 +2589,35 @@ export class ErrorBoundary extends Component<{ children: React.ReactNode }, Erro
 
   render() {
     if (this.state.hasError) {
+      const isChunkError =
+        /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk \d+ failed|Unable to preload CSS/i.test(
+          this.state.message
+        );
       return (
-        <div className="min-h-screen bg-[#0A0A0F] text-[#F7F3E8] flex flex-col items-center justify-center p-6 text-center">
+        <div className="min-h-screen bg-[#0B0B0D] text-[#E8E8EC] flex flex-col items-center justify-center p-6 text-center">
           <div className="w-16 h-16 rounded-2xl bg-[#E5484D]/15 border border-[#E5484D]/40 flex items-center justify-center mb-4">
             <AlertTriangle className="w-8 h-8 text-[#E5484D]" />
           </div>
-          <h2 className="font-display text-2xl font-bold mb-2">حدث خطأ غير متوقع</h2>
-          <p className="text-sm text-[#9A9AA6] max-w-md mb-6">
-            تعذر إكمال العملية الحالية. يمكنك إعادة تحميل الواجهة للمتابعة.
+          <h2 className="font-display text-2xl font-bold mb-2">
+            {isChunkError ? 'تم تحديث الواجهة مؤقتاً' : 'حدث خطأ غير متوقع'}
+          </h2>
+          <p className="text-sm text-[#9A9AA3] max-w-md mb-6">
+            {isChunkError
+              ? 'تم تحديث الواجهة أو انقطع الاتصال مؤقتاً — أعد تحميل الصفحة للمتابعة.'
+              : 'تعذر إكمال العملية الحالية. يمكنك إعادة تحميل الواجهة للمتابعة.'}
           </p>
-          <GoldButton onClick={() => window.location.reload()}>إعادة تحميل التطبيق</GoldButton>
+          <GoldButton
+            onClick={() => {
+              try {
+                sessionStorage.removeItem('fff_chunk_reload_v1');
+              } catch {
+                // Ignore storage restrictions
+              }
+              window.location.reload();
+            }}
+          >
+            إعادة تحميل التطبيق
+          </GoldButton>
         </div>
       );
     }

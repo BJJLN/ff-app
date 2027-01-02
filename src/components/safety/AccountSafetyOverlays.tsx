@@ -253,9 +253,9 @@ export const AccountSuspendedScreen: React.FC<{
   return (
     <div
       dir="rtl"
-      className="min-h-screen min-h-dvh bg-[#F5F3EE] dark:bg-[#08080D] text-[#15161D] dark:text-[#F4F5F8] flex items-center justify-center p-4 sm:p-6"
+      className="min-h-screen min-h-dvh bg-[#0B0B0D] text-[#E8E8EC] flex items-center justify-center p-4 sm:p-6"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-white dark:bg-[#111118] shadow-[0_24px_64px_rgba(0,0,0,0.14)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.65)] overflow-hidden animate-[sheetSlideUp_0.28s_cubic-bezier(0.16,1,0.3,1)]">
+      <div className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-[#141417] shadow-[0_28px_72px_rgba(0,0,0,0.65)] overflow-hidden animate-[sheetSlideUp_0.28s_cubic-bezier(0.16,1,0.3,1)]">
         {/* Top Accent Line */}
         <div className="h-1.5 w-full bg-rose-600" />
 

@@ -16,7 +16,7 @@
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "publicId": { "type": "integer" },
-        "publicIdStyle": { "type": "string", "enum": ["default", "silver", "gold", "purple", "blue", "pink", "green", "monochrome"] },
+        "publicIdStyle": { "type": "string", "enum": ["default", "silver", "gold", "purple", "blue", "pink", "green", "monochrome", "crimson", "ruby", "copper", "champagne", "orange", "cyan", "teal", "navy", "rose_gold", "graphite", "lavender", "aurora"] },
         "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
         "avatarUrl": { "type": "string", "maxLength": 350000 },
         "coverUrl": { "type": "string", "maxLength": 350000 },
@@ -526,7 +526,7 @@
       "type": "object",
       "properties": {
         "defaultLength": { "type": "integer", "enum": [3, 4, 5, 6, 8, 10] },
-        "defaultStyle": { "type": "string", "enum": ["default", "silver", "gold", "purple", "blue", "pink", "green", "monochrome"] },
+        "defaultStyle": { "type": "string", "enum": ["default", "silver", "gold", "purple", "blue", "pink", "green", "monochrome", "crimson", "ruby", "copper", "champagne", "orange", "cyan", "teal", "navy", "rose_gold", "graphite", "lavender", "aurora"] },
         "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
