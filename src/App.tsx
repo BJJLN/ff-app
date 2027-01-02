@@ -55,6 +55,7 @@ import {
   tsMillis,
   vipLevelFor,
 } from './types/app';
+import { StudioBassIntro } from './components/ui/StudioBassIntro';
 import { AuthGate } from './components/auth/AuthGate';
 import { ExploreView } from './components/explore/ExploreView';
 import { MomentsView } from './components/explore/MomentsView';
@@ -1538,12 +1539,16 @@ const BottomTabBtn: React.FC<{
 ));
 
 export function App() {
+  const [showIntro, setShowIntro] = useState(true);
+  const handleIntroDone = useCallback(() => setShowIntro(false), []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider>
         <ToastProvider>
           <GlobalTapFeedback />
           <OfflineIndicator />
+          {showIntro && <StudioBassIntro onDone={handleIntroDone} />}
           <AppContent />
         </ToastProvider>
       </ThemeProvider>
