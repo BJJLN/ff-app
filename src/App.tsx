@@ -25,7 +25,14 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { OperationType, auth, db, handleFirestoreError } from './firebase';
+import {
+  OperationType,
+  auth,
+  db,
+  handleListenerErrorGracefully,
+  isQuotaExceededError,
+  notifyQuotaExceeded,
+} from './firebase';
 import { hapticSelection } from './utils/haptics';
 import {
   claimAllGiftsToWallet,
@@ -161,6 +168,8 @@ const AppContent: React.FC = () => {
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
   const [unclaimedGiftCount, setUnclaimedGiftCount] = useState(0);
   const [pendingUnclaimedGiftIds, setPendingUnclaimedGiftIds] = useState<string[]>([]);
+  const [quotaExceeded, setQuotaExceeded] = useState(false);
+  const [profileWaitTimedOut, setProfileWaitTimedOut] = useState(false);
 
   const [tab, setTab] = useState<MainTab>('explore');
   const [visitedTabs, setVisitedTabs] = useState<MainTab[]>(['explore']);
@@ -213,6 +222,23 @@ const AppContent: React.FC = () => {
     return () => window.removeEventListener('fff:dm-active-chat', handleActiveChatChange);
   }, []);
 
+  // Listen for Firestore quota exhaustion events so the UI degrades smoothly instead of hanging
+  useEffect(() => {
+    const handleQuota = () => setQuotaExceeded(true);
+    window.addEventListener('fff:firestore-quota-exceeded', handleQuota);
+    return () => window.removeEventListener('fff:firestore-quota-exceeded', handleQuota);
+  }, []);
+
+  // Stop infinite spinner if profile cannot load quickly (e.g. quota exceeded or offline)
+  useEffect(() => {
+    if (!authReady || !user || profile) {
+      setProfileWaitTimedOut(false);
+      return;
+    }
+    const id = window.setTimeout(() => setProfileWaitTimedOut(true), 6000);
+    return () => window.clearTimeout(id);
+  }, [authReady, user, profile]);
+
   // Capture ?room= immediately on load so it survives login/guest sign-in flow
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -246,18 +272,38 @@ const AppContent: React.FC = () => {
       if (!active) return;
       setUser(u);
       if (u) {
+        // Hydrate cached profile immediately so returning users never hang on quota/network hiccups
+        try {
+          const cachedRaw = localStorage.getItem(`fff_cached_profile_${u.uid}`);
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw) as UserProfile;
+            if (parsed && parsed.id === u.uid) {
+              setProfile((prev) => prev || parsed);
+            }
+          }
+        } catch {
+          // ignore cache parse errors
+        }
         try {
           await ensureUserInitialized(u);
-        } catch {
-          window.setTimeout(() => {
-            if (!active || !auth.currentUser) return;
-            void auth.currentUser
-              .getIdToken(true)
-              .then(() => ensureUserInitialized(auth.currentUser!))
-              .catch(() => {
-                showToast('تعذر تهيئة الحساب مؤقتاً، تأكد من الاتصال بالإنترنت.', 'error');
-              });
-          }, 1500);
+        } catch (err) {
+          if (isQuotaExceededError(err)) {
+            notifyQuotaExceeded();
+          } else {
+            window.setTimeout(() => {
+              if (!active || !auth.currentUser) return;
+              void auth.currentUser
+                .getIdToken(true)
+                .then(() => ensureUserInitialized(auth.currentUser!))
+                .catch((retryErr) => {
+                  if (isQuotaExceededError(retryErr)) {
+                    notifyQuotaExceeded();
+                    return;
+                  }
+                  showToast('تعذر تهيئة الحساب مؤقتاً، تأكد من الاتصال بالإنترنت.', 'error');
+                });
+            }, 1500);
+          }
         }
       } else {
         setProfile(null);
@@ -302,9 +348,20 @@ const AppContent: React.FC = () => {
     const unsubProfile = onSnapshot(
       doc(db, 'profiles', uid),
       (snap) => {
-        if (snap.exists()) setProfile(snap.data() as UserProfile);
+        if (snap.exists()) {
+          const fresh = snap.data() as UserProfile;
+          setProfile(fresh);
+          setQuotaExceeded(false);
+          try {
+            localStorage.setItem(`fff_cached_profile_${uid}`, JSON.stringify(fresh));
+          } catch {
+            // ignore storage quota
+          }
+        }
       },
-      (err) => handleFirestoreError(err, OperationType.GET, `profiles/${uid}`)
+      (err) => {
+        handleListenerErrorGracefully(err, OperationType.GET, `profiles/${uid}`);
+      }
     );
 
     const unsubWallet = onSnapshot(
@@ -312,15 +369,19 @@ const AppContent: React.FC = () => {
       (snap) => {
         if (snap.exists()) setWallet(snap.data() as WalletData);
       },
-      (err) => handleFirestoreError(err, OperationType.GET, `wallets/${uid}`)
+      (err) => {
+        handleListenerErrorGracefully(err, OperationType.GET, `wallets/${uid}`);
+      }
     );
 
     const unsubBlocks = onSnapshot(
-      query(collection(db, 'userBlocks'), where('blockerId', '==', uid), limit(100)),
+      query(collection(db, 'userBlocks'), where('blockerId', '==', uid), limit(40)),
       (snap) => {
         setBlockedList(snap.docs.map((d) => ({ ...(d.data() as Omit<UserBlock, 'id'>), id: d.id })));
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'userBlocks')
+      (err) => {
+        handleListenerErrorGracefully(err, OperationType.LIST, 'userBlocks');
+      }
     );
 
     const unsubNotifs = onSnapshot(
@@ -328,7 +389,7 @@ const AppContent: React.FC = () => {
         collection(db, 'notifications'),
         where('userId', '==', uid),
         where('isRead', '==', false),
-        limit(30)
+        limit(20)
       ),
       (snap) => {
         setUnreadNotifCount(snap.size);
@@ -380,7 +441,7 @@ const AppContent: React.FC = () => {
         collection(db, 'gifts'),
         where('recipientId', '==', uid),
         where('claimed', '==', false),
-        limit(25)
+        limit(15)
       ),
       (snap) => {
         setUnclaimedGiftCount(snap.size);
@@ -434,7 +495,7 @@ const AppContent: React.FC = () => {
         collection(db, 'conversations'),
         where('participants', 'array-contains', uid),
         orderBy('updatedAt', 'desc'),
-        limit(25)
+        limit(20)
       ),
       (snap) => {
         const convs = snap.docs.map((d) => ({
@@ -865,9 +926,14 @@ const AppContent: React.FC = () => {
   }
 
   if (!profile) {
+    const showRecovery = quotaExceeded || profileWaitTimedOut;
     return (
       <div className="min-h-screen bg-[#0B0B0D] flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <div className="relative w-16 h-16 rounded-[20px] overflow-hidden ring-1 ring-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] animate-pulse">
+        <div
+          className={`relative w-16 h-16 rounded-[20px] overflow-hidden ring-1 ring-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] ${
+            showRecovery ? '' : 'animate-pulse'
+          }`}
+        >
           <img
             src="/pwa-192x192.png"
             alt="FFF"
@@ -875,12 +941,32 @@ const AppContent: React.FC = () => {
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="space-y-1.5">
-          <p className="text-sm font-extrabold text-[#15161D] dark:text-white">
-            جاري إعداد ملفك الشخصي ومحفظتك...
-          </p>
-          <div className="w-40 h-1.5 mx-auto rounded-full fff-skeleton" />
-        </div>
+        {showRecovery ? (
+          <div className="max-w-sm space-y-3">
+            <p className="text-sm font-black text-[#E8E8EC]">
+              {quotaExceeded
+                ? 'تم الوصول للحد اليومي المجاني لقاعدة البيانات'
+                : 'تعذر تحميل بيانات حسابك مؤقتاً'}
+            </p>
+            <p className="text-xs text-[#9A9AA6] leading-relaxed">
+              {quotaExceeded
+                ? 'تُعاد الحصة المجانية تلقائياً منتصف الليل بتوقيت المحيط الهادئ (PST). يرجى المحاولة بعد قليل.'
+                : 'تأكد من اتصال الإنترنت ثم أعد المحاولة لتحديث البيانات.'}
+            </p>
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <GoldButton size="sm" onClick={() => window.location.reload()}>
+                إعادة المحاولة
+              </GoldButton>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <p className="text-sm font-extrabold text-[#15161D] dark:text-white">
+              جاري إعداد ملفك الشخصي ومحفظتك...
+            </p>
+            <div className="w-40 h-1.5 mx-auto rounded-full fff-skeleton" />
+          </div>
+        )}
       </div>
     );
   }
@@ -1002,6 +1088,20 @@ const AppContent: React.FC = () => {
 
       {/* Main Content Area: mount-once visited tab cache eliminates re-mount lag & preserves listeners */}
       <div className="flex-1 min-w-0">
+        {quotaExceeded && (
+          <div className="sticky top-0 z-40 bg-[#1B1813]/95 backdrop-blur-md border-b border-[#D4A24C]/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+            <p className="text-[#F3D27A] font-bold leading-snug">
+              تم بلوغ الحد اليومي لقاعدة البيانات — نعرض البيانات المحفوظة مؤقتاً حتى التصفير التلقائي (00:00 PST).
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="shrink-0 px-3 py-1 rounded-lg bg-[#F3D27A]/15 border border-[#F3D27A]/40 text-[#FFF6DA] font-extrabold cursor-pointer hover:bg-[#F3D27A]/25 whitespace-nowrap"
+            >
+              تحديث
+            </button>
+          </div>
+        )}
         <ActiveWarningAlertOverlay profile={profile} />
         {!activeRoom && <PWAInstallBanner />}
         {visitedTabs.includes('explore') && (

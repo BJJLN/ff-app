@@ -16,7 +16,7 @@ import {
 import acousticBannerImg from '../../assets/images/rooms_acoustic_poetry_banner_1797281551066.jpg';
 import diwaniyaBannerImg from '../../assets/images/rooms_diwaniya_challenge_banner_1797281551724.jpg';
 import partyImg from '../../assets/images/toptop_party_stage_1796691410908.jpg';
-import { OperationType, auth, db, handleFirestoreError } from '../../firebase';
+import { OperationType, auth, db, handleListenerErrorGracefully } from '../../firebase';
 import { getCachedValue, setCachedValue } from '../../services/clientCache';
 import {
   STARTER_ROOM_IDS,
@@ -192,7 +192,7 @@ export const RoomsHomeView: React.FC<{
       collection(db, 'voiceRooms'),
       where('isActive', '==', true),
       orderBy('memberCount', 'desc'),
-      limit(40)
+      limit(25)
     );
     const unsub = onSnapshot(
       q,
@@ -213,7 +213,7 @@ export const RoomsHomeView: React.FC<{
       (err) => {
         setError(true);
         setLoading(false);
-        handleFirestoreError(err, OperationType.LIST, 'voiceRooms');
+        handleListenerErrorGracefully(err, OperationType.LIST, 'voiceRooms');
       }
     );
     return unsub;

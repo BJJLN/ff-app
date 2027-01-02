@@ -69,25 +69,25 @@ export const VIP_BADGE_CATALOG: VipBadgeSpec[] = [
   { level: 16, group: 'crimson', groupTitle: 'المجموعة الحمراء والوردية', title: 'برغندي ملكي', accent: '#A3163B', colors: ['#A3163B', '#4A0418'] },
   { level: 17, group: 'crimson', groupTitle: 'المجموعة الحمراء والوردية', title: 'فوشي ووردي', accent: '#FF6BD6', colors: ['#FF6BD6', '#B0147D'] },
 
-  { level: 18, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'الشارة الأسطورية', accent: '#FFE47A', colors: ['#FFE47A', '#57178F'] },
-  { level: 19, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الماسي السماوي', accent: '#67E8F9', colors: ['#67E8F9', '#0E3B6E'] },
-  { level: 20, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الإمبراطوري الأعلى', accent: '#FFE885', colors: ['#FFE885', '#9F1239'] },
-  { level: 21, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الوردي الإمبراطوري', accent: '#FF75C3', colors: ['#FF75C3', '#9D174D'] },
-  { level: 22, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'العرش البلاتيني المظلم', accent: '#E2E8F0', colors: ['#E2E8F0', '#1E293B'] },
-  { level: 23, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'الأوبسيديان الأسود والرمادي', accent: '#D4D4D8', colors: ['#D4D4D8', '#09090B'] },
-  { level: 24, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'العرش الأسمى — ذهب شامبين إمبراطوري', accent: '#F3D27A', colors: ['#F3D27A', '#1A1408'] },
+  { level: 18, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'الختم الملكي المزدوج', accent: '#C084FC', colors: ['#C084FC', '#FFE566'] },
+  { level: 19, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'المنشور الماسي الكهربائي', accent: '#22E6FF', colors: ['#22E6FF', '#2563EB'] },
+  { level: 20, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'العنقاء القرمزية الإمبراطورية', accent: '#FF2A6D', colors: ['#FF2A6D', '#FFD93D'] },
+  { level: 21, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الوردي المضيء', accent: '#FF4EC6', colors: ['#FF4EC6', '#D946EF'] },
+  { level: 22, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'النصل البلاتيني الكرومي', accent: '#F8FAFC', colors: ['#F8FAFC', '#60A5FA'] },
+  { level: 23, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'الكسوف الأسود المضيء', accent: '#E4E4E7', colors: ['#E4E4E7', '#060608'] },
+  { level: 24, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'العرش الأسمى المشع', accent: '#FFE484', colors: ['#FFE484', '#070502'] },
 ];
 
 export function vipColors(level: number): [string, string] {
   const match = VIP_BADGE_CATALOG.find((item) => item.level === level);
   if (match) return match.colors;
-  if (level >= 24) return ['#F3D27A', '#1A1408'];
-  if (level >= 23) return ['#D4D4D8', '#09090B'];
-  if (level >= 22) return ['#E2E8F0', '#1E293B'];
-  if (level >= 21) return ['#FF75C3', '#9D174D'];
-  if (level >= 20) return ['#FFE885', '#9F1239'];
-  if (level >= 19) return ['#67E8F9', '#0E3B6E'];
-  if (level >= 18) return ['#FFE47A', '#57178F'];
+  if (level >= 24) return ['#FFE484', '#070502'];
+  if (level >= 23) return ['#E4E4E7', '#060608'];
+  if (level >= 22) return ['#F8FAFC', '#60A5FA'];
+  if (level >= 21) return ['#FF4EC6', '#D946EF'];
+  if (level >= 20) return ['#FF2A6D', '#FFD93D'];
+  if (level >= 19) return ['#22E6FF', '#2563EB'];
+  if (level >= 18) return ['#C084FC', '#FFE566'];
   return ['#C8CDD9', '#6E7485']; // فضي لمستويات V1–V3
 }
 
@@ -185,39 +185,39 @@ const VIP_NAME_GRADIENTS: Record<number, { base: string; highlight: string; glow
     glow: 'drop-shadow(0 0 6px rgba(255, 107, 214, 0.66)) drop-shadow(0 0 13px rgba(217, 38, 166, 0.38))',
   },
   18: {
-    base: 'linear-gradient(128deg, #D9961A 0%, #FFE47A 26%, #BF74FF 49%, #FFD44A 74%, #A45EE5 100%)',
-    highlight: 'rgba(255, 250, 212, 0.96)',
-    glow: 'drop-shadow(0 0 5px rgba(255, 224, 122, 0.7)) drop-shadow(0 0 12px rgba(168, 85, 247, 0.4))',
+    base: 'linear-gradient(128deg, #E9D5FF 0%, #C084FC 24%, #FFE566 50%, #9333EA 76%, #F3E8FF 100%)',
+    highlight: 'rgba(255, 248, 214, 0.98)',
+    glow: 'drop-shadow(0 0 6px rgba(192, 132, 252, 0.78)) drop-shadow(0 0 14px rgba(255, 229, 102, 0.44))',
   },
   19: {
-    base: 'linear-gradient(128deg, #0EA5E9 0%, #A5F3FC 26%, #FFE47A 50%, #38BDF8 74%, #1D4ED8 100%)',
-    highlight: 'rgba(236, 254, 255, 0.98)',
-    glow: 'drop-shadow(0 0 6px rgba(103, 232, 249, 0.78)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.45))',
+    base: 'linear-gradient(128deg, #F0FDFF 0%, #22E6FF 24%, #60A5FA 50%, #2563EB 74%, #A5F3FC 100%)',
+    highlight: 'rgba(240, 253, 255, 0.99)',
+    glow: 'drop-shadow(0 0 7px rgba(34, 230, 255, 0.85)) drop-shadow(0 0 15px rgba(37, 99, 235, 0.5))',
   },
   20: {
-    base: 'linear-gradient(128deg, #FFE885 0%, #FFF7D6 22%, #FF5C93 48%, #FFD44A 72%, #A855F7 100%)',
-    highlight: 'rgba(255, 252, 230, 0.99)',
-    glow: 'drop-shadow(0 0 7px rgba(255, 232, 133, 0.84)) drop-shadow(0 0 16px rgba(255, 79, 163, 0.52))',
+    base: 'linear-gradient(128deg, #FFF3B0 0%, #FFD93D 22%, #FF2A6D 50%, #BE123C 74%, #FFE566 100%)',
+    highlight: 'rgba(255, 245, 204, 0.99)',
+    glow: 'drop-shadow(0 0 7px rgba(255, 42, 109, 0.84)) drop-shadow(0 0 16px rgba(255, 217, 61, 0.48))',
   },
   21: {
-    base: 'linear-gradient(128deg, #FF75C3 0%, #FFE4F2 24%, #FF3D9A 48%, #FDE047 72%, #EC4899 100%)',
-    highlight: 'rgba(255, 240, 250, 0.99)',
-    glow: 'drop-shadow(0 0 8px rgba(255, 117, 195, 0.88)) drop-shadow(0 0 18px rgba(236, 72, 153, 0.56))',
+    base: 'linear-gradient(128deg, #FFF1F8 0%, #FF4EC6 24%, #D946EF 50%, #F9A8D4 74%, #EC4899 100%)',
+    highlight: 'rgba(255, 241, 248, 0.99)',
+    glow: 'drop-shadow(0 0 8px rgba(255, 78, 198, 0.86)) drop-shadow(0 0 16px rgba(217, 70, 239, 0.54))',
   },
   22: {
-    base: 'linear-gradient(128deg, #FFFFFF 0%, #CBD5E1 28%, #F8FAFC 48%, #94A3B8 72%, #E2E8F0 100%)',
-    highlight: 'rgba(255, 255, 255, 0.99)',
-    glow: 'drop-shadow(0 0 8px rgba(226, 232, 240, 0.85)) drop-shadow(0 1px 6px rgba(15, 23, 42, 0.65))',
+    base: 'linear-gradient(128deg, #FFFFFF 0%, #CBD5E1 26%, #60A5FA 50%, #F8FAFC 74%, #94A3B8 100%)',
+    highlight: 'rgba(255, 255, 255, 1)',
+    glow: 'drop-shadow(0 0 8px rgba(248, 250, 252, 0.84)) drop-shadow(0 0 16px rgba(96, 165, 250, 0.52))',
   },
   23: {
-    base: 'linear-gradient(128deg, #E4E4E7 0%, #A1A1AA 26%, #D4D4D8 48%, #52525B 70%, #E4E4E7 100%)',
-    highlight: 'rgba(228, 228, 231, 0.9)',
-    glow: 'drop-shadow(0 0 7px rgba(161, 161, 170, 0.55)) drop-shadow(0 0 14px rgba(82, 82, 91, 0.42)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.96))',
+    base: 'linear-gradient(128deg, #FFFFFF 0%, #E4E4E7 22%, #71717A 48%, #F4F4F5 72%, #A1A1AA 100%)',
+    highlight: 'rgba(255, 255, 255, 0.98)',
+    glow: 'drop-shadow(0 0 8px rgba(244, 244, 245, 0.72)) drop-shadow(0 0 16px rgba(161, 161, 170, 0.46)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.98))',
   },
   24: {
-    base: 'linear-gradient(126deg, #FFF6DA 0%, #F3D27A 24%, #D4A24C 48%, #9E7428 70%, #F3D27A 100%)',
-    highlight: 'rgba(255, 246, 218, 0.98)',
-    glow: 'drop-shadow(0 0 8px rgba(243, 210, 122, 0.72)) drop-shadow(0 0 16px rgba(158, 116, 40, 0.48)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.96))',
+    base: 'linear-gradient(126deg, #FFFBEB 0%, #FFE484 22%, #F5B82E 48%, #D97706 72%, #FFE484 100%)',
+    highlight: 'rgba(255, 251, 235, 1)',
+    glow: 'drop-shadow(0 0 9px rgba(255, 228, 132, 0.88)) drop-shadow(0 0 18px rgba(217, 119, 6, 0.58)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.98))',
   },
 };
 
@@ -462,59 +462,64 @@ export function vipChatBubbleStyle(level: number): React.CSSProperties | undefin
   if (clamped >= 24) {
     return {
       background:
-        'linear-gradient(126deg, rgba(8, 6, 4, 0.99) 0%, rgba(28, 21, 10, 0.96) 52%, rgba(9, 7, 4, 0.99) 100%)',
-      border: '1px solid rgba(243, 210, 122, 0.56)',
+        'linear-gradient(126deg, rgba(7, 5, 2, 0.99) 0%, rgba(36, 26, 8, 0.96) 50%, rgba(9, 7, 3, 0.99) 100%)',
+      border: '1px solid rgba(255, 228, 132, 0.72)',
       boxShadow:
-        '0 10px 30px rgba(0, 0, 0, 0.95), 0 0 18px rgba(212, 162, 76, 0.22), inset 0 1px 0 rgba(255, 246, 218, 0.34), inset 0 -1px 0 rgba(158, 116, 40, 0.32)',
+        '0 10px 30px rgba(0, 0, 0, 0.96), 0 0 20px rgba(245, 184, 46, 0.3), inset 0 1px 0 rgba(255, 251, 235, 0.48), inset 0 -1px 0 rgba(217, 119, 6, 0.38)',
     };
   }
   if (clamped >= 23) {
     return {
       background:
-        'linear-gradient(128deg, rgba(5, 5, 6, 0.98) 0%, rgba(20, 20, 24, 0.96) 50%, rgba(7, 7, 9, 0.99) 100%)',
-      border: '1px solid rgba(161, 161, 170, 0.5)',
+        'linear-gradient(128deg, rgba(5, 5, 7, 0.99) 0%, rgba(22, 22, 26, 0.96) 50%, rgba(6, 6, 8, 0.99) 100%)',
+      border: '1px solid rgba(244, 244, 245, 0.62)',
       boxShadow:
-        '0 8px 28px rgba(0, 0, 0, 0.94), 0 0 14px rgba(161, 161, 170, 0.16), inset 0 1px 0 rgba(212, 212, 216, 0.28), inset 0 -1px 0 rgba(82, 82, 91, 0.26)',
+        '0 8px 28px rgba(0, 0, 0, 0.96), 0 0 16px rgba(244, 244, 245, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(113, 113, 122, 0.3)',
     };
   }
   if (clamped >= 22) {
     return {
       background:
-        'linear-gradient(125deg, rgba(15, 23, 42, 0.94) 0%, rgba(51, 65, 85, 0.35) 52%, rgba(9, 11, 18, 0.95) 100%)',
-      border: '1px solid rgba(226, 232, 240, 0.5)',
-      boxShadow: '0 2px 18px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(248, 250, 252, 0.25)',
+        'linear-gradient(126deg, rgba(9, 13, 22, 0.97) 0%, rgba(30, 41, 59, 0.9) 52%, rgba(9, 13, 22, 0.98) 100%)',
+      border: '1px solid rgba(96, 165, 250, 0.64)',
+      boxShadow:
+        '0 6px 22px rgba(0, 0, 0, 0.85), 0 0 16px rgba(96, 165, 250, 0.26), inset 0 1px 0 rgba(248, 250, 252, 0.36)',
     };
   }
   if (clamped >= 21) {
     return {
       background:
-        'linear-gradient(125deg, rgba(255, 117, 195, 0.22) 0%, rgba(236, 72, 153, 0.17) 52%, rgba(28, 11, 24, 0.92) 100%)',
-      border: '1px solid rgba(255, 117, 195, 0.55)',
-      boxShadow: '0 2px 18px rgba(255, 117, 195, 0.2), 0 0 12px rgba(253, 224, 71, 0.12), inset 0 1px 0 rgba(255, 228, 242, 0.24)',
+        'linear-gradient(126deg, rgba(23, 4, 20, 0.97) 0%, rgba(112, 26, 98, 0.56) 52%, rgba(23, 4, 20, 0.98) 100%)',
+      border: '1px solid rgba(255, 78, 198, 0.68)',
+      boxShadow:
+        '0 6px 22px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 78, 198, 0.28), 0 0 10px rgba(217, 70, 239, 0.16), inset 0 1px 0 rgba(255, 241, 248, 0.34)',
     };
   }
   if (clamped >= 20) {
     return {
       background:
-        'linear-gradient(125deg, rgba(255, 232, 133, 0.2) 0%, rgba(255, 79, 163, 0.16) 52%, rgba(18, 12, 26, 0.92) 100%)',
-      border: '1px solid rgba(255, 232, 133, 0.5)',
-      boxShadow: '0 2px 18px rgba(255, 212, 74, 0.18), 0 0 12px rgba(255, 79, 163, 0.14), inset 0 1px 0 rgba(255, 248, 214, 0.2)',
+        'linear-gradient(126deg, rgba(24, 4, 10, 0.97) 0%, rgba(136, 19, 55, 0.56) 52%, rgba(24, 4, 10, 0.98) 100%)',
+      border: '1px solid rgba(255, 42, 109, 0.66)',
+      boxShadow:
+        '0 6px 22px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 42, 109, 0.28), 0 0 10px rgba(255, 217, 61, 0.16), inset 0 1px 0 rgba(255, 243, 176, 0.3)',
     };
   }
   if (clamped >= 19) {
     return {
       background:
-        'linear-gradient(125deg, rgba(103, 232, 249, 0.18) 0%, rgba(37, 99, 235, 0.16) 55%, rgba(15, 22, 38, 0.9) 100%)',
-      border: '1px solid rgba(103, 232, 249, 0.45)',
-      boxShadow: '0 2px 16px rgba(103, 232, 249, 0.16), inset 0 1px 0 rgba(224, 249, 255, 0.18)',
+        'linear-gradient(126deg, rgba(3, 14, 33, 0.97) 0%, rgba(12, 74, 110, 0.54) 52%, rgba(3, 14, 33, 0.98) 100%)',
+      border: '1px solid rgba(34, 230, 255, 0.66)',
+      boxShadow:
+        '0 6px 22px rgba(0, 0, 0, 0.85), 0 0 16px rgba(34, 230, 255, 0.26), inset 0 1px 0 rgba(240, 253, 255, 0.3)',
     };
   }
   if (clamped >= 18) {
     return {
       background:
-        'linear-gradient(125deg, rgba(255, 224, 122, 0.16) 0%, rgba(155, 93, 229, 0.14) 55%, rgba(28, 28, 36, 0.88) 100%)',
-      border: '1px solid rgba(255, 224, 122, 0.38)',
-      boxShadow: '0 2px 14px rgba(255, 212, 74, 0.12), inset 0 1px 0 rgba(255, 244, 194, 0.14)',
+        'linear-gradient(126deg, rgba(13, 7, 26, 0.96) 0%, rgba(88, 28, 135, 0.48) 54%, rgba(13, 7, 26, 0.97) 100%)',
+      border: '1px solid rgba(192, 132, 252, 0.6)',
+      boxShadow:
+        '0 4px 18px rgba(0, 0, 0, 0.82), 0 0 14px rgba(192, 132, 252, 0.24), 0 0 8px rgba(255, 229, 102, 0.12), inset 0 1px 0 rgba(243, 232, 255, 0.28)',
     };
   }
   if (clamped === 16) {
@@ -565,61 +570,61 @@ export function vipChatTextStyle(
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
       fontWeight: 700,
-      color: '#FFF6DA',
+      color: '#FFFBEB',
       letterSpacing: '0.02em',
       textShadow:
-        '0 0 12px rgba(243,210,122,0.42), 0 1px 3px rgba(0,0,0,0.96)',
+        '0 0 14px rgba(255,228,132,0.52), 0 1px 3px rgba(0,0,0,0.98)',
     };
   }
   if (clamped >= 23) {
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
       fontWeight: 700,
-      color: '#E4E4E7',
+      color: '#F4F4F5',
       letterSpacing: '0.02em',
       textShadow:
-        '0 0 10px rgba(161,161,170,0.34), 0 1px 3px rgba(0,0,0,0.95)',
+        '0 0 12px rgba(244,244,245,0.42), 0 1px 3px rgba(0,0,0,0.98)',
     };
   }
   if (clamped >= 22) {
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
       fontWeight: 700,
-      color: '#F1F5F9',
+      color: '#F8FAFC',
       letterSpacing: '0.01em',
-      textShadow: '0 0 10px rgba(226,232,240,0.34), 0 1px 2px rgba(0,0,0,0.65)',
+      textShadow: '0 0 11px rgba(96,165,250,0.44), 0 1px 3px rgba(0,0,0,0.82)',
     };
   }
   if (clamped >= 21) {
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
       fontWeight: 700,
-      color: '#FFE4F2',
-      textShadow: '0 0 10px rgba(255,117,195,0.42), 0 1px 2px rgba(0,0,0,0.55)',
+      color: '#FFF1F8',
+      textShadow: '0 0 12px rgba(255,78,198,0.48), 0 1px 3px rgba(0,0,0,0.8)',
     };
   }
   if (clamped >= 20) {
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
       fontWeight: 700,
-      color: '#FFF4C8',
-      textShadow: '0 0 10px rgba(255,212,74,0.36), 0 1px 2px rgba(0,0,0,0.55)',
+      color: '#FFF8D6',
+      textShadow: '0 0 12px rgba(255,42,109,0.44), 0 1px 3px rgba(0,0,0,0.82)',
     };
   }
   if (clamped >= 19) {
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
       fontWeight: 700,
-      color: '#E0F9FF',
-      textShadow: '0 0 10px rgba(103,232,249,0.38), 0 1px 2px rgba(0,0,0,0.55)',
+      color: '#F0FDFF',
+      textShadow: '0 0 12px rgba(34,230,255,0.46), 0 1px 3px rgba(0,0,0,0.8)',
     };
   }
   if (clamped >= 18) {
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",
-      fontWeight: 600,
-      color: '#FFF3C4',
-      textShadow: '0 0 9px rgba(255,224,122,0.28), 0 1px 2px rgba(0,0,0,0.45)',
+      fontWeight: 700,
+      color: '#FAF5FF',
+      textShadow: '0 0 11px rgba(192,132,252,0.42), 0 1px 3px rgba(0,0,0,0.75)',
     };
   }
   if (clamped === 16) {

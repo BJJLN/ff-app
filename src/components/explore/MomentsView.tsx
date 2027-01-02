@@ -47,7 +47,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { OperationType, db, handleFirestoreError } from '../../firebase';
+import { OperationType, db, handleListenerErrorGracefully } from '../../firebase';
 import { getCachedValue, setCachedValue } from '../../services/clientCache';
 import { processChatImageFile } from '../../services/avatarImageService';
 import {
@@ -364,7 +364,7 @@ export const MomentsView: React.FC<{
   // Live synced saved moments
   useEffect(() => {
     if (!isActive) return;
-    const q = query(collection(db, 'profiles', profile.id, 'savedMoments'), limit(120));
+    const q = query(collection(db, 'profiles', profile.id, 'savedMoments'), limit(50));
     const unsub = onSnapshot(
       q,
       (snap) => {
@@ -386,7 +386,7 @@ export const MomentsView: React.FC<{
   // Live Moments Feed
   useEffect(() => {
     if (!isActive) return;
-    const q = query(collection(db, 'moments'), orderBy('createdAt', 'desc'), limit(20));
+    const q = query(collection(db, 'moments'), orderBy('createdAt', 'desc'), limit(15));
     const unsub = onSnapshot(
       q,
       (snap) => {
@@ -396,15 +396,15 @@ export const MomentsView: React.FC<{
         setLikeDeltas({});
         if (!momentsCursorRef.current && snap.docs.length > 0) {
           momentsCursorRef.current = snap.docs[snap.docs.length - 1];
-          setHasMoreMoments(snap.docs.length === 20);
-        } else if (snap.docs.length < 20 && olderMoments.length === 0) {
+          setHasMoreMoments(snap.docs.length === 15);
+        } else if (snap.docs.length < 15 && olderMoments.length === 0) {
           setHasMoreMoments(false);
         }
         setLoadingMoments(false);
       },
       (err) => {
         setLoadingMoments(false);
-        handleFirestoreError(err, OperationType.LIST, 'moments');
+        handleListenerErrorGracefully(err, OperationType.LIST, 'moments');
       }
     );
     return unsub;
@@ -460,7 +460,7 @@ export const MomentsView: React.FC<{
         collection(db, 'profiles'),
         where('isBanned', '==', false),
         orderBy('vipPoints', 'desc'),
-        limit(30)
+        limit(20)
       )
     )
       .then((snap) => setPeople(snap.docs.map((d) => d.data() as UserProfile)))
@@ -476,7 +476,7 @@ export const MomentsView: React.FC<{
       collection(db, 'stories'),
       where('expiresAtMs', '>', Date.now()),
       orderBy('expiresAtMs', 'asc'),
-      limit(40)
+      limit(25)
     );
     const unsub = onSnapshot(
       q,
@@ -520,7 +520,7 @@ export const MomentsView: React.FC<{
       collection(db, 'friendships'),
       where('users', 'array-contains', profile.id),
       orderBy('updatedAt', 'desc'),
-      limit(60)
+      limit(30)
     );
     const unsub = onSnapshot(
       q,
@@ -621,7 +621,11 @@ export const MomentsView: React.FC<{
             .reverse()
         );
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, `moments/${activeMoment.id}/comments`)
+      (err) => {
+        if (!handleListenerErrorGracefully(err, OperationType.LIST, `moments/${activeMoment.id}/comments`)) {
+          console.error(err);
+        }
+      }
     );
     return unsub;
   }, [activeMoment?.id, isActive]);

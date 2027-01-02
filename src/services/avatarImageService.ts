@@ -1,7 +1,7 @@
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { decompressFrames, parseGIF } from 'gifuct-js';
 
-export const MAX_AVATAR_DATA_URL_LENGTH = 340000;
+export const MAX_AVATAR_DATA_URL_LENGTH = 90000;
 const MAX_INPUT_FILE_BYTES = 12 * 1024 * 1024;
 
 export function isGifFile(file: File): boolean {
@@ -364,7 +364,7 @@ export async function processChatStickerFile(
   if (isGifFile(file)) {
     return optimizeAnimatedGifFile(file, {
       cropSquare: false,
-      maxDataUrlLength: Math.min(240000, MAX_AVATAR_DATA_URL_LENGTH),
+      maxDataUrlLength: Math.min(85000, MAX_AVATAR_DATA_URL_LENGTH),
     });
   }
 
@@ -392,7 +392,7 @@ export async function processChatStickerFile(
 
   const naturalW = img.naturalWidth || img.width || 1;
   const naturalH = img.naturalHeight || img.height || 1;
-  const maxLength = 200000;
+  const maxLength = 85000;
   const dims = [320, 260, 210, 168];
   const qualities = [0.9, 0.78, 0.62, 0.48];
   const canvas = document.createElement('canvas');

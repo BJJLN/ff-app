@@ -13,7 +13,7 @@ import {
   startAfter,
   where,
 } from 'firebase/firestore';
-import { OperationType, db, handleFirestoreError } from '../../firebase';
+import { OperationType, db, handleListenerErrorGracefully } from '../../firebase';
 import {
   claimAllGiftsToWallet,
   claimGiftToWallet,
@@ -348,7 +348,7 @@ export const MessagesView: React.FC<{
       collection(db, 'notifications'),
       where('userId', '==', profile.id),
       orderBy('createdAt', 'desc'),
-      limit(30)
+      limit(20)
     );
     const unsub = onSnapshot(
       q,
@@ -357,7 +357,9 @@ export const MessagesView: React.FC<{
           snap.docs.map((d) => ({ ...(d.data() as Omit<AppNotification, 'id'>), id: d.id }))
         );
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'notifications')
+      (err) => {
+        handleListenerErrorGracefully(err, OperationType.LIST, 'notifications');
+      }
     );
     return unsub;
   }, [profile.id, isActive]);
@@ -369,7 +371,7 @@ export const MessagesView: React.FC<{
       collection(db, 'gifts'),
       where('recipientId', '==', profile.id),
       orderBy('createdAt', 'desc'),
-      limit(30)
+      limit(20)
     );
     const unsub = onSnapshot(
       q,
@@ -378,7 +380,9 @@ export const MessagesView: React.FC<{
           snap.docs.map((d) => ({ ...(d.data() as Omit<GiftRecord, 'id'>), id: d.id }))
         );
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'gifts')
+      (err) => {
+        handleListenerErrorGracefully(err, OperationType.LIST, 'gifts');
+      }
     );
     return unsub;
   }, [profile.id, isActive]);
@@ -390,7 +394,7 @@ export const MessagesView: React.FC<{
       collection(db, 'gifts'),
       where('senderId', '==', profile.id),
       orderBy('createdAt', 'desc'),
-      limit(30)
+      limit(20)
     );
     const unsub = onSnapshot(
       q,
@@ -413,7 +417,7 @@ export const MessagesView: React.FC<{
       collection(db, 'friendships'),
       where('users', 'array-contains', profile.id),
       orderBy('updatedAt', 'desc'),
-      limit(60)
+      limit(30)
     );
     const unsub = onSnapshot(
       q,
@@ -442,7 +446,7 @@ export const MessagesView: React.FC<{
       collection(db, 'conversations'),
       where('participants', 'array-contains', profile.id),
       orderBy('updatedAt', 'desc'),
-      limit(30)
+      limit(20)
     );
     const unsub = onSnapshot(
       q,
@@ -454,7 +458,7 @@ export const MessagesView: React.FC<{
       },
       (err) => {
         setConvsLoaded(true);
-        handleFirestoreError(err, OperationType.LIST, 'conversations');
+        handleListenerErrorGracefully(err, OperationType.LIST, 'conversations');
       }
     );
     return unsub;
@@ -478,7 +482,7 @@ export const MessagesView: React.FC<{
     const q = query(
       collection(db, 'conversations', activeChatId, 'messages'),
       orderBy('createdAt', 'desc'),
-      limit(40)
+      limit(25)
     );
     const unsub = onSnapshot(
       q,
@@ -490,16 +494,21 @@ export const MessagesView: React.FC<{
         );
         if (!dmCursorRef.current && snap.docs.length > 0) {
           dmCursorRef.current = snap.docs[snap.docs.length - 1];
-          setHasMoreDm(snap.docs.length === 40);
-        } else if (snap.docs.length < 40) {
+          setHasMoreDm(snap.docs.length === 25);
+        } else if (snap.docs.length < 25) {
           setHasMoreDm(false);
         }
         if (isActiveRef.current) {
           markConvRead(activeChatId);
         }
       },
-      (err) =>
-        handleFirestoreError(err, OperationType.LIST, `conversations/${activeChatId}/messages`)
+      (err) => {
+        handleListenerErrorGracefully(
+          err,
+          OperationType.LIST,
+          `conversations/${activeChatId}/messages`
+        );
+      }
     );
     return unsub;
   }, [activeChatId, markConvRead, isActive]);
