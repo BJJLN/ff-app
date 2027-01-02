@@ -1824,7 +1824,7 @@ export async function sendGift(params: {
 
       if (isSelf) {
         tx.update(walletRef, {
-          balance: Math.min(500000000, balance - totalCoins + rewardCoins),
+          balance: Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, balance - totalCoins + rewardCoins)),
           updatedAt: serverTimestamp(),
         });
       } else {
@@ -1835,7 +1835,7 @@ export async function sendGift(params: {
         if (wRecipientSnap && wRecipientSnap.exists()) {
           const recipientBal = (wRecipientSnap.data().balance as number) || 0;
           tx.update(recipientWalletRef, {
-            balance: Math.min(500000000, recipientBal + rewardCoins),
+            balance: Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, recipientBal + rewardCoins)),
             lastGiftCreditId: giftId,
             updatedAt: serverTimestamp(),
           });
@@ -1881,7 +1881,7 @@ export async function sendGift(params: {
         tx.set(supporterRef, {
           senderId: sender.id,
           senderName: cleanStr(sender.displayName, 40, 'عضو'),
-          totalCoins: Math.min(500000000, prevSupported + totalCoins),
+          totalCoins: Math.min(Number.MAX_SAFE_INTEGER, prevSupported + totalCoins),
           updatedAt: serverTimestamp(),
         });
       }
@@ -2007,13 +2007,13 @@ export async function claimAllGiftsToWallet(giftIds: string[], uid: string): Pro
         tx.update(item.ref, { claimed: true });
       }
       tx.update(walletRef, {
-        balance: Math.min(500000000, curBal + totalCredited),
+        balance: Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, curBal + totalCredited)),
         updatedAt: serverTimestamp(),
       });
       tx.set(txRef, {
         userId: uid,
         type: 'gift_received',
-        amount: Math.min(10000000, totalCredited),
+        amount: Math.min(Number.MAX_SAFE_INTEGER, totalCredited),
         title: cleanStr(`استلام ${claimedCount} هدايا واردة`, 120),
         details: `تحويل مجمّع بقيمة ${totalCredited.toLocaleString('en-US')} عملة`,
         createdAt: serverTimestamp(),
@@ -4133,6 +4133,52 @@ export async function adminSetUserVip(params: {
   }
 }
 
+export async function adminSetUserDisplayLevel(params: {
+  actor: UserProfile;
+  target: UserProfile;
+  level: number; // 0 = auto (reset), 1..99 = manual override
+}): Promise<{ savedLevel: number }> {
+  const { actor, target, level } = params;
+  const oldOverride =
+    typeof target.displayLevelOverride === 'number' ? Math.max(0, Math.min(99, Math.floor(target.displayLevelOverride))) : 0;
+  const savedLevel = Number.isFinite(level) ? Math.max(0, Math.min(99, Math.floor(level))) : 0;
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'profiles', target.id), {
+      displayLevelOverride: savedLevel,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'notifications', makeDocId('notif')), {
+      userId: target.id,
+      title: 'تحديث مستوى الحساب LV من الإدارة',
+      body:
+        savedLevel > 0
+          ? `تم تعديل مستوى حسابك إلى LV.${savedLevel}.`
+          : 'تمت إعادة مستوى حسابك LV إلى الحساب التلقائي.',
+      type: 'system',
+      isRead: false,
+      createdAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'adminLogs', makeDocId('adm')), {
+      actorId: actor.id,
+      actorName: cleanStr(actor.displayName, 40, 'الإدارة'),
+      action: 'تعديل مستوى الحساب LV',
+      targetId: target.id,
+      targetName: cleanStr(target.displayName, 60, 'عضو'),
+      details: cleanStr(
+        `من ${oldOverride > 0 ? `LV.${oldOverride}` : 'تلقائي'} إلى ${savedLevel > 0 ? `LV.${savedLevel}` : 'تلقائي'}`,
+        240
+      ),
+      createdAt: serverTimestamp(),
+    });
+    await batch.commit();
+    return { savedLevel };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `profiles/${target.id}`);
+  }
+}
+
 export async function adminSetUserRole(params: {
   actor: UserProfile;
   target: UserProfile;
@@ -4451,7 +4497,7 @@ export async function adminGrantCoins(params: {
         throw new Error('لم يتم تهيئة محفظة هذا المستخدم بعد.');
       }
       const cur = (wSnap.data().balance as number) || 0;
-      nextBalance = Math.max(0, Math.min(500000000, cur + Math.floor(deltaCoins)));
+      nextBalance = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, cur + Math.floor(deltaCoins)));
 
       tx.update(walletRef, {
         balance: nextBalance,
@@ -5012,7 +5058,7 @@ export async function claimRelationMilestone(
         updatedAt: serverTimestamp(),
       });
       tx.update(walletRef, {
-        balance: Math.min(500000000, curBal + milestone.coins),
+        balance: Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, curBal + milestone.coins)),
         updatedAt: serverTimestamp(),
       });
       tx.set(txRef, {
@@ -5371,7 +5417,7 @@ export async function placeFfCatBet(params: {
         throw new Error('رصيدك لا يكفي لإتمام هذا الرهان.');
       }
 
-      newBalance = Math.min(500000000, Math.max(0, curBalance + netDelta));
+      newBalance = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, curBalance + netDelta));
 
       tx.update(walletRef, {
         balance: newBalance,

@@ -478,8 +478,8 @@ export const MeView: React.FC<{
   }, [profile.createdAt]);
 
   const accountDisplayLevel = useMemo(
-    () => computeAccountDisplayLevel(points, vip),
-    [points, vip]
+    () => computeAccountDisplayLevel(points, vip, profile.displayLevelOverride),
+    [points, vip, profile.displayLevelOverride]
   );
 
   const roleLabel =
@@ -656,7 +656,7 @@ export const MeView: React.FC<{
                   onClick={() => setStoreModal('decorations')}
                 />
 
-                {/* Compact VIP-Synced Progress Strip */}
+                {/* Seamless Smoked-Glass VIP Progress Strip */}
                 {(() => {
                   const accent = getProfileVipAccent(vip);
                   const barGradient = accent.isObsidianWhite
@@ -668,35 +668,20 @@ export const MeView: React.FC<{
                     <button
                       type="button"
                       onClick={() => setVipOpen(true)}
-                      style={
-                        vip >= 7
-                          ? {
-                              borderColor: `${accent.primary}40`,
-                              boxShadow: `0 6px 20px ${accent.glow}`,
-                            }
-                          : undefined
-                      }
-                      className="relative overflow-hidden w-full min-h-[54px] rounded-2xl bg-[#F4F1EA]/90 dark:bg-[linear-gradient(135deg,#13131E_0%,#0B0B12_100%)] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-2.5 text-right space-y-1.5 active:scale-[0.985] transition-all cursor-pointer"
+                      className="relative overflow-hidden w-full min-h-[54px] rounded-[20px] bg-black/[0.03] dark:bg-white/[0.035] dark:backdrop-blur-md hover:bg-black/[0.045] dark:hover:bg-white/[0.055] px-4 py-3 text-right space-y-2 active:scale-[0.985] transition-all cursor-pointer"
                     >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          background: `linear-gradient(90deg, transparent, ${accent.primary}88, transparent)`,
-                        }}
-                        className="pointer-events-none absolute inset-x-8 top-0 h-px"
-                      />
-                      <div className="flex items-center justify-between gap-2 text-[11.5px]">
-                        <span className="font-extrabold text-[#92400E] dark:text-[#FFE07D] inline-flex items-center gap-1.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-[12px] font-bold tracking-tight text-[#92400E] dark:text-[#FFE07D] inline-flex items-center gap-1.5">
                           <Crown className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F5B82E]" />
-                          <span>تقدم VIP {vip}</span>
+                          <span>VIP {vip}</span>
                         </span>
-                        <span className="text-[#5C6070] dark:text-[#A1A1B0] tabular-nums">
+                        <span className="text-[10.5px] font-medium text-[#5C6070] dark:text-white/50 tabular-nums">
                           {nextVip
                             ? `متبقي ${formatNum(nextVip.totalPoints - points)} لـ V${nextVip.level}`
                             : 'المستوى الأعلى مكتمل'}
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-black/[0.08] dark:bg-white/[0.08] overflow-hidden">
+                      <div className="w-full h-[4px] rounded-full bg-black/[0.08] dark:bg-white/[0.08] overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{
@@ -710,21 +695,21 @@ export const MeView: React.FC<{
                   );
                 })()}
 
-                {/* Wallet Quick Strip */}
-                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-black/[0.07] dark:border-white/[0.08]">
+                {/* Borderless Wallet Quick Strip */}
+                <div className="flex items-center justify-between gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => setWalletOpen(true)}
-                    className="flex items-center gap-2.5 text-right cursor-pointer min-w-0 group"
+                    className="flex items-center gap-3 text-right cursor-pointer min-w-0 group"
                   >
-                    <span className="w-10 h-10 rounded-xl bg-[#F5B82E]/16 dark:bg-[#F5B82E]/14 border border-[#D97706]/25 dark:border-[#F5B82E]/25 text-[#B47709] dark:text-[#F5B82E] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span className="w-10 h-10 rounded-full bg-[#F5B82E]/[0.13] dark:bg-[#F5B82E]/[0.12] text-[#B47709] dark:text-[#F5B82E] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                       <Coins className="w-5 h-5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="font-display text-lg font-black text-[#15161D] dark:text-white tabular-nums leading-tight">
+                      <p className="font-display text-[22px] font-black tracking-[-0.02em] text-[#15161D] dark:text-white tabular-nums leading-none">
                         {formatNum(wallet?.balance ?? 0)}
                       </p>
-                      <p className="text-[11px] text-[#5C6070] dark:text-[#A1A1B0] truncate">
+                      <p className="text-[10.5px] font-medium text-[#5C6070] dark:text-white/50 truncate mt-1">
                         {activeSubPlan
                           ? `اشتراك ${activeSubPlan.name} نشط`
                           : 'الرصيد المتاح · اضغط للشحن'}
@@ -738,40 +723,40 @@ export const MeView: React.FC<{
               </div>
             </section>
 
-            {/* Clean Showcase Rows: طقم + المنشورات + العلاقة (mirroring flagship social profiles) */}
-            <section className="mx-3.5 lg:mx-0 rounded-3xl bg-white dark:bg-[#13131C] border border-black/[0.06] dark:border-white/[0.08] px-4 py-4 space-y-4 shadow-[0_6px_22px_rgba(15,23,42,0.04)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.3)]">
+            {/* Seamless Smoked-Glass Showcase Surface: طقم + المنشورات + العلاقة */}
+            <section className="mx-3.5 lg:mx-0 rounded-[26px] bg-black/[0.025] dark:bg-white/[0.03] dark:backdrop-blur-xl px-4 py-5 space-y-5">
               {/* طقم والزينة Row with Live Equipped Preview */}
-              <div className="border-b border-black/[0.06] dark:border-white/[0.07] pb-3.5">
-                <ProfileOutfitShowcaseRow
-                  activeFrameId={profile.activeFrameId}
-                  activeEntryEffectId={profile.activeEntryEffectId}
-                  publicIdStyle={profile.publicIdStyle}
-                  vipLevel={vip}
-                  onClick={() => setStoreModal('decorations')}
-                />
-              </div>
+              <ProfileOutfitShowcaseRow
+                activeFrameId={profile.activeFrameId}
+                activeEntryEffectId={profile.activeEntryEffectId}
+                publicIdStyle={profile.publicIdStyle}
+                vipLevel={vip}
+                onClick={() => setStoreModal('decorations')}
+              />
+
+              <div aria-hidden="true" className="h-px bg-black/[0.05] dark:bg-white/[0.055]" />
 
               {/* المنشورات (3-Column Magazine Preview Strip) */}
-              <div className="border-b border-black/[0.06] dark:border-white/[0.07] pb-3.5">
-                <ProfileMomentsPreviewStrip
-                  moments={myMoments}
-                  totalCount={myMoments.length}
-                  onOpenAll={() => setMyMomentsOpen(true)}
-                  emptyHint="انشر لحظتك الأولى لتظهر هنا في معرض منشوراتك"
-                />
-              </div>
+              <ProfileMomentsPreviewStrip
+                moments={myMoments}
+                totalCount={myMoments.length}
+                onOpenAll={() => setMyMomentsOpen(true)}
+                emptyHint="انشر لحظتك الأولى لتظهر هنا في معرض منشوراتك"
+              />
+
+              <div aria-hidden="true" className="h-px bg-black/[0.05] dark:bg-white/[0.055]" />
 
               {/* العلاقة Row + Mini Active Partners Showcase */}
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <button
                   type="button"
                   onClick={() => setFriendsModal('relations')}
-                  className="w-full min-h-[40px] flex items-center justify-between gap-2 text-right cursor-pointer group"
+                  className="w-full min-h-[36px] flex items-center justify-between gap-2 text-right cursor-pointer group"
                 >
-                  <span className="text-[16px] font-black text-[#15161D] dark:text-white">العلاقة</span>
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#8E8E9B] group-hover:text-[#F472B6] tabular-nums transition-colors">
+                  <span className="text-[15px] font-extrabold tracking-tight text-[#15161D] dark:text-white">العلاقة</span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A7E8F] dark:text-white/50 group-hover:text-[#F472B6] tabular-nums transition-colors">
                     <span>{formatNum(activeRelations.length)}</span>
-                    <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                    <ChevronLeft className="w-4 h-4 opacity-60 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-transform" />
                   </span>
                 </button>
 
@@ -800,18 +785,18 @@ export const MeView: React.FC<{
                           key={rel.id}
                           type="button"
                           onClick={() => setFriendsModal('relations')}
-                          className="flex-none w-[66px] flex flex-col items-center gap-1 cursor-pointer active:scale-95 transition-transform"
+                          className="flex-none w-[66px] flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
                         >
                           <div className="relative">
                             <GoldAvatar url={pAvatar} name={pName} size="sm" frameId={p?.activeFrameId} />
-                            <span className="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#0D0D14] border border-black/10 dark:border-white/15 flex items-center justify-center text-[10px] shadow-sm">
+                            <span className="absolute -bottom-0.5 -left-0.5 w-5 h-5 rounded-full bg-white dark:bg-[#14141D] flex items-center justify-center text-[10px] shadow-sm">
                               {ksIcon}
                             </span>
                           </div>
-                          <span className="text-[10.5px] font-bold text-[#15161D] dark:text-white truncate w-full text-center">
+                          <span className="text-[10.5px] font-semibold text-[#15161D] dark:text-white/90 truncate w-full text-center">
                             {pName}
                           </span>
-                          <span className="px-1.5 py-[1px] rounded-full bg-[#EC4899]/12 text-[#EC4899] dark:text-[#F9A8D4] text-[9.5px] font-extrabold tabular-nums leading-none">
+                          <span className="text-[9.5px] font-bold text-[#EC4899] dark:text-[#F9A8D4]/90 tabular-nums leading-none">
                             L{relLvl}
                           </span>
                         </button>
@@ -822,46 +807,46 @@ export const MeView: React.FC<{
               </div>
             </section>
 
-            {/* Tribe / Club Card & Quick Shortcuts */}
+            {/* Borderless Smoked-Glass Club & Quick Shortcut Tiles */}
             <div className="px-3.5 lg:px-0 space-y-2.5">
               <button
                 type="button"
                 onClick={() => setClubsOpen(true)}
-                className="group w-full rounded-2xl lux-surface lux-card-interactive hover:border-[#0D9488]/40 dark:hover:border-[#2DD4BF]/40 px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer"
+                className="group w-full rounded-[22px] bg-black/[0.03] dark:bg-white/[0.035] dark:backdrop-blur-md hover:bg-black/[0.05] dark:hover:bg-white/[0.06] px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.985] transition-all"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#F5B82E] via-[#E5A01D] to-[#C26A06] flex items-center justify-center text-black font-black text-xs shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_6px_16px_rgba(245,184,46,0.22)]">
+                  <div className="w-11 h-11 rounded-[14px] bg-gradient-to-br from-[#F5B82E] via-[#E5A01D] to-[#C26A06] flex items-center justify-center text-black font-black text-xs shrink-0 shadow-[0_6px_16px_rgba(245,184,46,0.18)]">
                     {featuredClub?.tag || 'KSA'}
                   </div>
                   <div className="text-right min-w-0">
-                    <p className="font-extrabold text-sm text-[#15161D] dark:text-white truncate">
+                    <p className="font-bold text-[14px] tracking-tight text-[#15161D] dark:text-white truncate">
                       {featuredClub?.name || 'قبيلة ونادي FFF'}
                     </p>
-                    <p className="text-xs text-[#5C6070] dark:text-[#9A9AA8] truncate mt-0.5 tabular-nums">
+                    <p className="text-[11px] font-medium text-[#5C6070] dark:text-white/50 truncate mt-0.5 tabular-nums">
                       {featuredClub
                         ? `رتبة R4 · ${featuredClub.memberCount} عضو`
                         : 'انضم لنادي أو أنشئ قبيلتك الخاصة'}
                     </p>
                   </div>
                 </div>
-                <ChevronLeft className="w-5 h-5 text-[#8C90A0] group-hover:text-[#0D9488] dark:text-[#7C7C88] dark:group-hover:text-[#2DD4BF] group-hover:-translate-x-0.5 transition-all shrink-0" />
+                <ChevronLeft className="w-4 h-4 text-[#8C90A0] dark:text-white/45 group-hover:text-[#0D9488] dark:group-hover:text-[#2DD4BF] group-hover:-translate-x-0.5 transition-all shrink-0" />
               </button>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setCheckInOpen(true)}
-                  className="group min-h-[54px] rounded-2xl lux-surface lux-card-interactive hover:border-[#D97706]/45 dark:hover:border-[#F5B82E]/45 px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer"
+                  className="group min-h-[58px] rounded-[20px] bg-black/[0.03] dark:bg-white/[0.035] dark:backdrop-blur-md hover:bg-black/[0.05] dark:hover:bg-white/[0.06] px-3.5 py-3 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition-all"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-9 h-9 rounded-xl bg-[#F5B82E]/16 dark:bg-[#F5B82E]/14 border border-[#D97706]/22 dark:border-[#F5B82E]/22 text-[#B47709] dark:text-[#F5B82E] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span className="w-9 h-9 rounded-full bg-[#F5B82E]/[0.13] text-[#B47709] dark:text-[#F5B82E] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                       <Gift className="w-4 h-4" />
                     </span>
                     <div className="text-right min-w-0">
-                      <span className="text-xs font-extrabold text-[#15161D] dark:text-white block truncate">
+                      <span className="text-[12.5px] font-bold tracking-tight text-[#15161D] dark:text-white block truncate">
                         المكافآت
                       </span>
-                      <span className="text-[11px] font-bold text-[#0F766E] dark:text-[#2DD4BF]">الحضور اليومي</span>
+                      <span className="text-[10px] font-medium text-[#0F766E] dark:text-[#2DD4BF]/85">الحضور اليومي</span>
                     </div>
                   </div>
                 </button>
@@ -869,20 +854,20 @@ export const MeView: React.FC<{
                 <button
                   type="button"
                   onClick={() => setLeaderboardOpen(true)}
-                  className="group min-h-[54px] rounded-2xl lux-surface lux-card-interactive hover:border-[#0D9488]/45 dark:hover:border-[#2DD4BF]/45 px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer"
+                  className="group min-h-[58px] rounded-[20px] bg-black/[0.03] dark:bg-white/[0.035] dark:backdrop-blur-md hover:bg-black/[0.05] dark:hover:bg-white/[0.06] px-3.5 py-3 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition-all"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-9 h-9 rounded-xl bg-[#0D9488]/12 dark:bg-[#2DD4BF]/14 border border-[#0D9488]/20 dark:border-[#2DD4BF]/22 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span className="w-9 h-9 rounded-full bg-[#0D9488]/[0.12] dark:bg-[#2DD4BF]/[0.13] text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                       <Trophy className="w-4 h-4" />
                     </span>
                     <div className="text-right min-w-0">
-                      <span className="text-xs font-extrabold text-[#15161D] dark:text-white block truncate">
+                      <span className="text-[12.5px] font-bold tracking-tight text-[#15161D] dark:text-white block truncate">
                         المتصدرون
                       </span>
-                      <span className="text-[11px] text-[#5C6070] dark:text-[#9A9AA8]">أعلى الترتيب</span>
+                      <span className="text-[10px] font-medium text-[#5C6070] dark:text-white/50">أعلى الترتيب</span>
                     </div>
                   </div>
-                  <ChevronLeft className="w-4 h-4 text-[#8C90A0] group-hover:text-[#0D9488] dark:text-[#7C7C88] dark:group-hover:text-[#2DD4BF] group-hover:-translate-x-0.5 transition-all shrink-0" />
+                  <ChevronLeft className="w-4 h-4 text-[#8C90A0] dark:text-white/45 group-hover:text-[#0D9488] dark:group-hover:text-[#2DD4BF] group-hover:-translate-x-0.5 transition-all shrink-0" />
                 </button>
               </div>
             </div>

@@ -44,6 +44,7 @@ import {
   adminDeleteRoom,
   adminGrantCoins,
   adminSetAllRoomsActive,
+  adminSetUserDisplayLevel,
   adminSetUserRole,
   adminSetUserStaffBadge,
   adminSetUserVip,
@@ -199,6 +200,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   const [editingUser, setEditingUser] = useState<UserProfile | null>(null);
   const [selectedVipLevel, setSelectedVipLevel] = useState<number>(0);
   const [customPointsInput, setCustomPointsInput] = useState<string>('0');
+  const [selectedDisplayLevelOverride, setSelectedDisplayLevelOverride] = useState<number>(0);
   const [selectedRole, setSelectedRole] = useState<UserProfile['role']>('member');
   const [targetBalance, setTargetBalance] = useState<number | null>(null);
   const [balanceStatus, setBalanceStatus] = useState<'loading' | 'ready' | 'missing'>('loading');
@@ -647,6 +649,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     lastSyncedUserRef.current = latest;
     if (latest !== editingUser) setEditingUser(latest);
     if (!prev || prev.id !== latest.id) return;
+    if ((latest.displayLevelOverride || 0) !== (prev.displayLevelOverride || 0)) {
+      setSelectedDisplayLevelOverride(latest.displayLevelOverride || 0);
+    }
     if (latest.role !== prev.role) setSelectedRole(latest.role);
     if ((latest.staffBadgeId || 'none') !== (prev.staffBadgeId || 'none')) {
       setSelectedStaffBadgeId(latest.staffBadgeId || 'none');
@@ -844,6 +849,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     setEditingUser(u);
     setSelectedVipLevel(lvl);
     setCustomPointsInput(String(u.vipPoints || 0));
+    setSelectedDisplayLevelOverride(
+      typeof u.displayLevelOverride === 'number'
+        ? Math.max(0, Math.min(99, Math.floor(u.displayLevelOverride)))
+        : 0
+    );
     setSelectedRole(u.role);
     setSelectedStaffBadgeId(u.staffBadgeId || 'none');
     setCustomStaffBadgeTitle(u.staffBadgeTitle || '');
@@ -913,6 +923,38 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       showToast(`تم تحديث مستوى ${editingUser.displayName} إلى VIP ${newLevel}`, 'success');
     } catch {
       showToast('تعذر حفظ مستوى VIP، تحقق من الصلاحيات.', 'error');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const displayLevelChanged = useMemo(() => {
+    if (!editingUser) return false;
+    const current =
+      typeof editingUser.displayLevelOverride === 'number'
+        ? Math.max(0, Math.min(99, Math.floor(editingUser.displayLevelOverride)))
+        : 0;
+    return selectedDisplayLevelOverride !== current;
+  }, [editingUser, selectedDisplayLevelOverride]);
+
+  const handleSaveDisplayLevel = async () => {
+    if (!editingUser || !displayLevelChanged) return;
+    setBusyKey('displayLevel');
+    try {
+      const { savedLevel } = await adminSetUserDisplayLevel({
+        actor,
+        target: editingUser,
+        level: selectedDisplayLevelOverride,
+      });
+      setEditingUser({ ...editingUser, displayLevelOverride: savedLevel });
+      showToast(
+        savedLevel > 0
+          ? `تم تعديل مستوى ${editingUser.displayName} إلى LV.${savedLevel}`
+          : `تمت إعادة مستوى ${editingUser.displayName} إلى الحساب التلقائي`,
+        'success'
+      );
+    } catch {
+      showToast('تعذر حفظ مستوى الحساب LV، تحقق من الصلاحيات.', 'error');
     } finally {
       setBusyKey(null);
     }
@@ -2413,6 +2455,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           if (Number.isFinite(n) && n >= 0) setSelectedVipLevel(vipLevelFor(n));
         }}
         onSaveVip={handleSaveVip}
+        selectedDisplayLevelOverride={selectedDisplayLevelOverride}
+        displayLevelChanged={displayLevelChanged}
+        onChangeDisplayLevelOverride={setSelectedDisplayLevelOverride}
+        onSaveDisplayLevel={handleSaveDisplayLevel}
         customPublicIdInput={customPublicIdInput}
         selectedPublicIdLength={selectedPublicIdLength}
         selectedPublicIdStyle={selectedPublicIdStyle}

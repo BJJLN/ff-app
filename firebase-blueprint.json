@@ -22,6 +22,7 @@
         "coverUrl": { "type": "string", "maxLength": 350000 },
         "bio": { "type": "string", "maxLength": 240 },
         "vipPoints": { "type": "integer" },
+        "displayLevelOverride": { "type": "integer" },
         "activeFrameId": { "type": "string", "maxLength": 64 },
         "activeEntryEffectId": { "type": "string", "maxLength": 64 },
         "staffBadgeId": { "type": "string", "enum": ["none", "founder", "director", "admin_official", "supervisor", "support", "events"] },

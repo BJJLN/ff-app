@@ -161,7 +161,7 @@ service cloud.firestore {
     // ---------------- Validation Blueprints ----------------
     function isValidProfile(data) {
       return data.keys().hasAll(['id', 'publicId', 'displayName', 'avatarUrl', 'bio', 'vipPoints', 'activeFrameId', 'activeEntryEffectId', 'role', 'isBanned', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'publicId', 'publicIdStyle', 'displayName', 'avatarUrl', 'coverUrl', 'bio', 'vipPoints', 'activeFrameId', 'activeEntryEffectId', 'staffBadgeId', 'staffBadgeTitle', 'aura', 'role', 'isBanned', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'publicId', 'publicIdStyle', 'displayName', 'avatarUrl', 'coverUrl', 'bio', 'vipPoints', 'displayLevelOverride', 'activeFrameId', 'activeEntryEffectId', 'staffBadgeId', 'staffBadgeTitle', 'aura', 'role', 'isBanned', 'createdAt', 'updatedAt'])
         && (!('aura' in data) || (resource != null && 'aura' in resource.data && data.aura == resource.data.aura))
         && isValidId(data.id)
         && data.publicId is int && data.publicId >= 1 && data.publicId <= 9999999999
@@ -171,6 +171,7 @@ service cloud.firestore {
         && (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 350000))
         && data.bio is string && data.bio.size() <= 240
         && data.vipPoints is int && data.vipPoints >= 0 && data.vipPoints <= 2000000000
+        && (!('displayLevelOverride' in data) || (data.displayLevelOverride is int && data.displayLevelOverride >= 0 && data.displayLevelOverride <= 99))
         && data.activeFrameId is string && data.activeFrameId.size() <= 64
         && data.activeEntryEffectId is string && data.activeEntryEffectId.size() <= 64
         && (!('staffBadgeId' in data) || isValidStaffBadgeId(data.staffBadgeId))
@@ -187,7 +188,7 @@ service cloud.firestore {
         && isValidId(data.senderId)
         && data.senderId == request.auth.uid
         && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40
-        && data.totalCoins is int && data.totalCoins > 0 && data.totalCoins <= 500000000
+        && data.totalCoins is int && data.totalCoins > 0
         && data.updatedAt == request.time;
     }
 
@@ -199,7 +200,7 @@ service cloud.firestore {
       return data.keys().hasAll(['userId', 'balance', 'subscriptionTier', 'subscriptionExpiresAtMs', 'lastDailyClaimDate', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['userId', 'balance', 'subscriptionTier', 'subscriptionExpiresAtMs', 'lastDailyClaimDate', 'lastGiftCreditId', 'createdAt', 'updatedAt'])
         && isValidId(data.userId)
-        && data.balance is int && data.balance >= 0 && data.balance <= 500000000
+        && data.balance is int && data.balance >= 0
         && data.subscriptionTier in ['none', 'gold', 'platinum', 'diamond']
         && data.subscriptionExpiresAtMs is int && data.subscriptionExpiresAtMs >= 0
         && data.lastDailyClaimDate is string && data.lastDailyClaimDate.size() <= 20
@@ -213,7 +214,7 @@ service cloud.firestore {
         && data.keys().hasOnly(['userId', 'type', 'amount', 'title', 'details', 'createdAt'])
         && isValidId(data.userId)
         && data.type in ['topup', 'subscription', 'daily_bonus', 'gift_sent', 'gift_received', 'store_purchase', 'game_win', 'game_bet', 'daily_checkin', 'relation_reward']
-        && data.amount is int && data.amount >= -10000000 && data.amount <= 10000000
+        && data.amount is int
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
         && data.details is string && data.details.size() <= 240
         && data.createdAt == request.time;
@@ -999,6 +1000,7 @@ service cloud.firestore {
         && (incoming().role == 'member' || (isVerifiedEmail() && request.auth.token.email in ['fer089fr@gmail.com', 'fer234feff@gmail.com'] && incoming().role == 'admin'))
         && incoming().isBanned == false
         && incoming().vipPoints == 0
+        && (!('displayLevelOverride' in incoming()) || incoming().displayLevelOverride == 0)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isVerifiedUser() && isValidId(userId) && isValidProfile(incoming())
@@ -1023,7 +1025,7 @@ service cloud.firestore {
           )
           || (
             isAdmin()
-            && incoming().diff(existing()).affectedKeys().hasOnly(['vipPoints', 'role', 'isBanned', 'displayName', 'publicId', 'publicIdStyle', 'staffBadgeId', 'staffBadgeTitle', 'updatedAt'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['vipPoints', 'displayLevelOverride', 'role', 'isBanned', 'displayName', 'publicId', 'publicIdStyle', 'staffBadgeId', 'staffBadgeTitle', 'updatedAt'])
             && (
               incoming().publicId == existing().publicId
               || (
@@ -1098,11 +1100,7 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/gifts/$(incoming().lastGiftCreditId)).data.senderId == request.auth.uid
             && getAfter(/databases/$(database)/documents/gifts/$(incoming().lastGiftCreditId)).data.recipientId == userId
             && getAfter(/databases/$(database)/documents/gifts/$(incoming().lastGiftCreditId)).data.claimed == true
-            && incoming().balance == (
-              existing().balance + giftRewardCoins(getAfter(/databases/$(database)/documents/gifts/$(incoming().lastGiftCreditId)).data.coinCost) > 500000000
-                ? 500000000
-                : existing().balance + giftRewardCoins(getAfter(/databases/$(database)/documents/gifts/$(incoming().lastGiftCreditId)).data.coinCost)
-            )
+            && incoming().balance == existing().balance + giftRewardCoins(getAfter(/databases/$(database)/documents/gifts/$(incoming().lastGiftCreditId)).data.coinCost)
           )
         );
       allow delete: if false;
@@ -1736,11 +1734,7 @@ service cloud.firestore {
               )
               || (
                 incoming().recipientId == request.auth.uid
-                && getAfter(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.balance == (
-                  get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.balance - incoming().coinCost + giftRewardCoins(incoming().coinCost) > 500000000
-                    ? 500000000
-                    : get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.balance - incoming().coinCost + giftRewardCoins(incoming().coinCost)
-                )
+                && getAfter(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.balance == get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.balance - incoming().coinCost + giftRewardCoins(incoming().coinCost)
               )
             )
           )

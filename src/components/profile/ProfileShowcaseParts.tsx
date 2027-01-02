@@ -23,8 +23,19 @@ import {
 import { KeepsakeArtwork } from '../relations/KeepsakeArtwork';
 import { GoldAvatar, VipBadge } from '../ui/LuxUI';
 
-/** Computes a clean display social/charm level (Lv.1–Lv.99) from VIP points and VIP tier. */
-export function computeAccountDisplayLevel(vipPoints: number, vipLevel: number): number {
+/** Computes account display level (Lv.1–Lv.99), honoring an admin override (1–99) when set. */
+export function computeAccountDisplayLevel(
+  vipPoints: number,
+  vipLevel: number,
+  displayLevelOverride?: number | null
+): number {
+  if (
+    typeof displayLevelOverride === 'number' &&
+    Number.isFinite(displayLevelOverride) &&
+    displayLevelOverride >= 1
+  ) {
+    return Math.max(1, Math.min(99, Math.floor(displayLevelOverride)));
+  }
   const pts = Math.max(0, Number(vipPoints) || 0);
   const base = Math.floor(Math.sqrt(pts / 14)) + Math.max(1, vipLevel * 3);
   return Math.max(1, Math.min(99, base));
@@ -931,7 +942,7 @@ function getLevelCrestPalette(displayLevel: number) {
 }
 
 /** Bespoke Winged Obsidian & Metallic Account Level Crest SVG matching the luxury VipBadge grammar. */
-const LevelCrestSvg: React.FC<{ displayLevel: number }> = ({ displayLevel }) => {
+export const LevelCrestSvg: React.FC<{ displayLevel: number }> = ({ displayLevel }) => {
   const rawId = useId().replace(/:/g, '');
   const p = getLevelCrestPalette(displayLevel);
   const lvl = Math.max(1, Math.min(99, Math.floor(Number(displayLevel) || 1)));
@@ -1166,8 +1177,8 @@ export const ProfileMetaStrip: React.FC<{
 }> = ({ accountDays, roleLabel, onClick, forceDark = false, vipLevel = 0 }) => {
   const accent = getProfileVipAccent(vipLevel);
   const chipSurface = forceDark
-    ? 'bg-white/[0.045] border-white/[0.09] text-[#D4D4E0]'
-    : 'bg-black/[0.035] dark:bg-white/[0.045] border-black/[0.07] dark:border-white/[0.09] text-[#3F4352] dark:text-[#D4D4E0]';
+    ? 'bg-white/[0.045] backdrop-blur-sm text-[#D4D4E0]'
+    : 'bg-black/[0.035] dark:bg-white/[0.045] dark:backdrop-blur-sm text-[#3F4352] dark:text-[#D4D4E0]';
 
   return (
     <button
@@ -1177,28 +1188,28 @@ export const ProfileMetaStrip: React.FC<{
     >
       <div className="flex items-center gap-1.5 flex-wrap">
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full border text-[10.5px] font-extrabold ${
+          className={`inline-flex items-center gap-1.5 px-2.5 py-[4px] rounded-full text-[10.5px] font-semibold tracking-wide ${
             forceDark
-              ? 'bg-[#0C1F17]/90 border-[#22C55E]/35 text-[#86EFAC]'
-              : 'bg-[#ECFDF5] dark:bg-[#0C1F17]/90 border-[#16A34A]/25 dark:border-[#22C55E]/35 text-[#15803D] dark:text-[#86EFAC]'
+              ? 'bg-[#22C55E]/[0.12] backdrop-blur-sm text-[#86EFAC]'
+              : 'bg-[#16A34A]/[0.1] dark:bg-[#22C55E]/[0.12] text-[#15803D] dark:text-[#86EFAC]'
           }`}
         >
           <span
             aria-hidden="true"
-            className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shadow-[0_0_6px_rgba(34,197,94,0.8)]"
+            className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.85)]"
           />
           <span>{roleLabel}</span>
         </span>
         <span
-          className={`inline-flex items-center gap-1 px-2.5 py-[3px] rounded-full border text-[10.5px] font-bold tabular-nums ${chipSurface}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-[4px] rounded-full text-[10.5px] font-medium tabular-nums ${chipSurface}`}
         >
-          <Clock className="w-3 h-3 opacity-65" />
+          <Clock className="w-3 h-3 opacity-55" />
           <span>{formatNum(accountDays)} يوم</span>
         </span>
         <span
           title="المملكة العربية السعودية"
           aria-label="المملكة العربية السعودية"
-          className={`inline-flex items-center justify-center px-2 py-[3.5px] rounded-full border ${chipSurface}`}
+          className={`inline-flex items-center justify-center px-2 py-[4px] rounded-full ${chipSurface}`}
         >
           <img
             src="/assets/sa-flag.svg"
@@ -1206,13 +1217,13 @@ export const ProfileMetaStrip: React.FC<{
             width={20}
             height={14}
             referrerPolicy="no-referrer"
-            className="w-[20px] h-[14px] rounded-[2px] object-cover ring-1 ring-black/15 dark:ring-white/20 shrink-0"
+            className="w-[20px] h-[14px] rounded-[2px] object-cover shrink-0 opacity-95"
           />
         </span>
       </div>
       <ChevronLeft
         style={forceDark ? { color: accent.primary } : undefined}
-        className="w-4 h-4 text-[#8E8E9B] dark:text-[#D4D4E0] opacity-75 group-hover:opacity-100 group-hover:text-[#B47709] dark:group-hover:text-[#FFE07D] group-hover:-translate-x-0.5 transition-all shrink-0"
+        className="w-4 h-4 text-[#8E8E9B] dark:text-[#D4D4E0] opacity-65 group-hover:opacity-100 group-hover:text-[#B47709] dark:group-hover:text-[#FFE07D] group-hover:-translate-x-0.5 transition-all shrink-0"
       />
     </button>
   );
@@ -1410,32 +1421,7 @@ export const ProfileHonorsMedalRow: React.FC<{
 
   return (
     <div className="space-y-2">
-      <div
-        style={
-          vipLevel >= 7
-            ? {
-                borderColor: hexToRgba(accent.primary, 0.24),
-                boxShadow: forceDark
-                  ? `inset 0 1px 0 ${hexToRgba(accent.highlight, 0.08)}, 0 6px 20px rgba(0,0,0,0.28)`
-                  : undefined,
-              }
-            : undefined
-        }
-        className={`relative rounded-2xl border px-2.5 py-2 flex items-center justify-between gap-2 overflow-hidden ${
-          forceDark
-            ? 'bg-[linear-gradient(135deg,#13131E_0%,#0B0B12_100%)] border-white/[0.08]'
-            : 'bg-[#F6F3EC] dark:bg-[linear-gradient(135deg,#13131E_0%,#0B0B12_100%)] border-black/[0.06] dark:border-white/[0.08]'
-        }`}
-      >
-        {/* Top specular hairline synced with VIP accent */}
-        <span
-          aria-hidden="true"
-          style={{
-            background: `linear-gradient(90deg, transparent, ${hexToRgba(accent.primary, vipLevel >= 7 ? 0.55 : 0.3)}, transparent)`,
-          }}
-          className="pointer-events-none absolute inset-x-6 top-0 h-px"
-        />
-
+      <div className="relative flex items-center justify-between gap-2 py-0.5 overflow-visible">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           {medals.map((m) => {
             const isSelected = selectedId === m.id;
@@ -1455,12 +1441,8 @@ export const ProfileHonorsMedalRow: React.FC<{
                       }
                     : undefined
                 }
-                className={`relative min-w-[44px] min-h-[44px] rounded-xl flex flex-col items-center justify-center shrink-0 transition-all active:scale-90 cursor-pointer border ${
-                  m.active
-                    ? forceDark
-                      ? 'bg-white/[0.03] border-white/[0.07] opacity-100'
-                      : 'bg-white/80 dark:bg-white/[0.03] border-black/[0.05] dark:border-white/[0.07] opacity-100'
-                    : 'bg-transparent border-transparent opacity-38 grayscale'
+                className={`relative min-w-[44px] min-h-[44px] rounded-xl flex flex-col items-center justify-center shrink-0 transition-all active:scale-90 cursor-pointer ${
+                  m.active ? 'opacity-100' : 'opacity-38 grayscale'
                 } ${isSelected ? 'scale-[1.04]' : 'hover:scale-105'}`}
               >
                 <OrnateMedalSvg variant={m.variant} />
@@ -1481,19 +1463,11 @@ export const ProfileHonorsMedalRow: React.FC<{
 
         <span
           dir="ltr"
-          style={
-            forceDark
-              ? {
-                  color: accent.primary,
-                  borderColor: hexToRgba(accent.primary, 0.32),
-                  backgroundColor: hexToRgba(accent.primary, 0.12),
-                }
-              : undefined
-          }
+          style={forceDark ? { color: accent.primary } : undefined}
           className={
             forceDark
-              ? 'shrink-0 px-2 py-1 rounded-lg border text-[10.5px] font-black tabular-nums leading-none'
-              : 'shrink-0 px-2 py-1 rounded-lg border border-black/[0.08] dark:border-white/[0.14] bg-[#15161D] dark:bg-white/[0.06] text-[#FFE07D] text-[10.5px] font-black tabular-nums leading-none'
+              ? 'shrink-0 px-1.5 py-0.5 text-[11px] font-black tabular-nums leading-none opacity-85'
+              : 'shrink-0 px-1.5 py-0.5 text-[11px] font-black tabular-nums leading-none text-[#92400E] dark:text-[#FFE07D] opacity-85'
           }
         >
           {unlockedCount}/{medals.length}
@@ -1664,43 +1638,35 @@ export const ProfileOutfitShowcaseRow: React.FC<{
   const equippedCount = items.filter((i) => i.active).length;
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <button
         type="button"
         onClick={onClick}
-        className="w-full min-h-[40px] flex items-center justify-between gap-2 text-right cursor-pointer group"
+        className="w-full min-h-[36px] flex items-center justify-between gap-2 text-right cursor-pointer group"
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <span
-            className={`text-[16px] font-black ${
+            className={`text-[15px] font-extrabold tracking-tight ${
               forceDark ? 'text-white' : 'text-[#15161D] dark:text-white'
             }`}
           >
             طقم
           </span>
           <span
-            style={
-              forceDark
-                ? {
-                    color: accent.primary,
-                    borderColor: hexToRgba(accent.primary, 0.28),
-                    backgroundColor: hexToRgba(accent.primary, 0.1),
-                  }
-                : undefined
-            }
+            style={forceDark ? { color: accent.primary } : undefined}
             className={
               forceDark
-                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold'
-                : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[#D97706]/25 dark:border-white/[0.14] bg-[#F5B82E]/14 dark:bg-white/[0.06] text-[#92400E] dark:text-[#FFE07D] text-[10px] font-extrabold'
+                ? 'inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums opacity-80'
+                : 'inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-[#92400E] dark:text-[#FFE07D] opacity-80'
             }
           >
-            <Wand2 className="w-2.5 h-2.5" />
+            <Wand2 className="w-3 h-3 opacity-75" />
             <span>{equippedCount > 0 ? `${equippedCount}/3 مفعّل` : 'تخصيص'}</span>
           </span>
         </div>
         <ChevronLeft
           style={forceDark ? { color: accent.primary } : undefined}
-          className="w-4 h-4 text-[#8E8E9B] dark:text-[#D4D4E0] opacity-75 group-hover:opacity-100 group-hover:text-[#B47709] dark:group-hover:text-[#FFE07D] group-hover:-translate-x-0.5 transition-all shrink-0"
+          className="w-4 h-4 text-[#8E8E9B] dark:text-[#D4D4E0] opacity-60 group-hover:opacity-100 group-hover:-translate-x-0.5 transition-all shrink-0"
         />
       </button>
 
@@ -1713,41 +1679,41 @@ export const ProfileOutfitShowcaseRow: React.FC<{
             style={
               item.active
                 ? {
-                    borderColor: hexToRgba(item.color, 0.42),
-                    boxShadow: `inset 0 1px 0 ${hexToRgba(item.color, 0.2)}, 0 6px 14px ${hexToRgba(item.color, 0.12)}`,
+                    background: forceDark
+                      ? `radial-gradient(120% 90% at 50% 0%, ${hexToRgba(item.color, 0.14)} 0%, rgba(255,255,255,0.035) 62%, rgba(255,255,255,0.025) 100%)`
+                      : undefined,
                   }
                 : undefined
             }
-            className={`relative overflow-hidden rounded-2xl border px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-center transition-all active:scale-[0.96] cursor-pointer ${
+            className={`relative overflow-hidden rounded-[18px] px-2 py-3 flex flex-col items-center justify-center gap-2 text-center transition-all active:scale-[0.96] cursor-pointer ${
               forceDark
                 ? item.active
-                  ? 'bg-[linear-gradient(160deg,#1B1B27_0%,#0F0F16_100%)] text-white'
-                  : 'bg-[#12121A] border-white/[0.07] text-[#8F90A0]'
+                  ? 'backdrop-blur-md text-white hover:brightness-110'
+                  : 'bg-white/[0.025] backdrop-blur-md text-white/55 hover:bg-white/[0.045]'
                 : item.active
-                  ? 'bg-[#FAF6EE] dark:bg-[linear-gradient(160deg,#1B1B27_0%,#0F0F16_100%)] text-[#15161D] dark:text-white'
-                  : 'bg-black/[0.02] dark:bg-[#12121A] border-black/[0.06] dark:border-white/[0.07] text-[#7A7E8F] dark:text-[#8F90A0]'
+                  ? 'bg-black/[0.035] dark:bg-white/[0.045] dark:backdrop-blur-md text-[#15161D] dark:text-white hover:bg-black/[0.055] dark:hover:bg-white/[0.07]'
+                  : 'bg-black/[0.02] dark:bg-white/[0.025] dark:backdrop-blur-md text-[#7A7E8F] dark:text-white/55 hover:bg-black/[0.04] dark:hover:bg-white/[0.045]'
             }`}
           >
             <span
-              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
+              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
               style={{
                 background: item.active
-                  ? `radial-gradient(circle at 30% 25%, ${hexToRgba(item.color, 0.28)}, rgba(10,10,16,0.92))`
+                  ? `radial-gradient(circle at 35% 30%, ${hexToRgba(item.color, 0.28)}, ${hexToRgba(item.color, 0.06)} 70%, transparent)`
                   : forceDark
-                    ? 'rgba(255,255,255,0.03)'
-                    : 'rgba(148,163,184,0.08)',
-                borderColor: item.active ? hexToRgba(item.color, 0.52) : 'rgba(148,163,184,0.18)',
+                    ? 'rgba(255,255,255,0.04)'
+                    : 'rgba(148,163,184,0.1)',
               }}
             >
               <OutfitSlotEmblem kind={item.id} color={item.color} active={item.active} />
             </span>
-            <div className="min-w-0 w-full">
-              <span className="block text-[10.5px] font-black truncate leading-tight">
+            <div className="min-w-0 w-full space-y-0.5">
+              <span className="block text-[11px] font-bold tracking-tight truncate leading-tight">
                 {item.label}
               </span>
               <span
-                className="block text-[9px] font-bold mt-0.5 opacity-65 truncate"
-                style={item.active ? { color: item.color, opacity: 0.9 } : undefined}
+                className="block text-[9.5px] font-medium tracking-wide truncate opacity-55"
+                style={item.active ? { color: forceDark ? item.color : undefined, opacity: 0.82 } : undefined}
               >
                 {item.meta}
               </span>
@@ -1791,22 +1757,24 @@ export const ProfileMomentsPreviewStrip: React.FC<{
   forceDark = false,
 }) => {
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <button
         type="button"
         onClick={onOpenAll}
-        className="w-full flex items-center justify-between gap-2 py-1 text-right cursor-pointer group"
+        className="w-full min-h-[36px] flex items-center justify-between gap-2 text-right cursor-pointer group"
       >
         <span
-          className={`text-[16px] font-black ${
+          className={`text-[15px] font-extrabold tracking-tight ${
             forceDark ? 'text-white' : 'text-[#15161D] dark:text-white'
           }`}
         >
           المنشورات
         </span>
-        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#8E8E9B] group-hover:text-[#F5B82E] tabular-nums transition-colors">
-          <span>{formatNum(totalCount)}</span>
-          <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/50 group-hover:text-white/90 tabular-nums transition-colors">
+          <span className={forceDark ? 'text-white/55' : 'text-[#7A7E8F] dark:text-white/55'}>
+            {formatNum(totalCount)}
+          </span>
+          <ChevronLeft className="w-4 h-4 text-[#8E8E9B] dark:text-white/45 group-hover:-translate-x-0.5 transition-transform" />
         </span>
       </button>
 
@@ -1814,13 +1782,13 @@ export const ProfileMomentsPreviewStrip: React.FC<{
         <button
           type="button"
           onClick={onOpenAll}
-          className={`w-full rounded-2xl border border-dashed py-5 px-4 text-center text-xs font-bold hover:border-[#F5B82E]/45 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
+          className={`w-full rounded-[18px] py-6 px-4 text-center text-[11.5px] font-medium transition-colors cursor-pointer flex flex-col items-center justify-center gap-2 ${
             forceDark
-              ? 'border-white/[0.12] bg-[#13131C]/75 text-[#9A9AA8]'
-              : 'border-black/[0.1] dark:border-white/[0.1] bg-black/[0.02] dark:bg-[#13131C]/70 text-[#7A7E8F] dark:text-[#9A9AA8]'
+              ? 'bg-white/[0.025] backdrop-blur-md text-white/50 hover:bg-white/[0.045]'
+              : 'bg-black/[0.025] dark:bg-white/[0.025] dark:backdrop-blur-md text-[#7A7E8F] dark:text-white/50 hover:bg-black/[0.04] dark:hover:bg-white/[0.045]'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-[#F5B82E]/80" />
+          <Sparkles className="w-4 h-4 opacity-60 text-[#F5B82E]" />
           <span>{emptyHint}</span>
         </button>
       ) : (
@@ -1832,27 +1800,27 @@ export const ProfileMomentsPreviewStrip: React.FC<{
                 key={m.id}
                 type="button"
                 onClick={onOpenAll}
-                className={`group relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br ${tile.bg} border border-white/[0.12] p-2.5 flex flex-col justify-between text-right shadow-[0_8px_18px_rgba(0,0,0,0.28)] active:scale-[0.97] transition-transform cursor-pointer`}
+                className={`group relative aspect-square rounded-[18px] overflow-hidden bg-gradient-to-br ${tile.bg} p-2.5 flex flex-col justify-between text-right active:scale-[0.97] transition-transform cursor-pointer`}
               >
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
                   style={{ background: tile.glow }}
                 />
-                <span className="relative z-10 inline-flex items-center gap-1 self-start px-2 py-0.5 rounded-full bg-black/38 backdrop-blur-md border border-white/10 text-[9.5px] font-extrabold text-[#FFE07D] max-w-full truncate">
+                <span className="relative z-10 inline-flex items-center gap-1 self-start px-2 py-0.5 rounded-full bg-black/32 backdrop-blur-md text-[9.5px] font-semibold tracking-wide text-[#FFE07D] max-w-full truncate">
                   <Flame className="w-2.5 h-2.5 shrink-0" />
                   <span className="truncate">{m.tag || 'لحظة'}</span>
                 </span>
-                <p className="relative z-10 text-[11px] font-bold text-white/95 line-clamp-3 leading-snug break-words drop-shadow-sm">
+                <p className="relative z-10 text-[11px] font-semibold text-white/95 line-clamp-3 leading-[1.4] break-words">
                   {m.content}
                 </p>
-                <div className="relative z-10 flex items-center justify-between text-[10px] font-bold text-white/85 tabular-nums rounded-lg bg-black/28 backdrop-blur-sm px-1.5 py-0.5">
+                <div className="relative z-10 flex items-center justify-between text-[9.5px] font-medium text-white/80 tabular-nums rounded-lg bg-black/24 backdrop-blur-sm px-1.5 py-0.5">
                   <span className="inline-flex items-center gap-0.5">
                     <Heart className="w-2.5 h-2.5 fill-[#FB7185] text-[#FB7185]" />
                     {formatNum(m.likesCount)}
                   </span>
                   <span className="inline-flex items-center gap-0.5">
-                    <MessageCircle className="w-2.5 h-2.5" />
+                    <MessageCircle className="w-2.5 h-2.5 opacity-75" />
                     {formatNum(m.commentsCount)}
                   </span>
                 </div>

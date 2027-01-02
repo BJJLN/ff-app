@@ -35,6 +35,7 @@ import {
   VipBadge,
   VipUsername,
 } from '../ui/LuxUI';
+import { LevelCrestSvg, computeAccountDisplayLevel } from '../profile/ProfileShowcaseParts';
 import { ROLE_META, numberFormat } from './adminShared';
 
 type EditorTabId = 'identity' | 'vip_wallet' | 'role_banner' | 'moderation';
@@ -58,6 +59,11 @@ interface AdminMemberEditorModalProps {
   onSelectVipPreset: (lvl: number) => void;
   onChangeCustomPoints: (raw: string) => void;
   onSaveVip: () => Promise<void>;
+  // Account Display Level (LV.1–LV.99, 0 = auto)
+  selectedDisplayLevelOverride: number;
+  displayLevelChanged: boolean;
+  onChangeDisplayLevelOverride: (lvl: number) => void;
+  onSaveDisplayLevel: () => Promise<void>;
   // Public ID
   customPublicIdInput: string;
   selectedPublicIdLength: PublicIdLength | 'custom';
@@ -120,6 +126,10 @@ export const AdminMemberEditorModal: React.FC<AdminMemberEditorModalProps> = ({
   onSelectVipPreset,
   onChangeCustomPoints,
   onSaveVip,
+  selectedDisplayLevelOverride,
+  displayLevelChanged,
+  onChangeDisplayLevelOverride,
+  onSaveDisplayLevel,
   customPublicIdInput,
   selectedPublicIdLength,
   selectedPublicIdStyle,
@@ -464,6 +474,111 @@ export const AdminMemberEditorModal: React.FC<AdminMemberEditorModalProps> = ({
                   </GoldButton>
                 </div>
               </div>
+
+              {/* Account Display Level (LV.1–LV.99) */}
+              {(() => {
+                const autoLevel = computeAccountDisplayLevel(
+                  editingUser.vipPoints || 0,
+                  vipLevelFor(editingUser.vipPoints || 0),
+                  0
+                );
+                const isManual = selectedDisplayLevelOverride >= 1;
+                const previewLvl = isManual ? selectedDisplayLevelOverride : autoLevel;
+                const LV_PRESETS = [0, 10, 25, 45, 65, 80, 99];
+                return (
+                  <div className="border-t border-white/[0.07] pt-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <Sparkles className="h-4 w-4 text-[#F3D27A]" />
+                        <span>مستوى الحساب (LV)</span>
+                      </h4>
+                      <span className="text-[11px] font-bold text-[#F3D27A] tabular-nums">
+                        {isManual ? `يدوي: LV.${selectedDisplayLevelOverride}` : `تلقائي: LV.${autoLevel}`}
+                      </span>
+                    </div>
+
+                    {/* Live Crest Preview */}
+                    <div className="rounded-xl bg-[#0B0B11] px-3.5 py-3 flex items-center justify-between gap-3">
+                      <div className="text-right space-y-0.5 min-w-0">
+                        <p className="text-[11px] font-semibold text-white/85">معاينة الشارة</p>
+                        <p className="text-[10px] text-white/45 tabular-nums">
+                          {isManual
+                            ? `مثبت يدوياً على LV.${selectedDisplayLevelOverride}`
+                            : `محسوب تلقائياً من نقاط VIP (${autoLevel})`}
+                        </p>
+                      </div>
+                      <div className="shrink-0 overflow-visible py-0.5">
+                        <LevelCrestSvg displayLevel={previewLvl} />
+                      </div>
+                    </div>
+
+                    {/* Quick Presets */}
+                    <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+                      {LV_PRESETS.map((preset) => {
+                        const active = selectedDisplayLevelOverride === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => onChangeDisplayLevelOverride(preset)}
+                            className={`min-h-[36px] rounded-lg border text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${
+                              active
+                                ? 'border-[#F3D27A] bg-[#F3D27A]/15 text-[#FFF6DA]'
+                                : 'border-white/[0.08] bg-[#111118] text-[#9A9CAE] hover:text-white'
+                            }`}
+                          >
+                            {preset === 0 ? 'تلقائي' : `LV.${preset}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Slider + Exact Input + Save */}
+                    <div className="flex items-center gap-2.5">
+                      <input
+                        type="range"
+                        min={1}
+                        max={99}
+                        value={previewLvl}
+                        onChange={(e) => onChangeDisplayLevelOverride(Number(e.target.value))}
+                        aria-label="مستوى الحساب LV"
+                        className="flex-1 accent-[#F3D27A] cursor-pointer"
+                      />
+                      <input
+                        type="number"
+                        dir="ltr"
+                        min={1}
+                        max={99}
+                        value={isManual ? selectedDisplayLevelOverride : ''}
+                        onChange={(e) => {
+                          const raw = e.target.value.trim();
+                          if (!raw) {
+                            onChangeDisplayLevelOverride(0);
+                            return;
+                          }
+                          const n = Number(raw);
+                          if (Number.isFinite(n)) {
+                            onChangeDisplayLevelOverride(Math.max(1, Math.min(99, Math.floor(n))));
+                          }
+                        }}
+                        placeholder={String(autoLevel)}
+                        className="w-16 h-10 px-2 rounded-lg bg-[#111118] border border-white/[0.1] text-xs font-bold text-white tabular-nums text-center outline-none focus:border-[#F3D27A]"
+                      />
+                      <GoldButton
+                        size="sm"
+                        disabled={busyKey === 'displayLevel' || !displayLevelChanged}
+                        onClick={() => void onSaveDisplayLevel()}
+                      >
+                        {busyKey === 'displayLevel'
+                          ? 'جاري الحفظ...'
+                          : isManual
+                            ? `حفظ LV.${selectedDisplayLevelOverride}`
+                            : 'إعادة للتلقائي'}
+                      </GoldButton>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="border-t border-white/[0.07] pt-4 space-y-3">
                 <div className="flex items-center justify-between">

@@ -862,8 +862,8 @@ export const UserProfileModal: React.FC<{
     target?.role === 'admin' ? 'إدارة' : target?.role === 'moderator' ? 'مشرف' : 'عضو';
 
   const accountDisplayLevel = useMemo(
-    () => computeAccountDisplayLevel(target?.vipPoints || 0, lvl),
-    [target?.vipPoints, lvl]
+    () => computeAccountDisplayLevel(target?.vipPoints || 0, lvl, target?.displayLevelOverride),
+    [target?.vipPoints, lvl, target?.displayLevelOverride]
   );
 
   const primaryRelation = useMemo(() => {
@@ -1324,36 +1324,44 @@ export const UserProfileModal: React.FC<{
                 />
               </div>
 
-              {/* 4. Single 20px Stats Card with 3 Divided Columns & Count-Up */}
+              {/* 4. Seamless Borderless Smoked-Glass Stat Tiles with Refined Hierarchy */}
               <div
                 id="stats"
-                className="relative overflow-hidden rounded-[20px] bg-[#13131C] border border-white/[0.08] grid grid-cols-3 divide-x divide-x-reverse divide-white/[0.08] py-3.5 px-2 fff-stagger"
+                className="relative overflow-hidden rounded-[22px] bg-white/[0.035] backdrop-blur-xl flex items-center py-4 px-2 fff-stagger"
                 style={{ animationDelay: '185ms' }}
               >
                 <span
                   aria-hidden="true"
                   style={{
-                    background: `linear-gradient(90deg, transparent, ${getProfileVipAccent(lvl).primary}88, transparent)`,
+                    background: `linear-gradient(90deg, transparent, ${getProfileVipAccent(lvl).primary}55, transparent)`,
                   }}
-                  className="pointer-events-none absolute top-0 left-8 right-8 h-px"
+                  className="pointer-events-none absolute top-0 left-12 right-12 h-px"
                 />
-                <div className="text-center px-2">
-                  <b className="block text-[20px] font-extrabold text-white tabular-nums leading-snug">
+                <div className="flex-1 text-center px-2">
+                  <b className="block text-[24px] font-black tracking-[-0.025em] text-white tabular-nums leading-none">
                     {formatNum(animFollowers)}
                   </b>
-                  <span className="text-[11px] text-[#9A9AA8]">المتابعون</span>
+                  <span className="block text-[10.5px] font-medium tracking-wide text-white/48 mt-1.5">
+                    المتابعون
+                  </span>
                 </div>
-                <div className="text-center px-2">
-                  <b className="block text-[20px] font-extrabold text-white tabular-nums leading-snug">
+                <span aria-hidden="true" className="h-7 w-px bg-white/[0.07] shrink-0" />
+                <div className="flex-1 text-center px-2">
+                  <b className="block text-[24px] font-black tracking-[-0.025em] text-white tabular-nums leading-none">
                     {formatNum(animFollowing)}
                   </b>
-                  <span className="text-[11px] text-[#9A9AA8]">المتابعة</span>
+                  <span className="block text-[10.5px] font-medium tracking-wide text-white/48 mt-1.5">
+                    المتابعة
+                  </span>
                 </div>
-                <div className="text-center px-2">
-                  <b className="block text-[20px] font-extrabold text-white tabular-nums leading-snug">
+                <span aria-hidden="true" className="h-7 w-px bg-white/[0.07] shrink-0" />
+                <div className="flex-1 text-center px-2">
+                  <b className="block text-[24px] font-black tracking-[-0.025em] text-white tabular-nums leading-none">
                     {formatNum(animVisitors)}
                   </b>
-                  <span className="text-[11px] text-[#9A9AA8]">الزوار</span>
+                  <span className="block text-[10.5px] font-medium tracking-wide text-white/48 mt-1.5">
+                    الزوار
+                  </span>
                 </div>
               </div>
 
@@ -1663,43 +1671,43 @@ export const UserProfileModal: React.FC<{
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    {/* Card 0a: طقم (Equipped Frame, Entry & ID Style) */}
-                    <section className="rounded-[20px] bg-[#13131C] border border-white/[0.08] p-4">
-                      <ProfileOutfitShowcaseRow
-                        activeFrameId={target.activeFrameId}
-                        activeEntryEffectId={target.activeEntryEffectId}
-                        publicIdStyle={target.publicIdStyle}
-                        vipLevel={lvl}
-                        forceDark
-                        onClick={isSelf ? openEditDialog : undefined}
-                      />
-                    </section>
+                  <div className="rounded-[24px] bg-white/[0.03] backdrop-blur-xl px-4 py-5 space-y-5">
+                    {/* Section 0a: طقم (Equipped Frame, Entry & ID Style) */}
+                    <ProfileOutfitShowcaseRow
+                      activeFrameId={target.activeFrameId}
+                      activeEntryEffectId={target.activeEntryEffectId}
+                      publicIdStyle={target.publicIdStyle}
+                      vipLevel={lvl}
+                      forceDark
+                      onClick={isSelf ? openEditDialog : undefined}
+                    />
 
-                    {/* Card 0b: 3-Column Square Moments Preview ("المنشورات") */}
-                    <section className="rounded-[20px] bg-[#13131C] border border-white/[0.08] p-4">
-                      <ProfileMomentsPreviewStrip
-                        moments={userMoments}
-                        totalCount={userMoments.length}
-                        forceDark
-                        onOpenAll={() => setTab('moments')}
-                        emptyHint={isSelf ? 'شارك لحظتك الأولى لتظهر هنا' : 'لا توجد منشورات بعد'}
-                      />
-                    </section>
+                    <div aria-hidden="true" className="h-px bg-white/[0.055]" />
 
-                    {/* Card 1: العلاقات */}
-                    <section className="rounded-[20px] bg-[#13131C] border border-white/[0.08] p-4 space-y-3">
+                    {/* Section 0b: 3-Column Square Moments Preview ("المنشورات") */}
+                    <ProfileMomentsPreviewStrip
+                      moments={userMoments}
+                      totalCount={userMoments.length}
+                      forceDark
+                      onOpenAll={() => setTab('moments')}
+                      emptyHint={isSelf ? 'شارك لحظتك الأولى لتظهر هنا' : 'لا توجد منشورات بعد'}
+                    />
+
+                    <div aria-hidden="true" className="h-px bg-white/[0.055]" />
+
+                    {/* Section 1: العلاقات */}
+                    <section className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-[16px] font-bold text-white flex items-center gap-2">
+                        <h2 className="text-[15px] font-extrabold tracking-tight text-white flex items-center gap-2">
                           <span>العلاقات</span>
-                          <span className="text-xs font-semibold text-[#8e8c96] tabular-nums">
-                            ({shownRelations.length})
+                          <span className="text-[11px] font-semibold text-white/45 tabular-nums">
+                            {shownRelations.length}
                           </span>
                         </h2>
                         <button
                           type="button"
                           onClick={() => setViewAllSection('relations')}
-                          className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#62d0c3] hover:opacity-80 cursor-pointer"
+                          className="min-h-[36px] inline-flex items-center gap-1 text-[11px] font-semibold text-[#62d0c3]/90 hover:text-[#62d0c3] cursor-pointer"
                         >
                           <span>عرض الكل</span>
                           <SvgChevronLeft className="w-3.5 h-3.5" />
@@ -1776,19 +1784,21 @@ export const UserProfileModal: React.FC<{
                       )}
                     </section>
 
-                    {/* Card 2: أبرز الداعمين */}
-                    <section className="lux-surface rounded-[20px] p-4 space-y-3">
+                    <div aria-hidden="true" className="h-px bg-white/[0.055]" />
+
+                    {/* Section 2: أبرز الداعمين */}
+                    <section className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-[16px] font-bold text-white flex items-center gap-2">
+                        <h2 className="text-[15px] font-extrabold tracking-tight text-white flex items-center gap-2">
                           <span>أبرز الداعمين</span>
-                          <span className="text-xs font-semibold text-[#8e8c96] tabular-nums">
-                            ({shownSupporters.length})
+                          <span className="text-[11px] font-semibold text-white/45 tabular-nums">
+                            {shownSupporters.length}
                           </span>
                         </h2>
                         <button
                           type="button"
                           onClick={() => setViewAllSection('supporters')}
-                          className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#62d0c3] hover:opacity-80 cursor-pointer"
+                          className="min-h-[36px] inline-flex items-center gap-1 text-[11px] font-semibold text-[#62d0c3]/90 hover:text-[#62d0c3] cursor-pointer"
                         >
                           <span>عرض الكل</span>
                           <SvgChevronLeft className="w-3.5 h-3.5" />
@@ -1855,19 +1865,21 @@ export const UserProfileModal: React.FC<{
                       )}
                     </section>
 
-                    {/* Card 3: الغرف الصوتية */}
-                    <section className="lux-surface rounded-[20px] p-4 space-y-3">
+                    <div aria-hidden="true" className="h-px bg-white/[0.055]" />
+
+                    {/* Section 3: الغرف الصوتية */}
+                    <section className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-[16px] font-bold text-white flex items-center gap-2">
+                        <h2 className="text-[15px] font-extrabold tracking-tight text-white flex items-center gap-2">
                           <span>الغرف الصوتية</span>
-                          <span className="text-xs font-semibold text-[#8e8c96] tabular-nums">
-                            ({shownRooms.length})
+                          <span className="text-[11px] font-semibold text-white/45 tabular-nums">
+                            {shownRooms.length}
                           </span>
                         </h2>
                         <button
                           type="button"
                           onClick={() => setViewAllSection('rooms')}
-                          className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-[#62d0c3] hover:opacity-80 cursor-pointer"
+                          className="min-h-[36px] inline-flex items-center gap-1 text-[11px] font-semibold text-[#62d0c3]/90 hover:text-[#62d0c3] cursor-pointer"
                         >
                           <span>عرض الكل</span>
                           <SvgChevronLeft className="w-3.5 h-3.5" />

@@ -944,6 +944,7 @@ export interface UserProfile {
   coverUrl?: string;
   bio: string;
   vipPoints: number;
+  displayLevelOverride?: number;
   activeFrameId: string;
   activeEntryEffectId: string;
   staffBadgeId?: StaffBadgeId;
