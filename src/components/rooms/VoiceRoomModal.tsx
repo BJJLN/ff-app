@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, forwardRef, lazy, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import {
   DocumentData,
   QueryDocumentSnapshot,
@@ -328,6 +328,127 @@ const ROOM_CHALLENGE_POOL: Array<{ mode: 'truth' | 'dare'; prompt: string }> = [
   { mode: 'dare', prompt: 'تحدي: أطلق تحية حماسية لأهل الغرفة بصوت مذيع مباريات!' },
 ];
 
+interface RoomChatInputHandle {
+  focus: () => void;
+  blur: () => void;
+  appendMention: (name: string, dedupe?: boolean) => void;
+}
+
+interface RoomChatInputBarProps {
+  canSendChat: boolean;
+  chatPerm: 'all' | 'members' | 'moderators';
+  sendingChat: boolean;
+  onSend: (rawText: string) => Promise<boolean>;
+  onFocusChange: (focused: boolean) => void;
+  onScrollIntoViewIfNearBottom: () => void;
+}
+
+const RoomChatInputBar = React.memo(
+  forwardRef<RoomChatInputHandle, RoomChatInputBarProps>(
+    (
+      {
+        canSendChat,
+        chatPerm,
+        sendingChat,
+        onSend,
+        onFocusChange,
+        onScrollIntoViewIfNearBottom,
+      },
+      ref
+    ) => {
+      const [text, setText] = useState('');
+      const inputRef = useRef<HTMLInputElement | null>(null);
+      const blurTimerRef = useRef<number | null>(null);
+
+      useEffect(() => {
+        return () => {
+          if (blurTimerRef.current !== null) {
+            window.clearTimeout(blurTimerRef.current);
+          }
+        };
+      }, []);
+
+      useImperativeHandle(ref, () => ({
+        focus: () => inputRef.current?.focus(),
+        blur: () => inputRef.current?.blur(),
+        appendMention: (name: string, dedupe = false) => {
+          const clean = name.trim();
+          if (!clean) return;
+          setText((prev) => {
+            if (dedupe && prev.includes(`@${clean}`)) return prev;
+            return `${prev ? `${prev.trimEnd()} ` : ''}@${clean} `;
+          });
+        },
+      }));
+
+      const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (sendingChat) return;
+        const ok = await onSend(text);
+        if (ok) {
+          setText('');
+        }
+      };
+
+      const placeholder = !canSendChat
+        ? chatPerm === 'moderators'
+          ? 'للمشرفين فقط…'
+          : 'لأعضاء المقاعد…'
+        : 'قل شيئاً…';
+
+      return (
+        <form
+          onSubmit={handleSubmit}
+          className={`flex-1 min-w-[96px] h-[42px] rounded-full bg-black/52 focus-within:bg-black/68 px-4 flex items-center gap-2 transition-colors ${
+            !canSendChat ? 'opacity-60' : ''
+          }`}
+        >
+          <input
+            ref={inputRef}
+            id="msg"
+            type="text"
+            maxLength={500}
+            enterKeyHint="send"
+            disabled={!canSendChat}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onFocus={() => {
+              if (blurTimerRef.current !== null) {
+                window.clearTimeout(blurTimerRef.current);
+                blurTimerRef.current = null;
+              }
+              onFocusChange(true);
+              onScrollIntoViewIfNearBottom();
+            }}
+            onBlur={() => {
+              if (blurTimerRef.current !== null) {
+                window.clearTimeout(blurTimerRef.current);
+              }
+              blurTimerRef.current = window.setTimeout(() => {
+                blurTimerRef.current = null;
+                onFocusChange(false);
+              }, 120);
+            }}
+            placeholder={placeholder}
+            aria-label="رسالة"
+            className="flex-1 min-w-0 bg-transparent text-[14px] text-white placeholder:text-white/85 outline-none disabled:cursor-not-allowed"
+          />
+          {canSendChat && text.trim().length > 0 && (
+            <button
+              type="submit"
+              disabled={sendingChat}
+              aria-label="إرسال"
+              className="w-7 h-7 rounded-full bg-[#F5B82E] text-[#08080D] flex items-center justify-center shrink-0 cursor-pointer active:scale-90 transition-transform"
+            >
+              <Check className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          )}
+        </form>
+      );
+    }
+  )
+);
+
 export const VoiceRoomModal: React.FC<{
   room: VoiceRoom;
   profile: UserProfile;
@@ -365,7 +486,6 @@ export const VoiceRoomModal: React.FC<{
   const [myPollChoice, setMyPollChoice] = useState<{ pollId: string; choice: 'A' | 'B' } | null>(null);
   const [luckyBags, setLuckyBags] = useState<RoomLuckyBag[]>([]);
 
-  const [chatInput, setChatInput] = useState('');
   const [sendingChat, setSendingChat] = useState(false);
   const [selectedChatMsgId, setSelectedChatMsgId] = useState<string | null>(null);
   const [replyTarget, setReplyTarget] = useState<{
@@ -612,7 +732,7 @@ export const VoiceRoomModal: React.FC<{
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const isChatNearBottomRef = useRef(true);
   const forceScrollBottomRef = useRef(false);
-  const chatInputRef = useRef<HTMLInputElement | null>(null);
+  const chatInputRef = useRef<RoomChatInputHandle | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const livekitRef = useRef<LiveKitVoiceController | null>(null);
   const loadedTrackIdRef = useRef<string | null>(null);
@@ -1358,23 +1478,38 @@ export const VoiceRoomModal: React.FC<{
     const vv = window.visualViewport;
     if (!vv) return;
     let baseHeight = Math.max(window.innerHeight, vv.height);
+    let rafId: number | null = null;
+    let scrollTimerId: number | null = null;
 
-    const handleViewportUpdate = () => {
+    const applyViewportUpdate = () => {
+      rafId = null;
       if (window.innerWidth >= 1024) {
-        setIsKeyboardOpen(false);
-        setVisualViewportHeight(null);
+        setIsKeyboardOpen((prev) => (prev ? false : prev));
+        setVisualViewportHeight((prev) => (prev !== null ? null : prev));
         return;
       }
       baseHeight = Math.max(baseHeight, window.innerHeight);
       const shrink = baseHeight - vv.height;
       const open = shrink >= 120;
-      setIsKeyboardOpen(open);
-      setVisualViewportHeight(open ? Math.round(vv.height) : null);
+      const nextH = open ? Math.round(vv.height) : null;
+      setIsKeyboardOpen((prev) => (prev === open ? prev : open));
+      setVisualViewportHeight((prev) => {
+        if (prev === nextH) return prev;
+        if (prev !== null && nextH !== null && Math.abs(prev - nextH) < 4) return prev;
+        return nextH;
+      });
       if (open && isChatNearBottomRef.current) {
-        window.setTimeout(() => {
+        if (scrollTimerId !== null) window.clearTimeout(scrollTimerId);
+        scrollTimerId = window.setTimeout(() => {
+          scrollTimerId = null;
           chatEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
         }, 60);
       }
+    };
+
+    const handleViewportUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(applyViewportUpdate);
     };
 
     const handleOrientation = () => {
@@ -1382,13 +1517,13 @@ export const VoiceRoomModal: React.FC<{
       handleViewportUpdate();
     };
 
-    handleViewportUpdate();
+    applyViewportUpdate();
     vv.addEventListener('resize', handleViewportUpdate);
-    vv.addEventListener('scroll', handleViewportUpdate);
     window.addEventListener('orientationchange', handleOrientation);
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (scrollTimerId !== null) window.clearTimeout(scrollTimerId);
       vv.removeEventListener('resize', handleViewportUpdate);
-      vv.removeEventListener('scroll', handleViewportUpdate);
       window.removeEventListener('orientationchange', handleOrientation);
     };
   }, [minimized]);
@@ -2816,49 +2951,64 @@ export const VoiceRoomModal: React.FC<{
     }
   };
 
-  const handleSendChat = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canSendChat) {
-      showToast(
-        chatPerm === 'moderators'
-          ? 'الدردشة متاحة للمشرفين فقط.'
-          : 'الدردشة متاحة للجالسين على المقاعد فقط.',
-        'error'
+  const handleChatFocusChange = useCallback((focused: boolean) => {
+    setIsChatFocused((prev) => (prev === focused ? prev : focused));
+  }, []);
+
+  const handleChatFocusScroll = useCallback(() => {
+    if (isChatNearBottomRef.current) {
+      window.setTimeout(() => {
+        chatEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+      }, 120);
+    }
+  }, []);
+
+  const handleSendChat = useCallback(
+    async (inputText: string): Promise<boolean> => {
+      if (!canSendChat) {
+        showToast(
+          chatPerm === 'moderators'
+            ? 'الدردشة متاحة للمشرفين فقط.'
+            : 'الدردشة متاحة للجالسين على المقاعد فقط.',
+          'error'
+        );
+        return false;
+      }
+      const rawText = inputText.trim();
+      if (!rawText) return false;
+      const isExemptFromSpam = isModerator || profile.role === 'admin';
+      const spamCheck = checkMessageAgainstAntiSpam(
+        room.id,
+        rawText,
+        securityConfig,
+        isExemptFromSpam
       );
-      return;
-    }
-    const rawText = chatInput.trim();
-    if (!rawText) return;
-    const isExemptFromSpam = isModerator || profile.role === 'admin';
-    const spamCheck = checkMessageAgainstAntiSpam(
-      room.id,
-      rawText,
-      securityConfig,
-      isExemptFromSpam
-    );
-    if (!spamCheck.allowed) {
-      showToast(spamCheck.reason || 'تم حظر الرسالة مؤقتاً بواسطة درع الحماية.', 'error');
-      return;
-    }
-    const text = replyTarget
-      ? `↩ ${replyTarget.senderName}: ${rawText}`.slice(0, 500)
-      : rawText;
-    setSendingChat(true);
-    try {
-      forceScrollBottomRef.current = true;
-      await sendRoomMessage({ roomId: room.id, profile, text });
-      emitFffEvent('message', { text, roomId: room.id });
-      setChatInput('');
-      setReplyTarget(null);
-      setSelectedChatMsgId(null);
-      scrollChatToBottom('smooth');
-    } catch {
-      forceScrollBottomRef.current = false;
-      showToast('تعذر إرسال الرسالة.', 'error');
-    } finally {
-      setSendingChat(false);
-    }
-  };
+      if (!spamCheck.allowed) {
+        showToast(spamCheck.reason || 'تم حظر الرسالة مؤقتاً بواسطة درع الحماية.', 'error');
+        return false;
+      }
+      const text = replyTarget
+        ? `↩ ${replyTarget.senderName}: ${rawText}`.slice(0, 500)
+        : rawText;
+      setSendingChat(true);
+      try {
+        forceScrollBottomRef.current = true;
+        await sendRoomMessage({ roomId: room.id, profile, text });
+        emitFffEvent('message', { text, roomId: room.id });
+        setReplyTarget(null);
+        setSelectedChatMsgId(null);
+        scrollChatToBottom('smooth');
+        return true;
+      } catch {
+        forceScrollBottomRef.current = false;
+        showToast('تعذر إرسال الرسالة.', 'error');
+        return false;
+      } finally {
+        setSendingChat(false);
+      }
+    },
+    [canSendChat, chatPerm, isModerator, profile, room.id, securityConfig, replyTarget, showToast]
+  );
 
   const handleShareRoom = async () => {
     emitFffEvent('share', { roomId: room.id, roomShortId });
@@ -5885,12 +6035,7 @@ export const VoiceRoomModal: React.FC<{
                   <button
                     type="button"
                     onClick={() => {
-                      const mentionToken = `@${activeMsg.senderName} `;
-                      setChatInput((prev) =>
-                        prev.includes(`@${activeMsg.senderName}`)
-                          ? prev
-                          : `${prev ? `${prev.trimEnd()} ` : ''}${mentionToken}`
-                      );
+                      chatInputRef.current?.appendMention(activeMsg.senderName, true);
                       setSelectedChatMsgId(null);
                       window.setTimeout(() => chatInputRef.current?.focus(), 40);
                     }}
@@ -6006,54 +6151,16 @@ export const VoiceRoomModal: React.FC<{
               <Smile className="w-[22px] h-[22px] stroke-[2]" />
             </button>
 
-            {/* 3. Soft Matte Translucent Pill Input "قل شيئاً…" (#msg) */}
-            <form
-              onSubmit={handleSendChat}
-              className={`flex-1 min-w-[96px] h-[42px] rounded-full bg-black/44 backdrop-blur-md focus-within:bg-black/58 px-4 flex items-center gap-2 transition-all ${
-                !canSendChat ? 'opacity-60' : ''
-              }`}
-            >
-              <input
-                ref={chatInputRef}
-                id="msg"
-                type="text"
-                maxLength={500}
-                enterKeyHint="send"
-                disabled={!canSendChat}
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onFocus={() => {
-                  setIsChatFocused(true);
-                  if (isChatNearBottomRef.current) {
-                    window.setTimeout(() => {
-                      chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-                    }, 120);
-                  }
-                }}
-                onBlur={() => {
-                  window.setTimeout(() => setIsChatFocused(false), 120);
-                }}
-                placeholder={
-                  !canSendChat
-                    ? chatPerm === 'moderators'
-                      ? 'للمشرفين فقط…'
-                      : 'لأعضاء المقاعد…'
-                    : 'قل شيئاً…'
-                }
-                aria-label="رسالة"
-                className="flex-1 min-w-0 bg-transparent text-[14px] text-white placeholder:text-white/85 outline-none disabled:cursor-not-allowed"
-              />
-              {canSendChat && chatInput.trim().length > 0 && (
-                <button
-                  type="submit"
-                  disabled={sendingChat}
-                  aria-label="إرسال"
-                  className="w-7 h-7 rounded-full bg-[#F5B82E] text-[#08080D] flex items-center justify-center shrink-0 cursor-pointer active:scale-90 transition-transform"
-                >
-                  <Check className="w-4 h-4 stroke-[2.5]" />
-                </button>
-              )}
-            </form>
+            {/* 3. Isolated Memoized Input Pill — typing never re-renders the room */}
+            <RoomChatInputBar
+              ref={chatInputRef}
+              canSendChat={canSendChat}
+              chatPerm={chatPerm}
+              sendingChat={sendingChat}
+              onSend={handleSendChat}
+              onFocusChange={handleChatFocusChange}
+              onScrollIntoViewIfNearBottom={handleChatFocusScroll}
+            />
 
             {/* 4. Compact Mic toggle (#mic) — softly glows teal when live on seat */}
             {myMember?.seatNumber !== null && myMember?.seatNumber !== undefined && (
@@ -6865,7 +6972,7 @@ export const VoiceRoomModal: React.FC<{
         onMention={(mem) => {
           const nameToMention = mem.displayName;
           setSelectedMember(null);
-          setChatInput((prev) => `${prev ? prev.trimEnd() + ' ' : ''}@${nameToMention} `);
+          chatInputRef.current?.appendMention(nameToMention);
           window.setTimeout(() => chatInputRef.current?.focus(), 60);
         }}
         onOpenConversation={(mem) => {

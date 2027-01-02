@@ -962,29 +962,14 @@ export const ProfileMetaStrip: React.FC<{
             : 'bg-black/[0.04] dark:bg-white/[0.06]'
         }`}
       >
-        <svg
-          viewBox="0 0 24 16"
-          aria-hidden="true"
-          className="w-[18px] h-[12px] rounded-[2px] ring-1 ring-black/10 dark:ring-white/15 shrink-0"
-        >
-          <rect width="24" height="16" fill="#006C35" />
-          {/* Stylized white calligraphy band */}
-          <path
-            d="M4.5 5.4h1.6m1.2 0h1.1m1.2 0h2.8m1.2 0h1.4m1.2 0h2.2M5.2 7.5h13.4M6.4 9.1h11.1"
-            stroke="#FFFFFF"
-            strokeWidth="1.05"
-            strokeLinecap="round"
-            opacity="0.95"
-          />
-          {/* Classic straight saber */}
-          <path
-            d="M6.2 11.9h11.4M16.2 11.9v-1.2"
-            stroke="#FFFFFF"
-            strokeWidth="1.05"
-            strokeLinecap="round"
-          />
-          <circle cx="17.8" cy="11.9" r="0.6" fill="#FFFFFF" />
-        </svg>
+        <img
+          src="/assets/sa-flag.svg"
+          alt="علم المملكة العربية السعودية"
+          width={22}
+          height={15}
+          referrerPolicy="no-referrer"
+          className="w-[22px] h-[15px] rounded-[2.5px] object-cover ring-1 ring-black/15 dark:ring-white/20 shadow-[0_1px_3px_rgba(0,0,0,0.22)] shrink-0"
+        />
       </span>
     </div>
     <ChevronLeft className="w-4 h-4 text-[#8E8E9B] group-hover:text-[#F5B82E] group-hover:-translate-x-0.5 transition-all shrink-0" />
