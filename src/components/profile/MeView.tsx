@@ -69,7 +69,6 @@ import {
   PublicIdBadge,
   SecondaryButton,
   StaffProfileBanner,
-  VipBadge,
   VipUsername,
   useToast,
 } from '../ui/LuxUI';
@@ -600,7 +599,6 @@ export const MeView: React.FC<{
                         className="font-display text-xl sm:text-2xl font-black"
                       />
                     </button>
-                    <VipBadge level={vip} size="sm" />
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap">

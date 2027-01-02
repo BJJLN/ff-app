@@ -21,7 +21,7 @@ import {
   vipColors,
 } from '../../types/app';
 import { KeepsakeArtwork } from '../relations/KeepsakeArtwork';
-import { GoldAvatar } from '../ui/LuxUI';
+import { GoldAvatar, VipBadge } from '../ui/LuxUI';
 
 /** Computes a clean display social/charm level (Lv.1–Lv.99) from VIP points and VIP tier. */
 export function computeAccountDisplayLevel(vipPoints: number, vipLevel: number): number {
@@ -859,49 +859,56 @@ export const ProfileJewelBadgesRow: React.FC<{
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      {/* Right Pill (RTL Start): Dynamic VIP-Matched Crest Badge */}
-      <button
-        type="button"
-        onClick={onVipClick}
-        style={{ background: vipTheme.rim, boxShadow: vipTheme.glow }}
-        className={`group relative overflow-hidden h-[40px] sm:h-[38px] min-w-[114px] ${vipTheme.radiusClass} p-[1.2px] active:scale-[0.95] transition-transform cursor-pointer`}
-      >
-        <div
-          style={{ background: vipTheme.innerBg }}
-          className={`relative w-full h-full ${vipTheme.innerRadiusClass} px-3 py-0.5 flex items-center justify-center gap-1.5 overflow-hidden`}
+      {/* Right Slot (RTL Start): Bespoke VIP Crest Badge (neutral pill fallback for VIP 0) */}
+      {vipLevel >= 1 ? (
+        <button
+          type="button"
+          onClick={onVipClick}
+          aria-label={`VIP ${vipLevel}`}
+          className="group relative overflow-visible shrink-0 min-h-[40px] px-1.5 py-1.5 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          {vipLevel >= 7 && (
+          <span className="inline-flex items-center justify-center overflow-visible group-hover:scale-[1.04] transition-transform">
+            <VipBadge level={vipLevel} size="md" />
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onVipClick}
+          style={{ background: vipTheme.rim, boxShadow: vipTheme.glow }}
+          className={`group relative overflow-hidden h-[40px] sm:h-[38px] min-w-[114px] ${vipTheme.radiusClass} p-[1.2px] active:scale-[0.95] transition-transform cursor-pointer`}
+        >
+          <div
+            style={{ background: vipTheme.innerBg }}
+            className={`relative w-full h-full ${vipTheme.innerRadiusClass} px-3 py-0.5 flex items-center justify-center gap-1.5 overflow-hidden`}
+          >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent staff-banner-sheen motion-reduce:hidden"
+              className="pointer-events-none absolute -top-4 right-5 w-10 h-16 rotate-[24deg] bg-gradient-to-b from-white/22 via-white/6 to-transparent group-hover:translate-x-[-10px] transition-transform duration-500"
             />
-          )}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-4 right-5 w-10 h-16 rotate-[24deg] bg-gradient-to-b from-white/22 via-white/6 to-transparent group-hover:translate-x-[-10px] transition-transform duration-500"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 top-0 h-px"
-            style={{
-              background: `linear-gradient(90deg, transparent, ${hexToRgba(vipTheme.c1, 0.85)}, transparent)`,
-            }}
-          />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 top-0 h-px"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${hexToRgba(vipTheme.c1, 0.85)}, transparent)`,
+              }}
+            />
 
-          <div className="relative z-10 group-hover:scale-105 transition-transform">
-            <VipJewelCrestSvg vipLevel={vipLevel} />
+            <div className="relative z-10 group-hover:scale-105 transition-transform">
+              <VipJewelCrestSvg vipLevel={vipLevel} />
+            </div>
+            <span
+              dir="ltr"
+              style={{
+                backgroundImage: vipTheme.textGrad,
+              }}
+              className="relative z-10 font-display text-[13.5px] font-black tracking-wide bg-clip-text text-transparent drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] tabular-nums"
+            >
+              VIP {vipLevel}
+            </span>
           </div>
-          <span
-            dir="ltr"
-            style={{
-              backgroundImage: vipTheme.textGrad,
-            }}
-            className="relative z-10 font-display text-[13.5px] font-black tracking-wide bg-clip-text text-transparent drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] tabular-nums"
-          >
-            VIP {vipLevel}
-          </span>
-        </div>
-      </button>
+        </button>
+      )}
 
       {/* Left Pill (RTL End): Compact Royal-Amethyst Crystal Level Badge */}
       <button
