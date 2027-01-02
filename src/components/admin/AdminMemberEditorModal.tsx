@@ -21,6 +21,7 @@ import {
   UserProfile,
   VIP_LEVELS,
   WarningCategory,
+  formatNum,
   formatPublicId,
   normalizeAsciiDigits,
   vipLevelFor,
@@ -477,11 +478,8 @@ export const AdminMemberEditorModal: React.FC<AdminMemberEditorModalProps> = ({
 
               {/* Account Display Level (LV.1–LV.99) */}
               {(() => {
-                const autoLevel = computeAccountDisplayLevel(
-                  editingUser.vipPoints || 0,
-                  vipLevelFor(editingUser.vipPoints || 0),
-                  0
-                );
+                const receivedCoins = Math.max(0, Number(editingUser.receivedGiftCoins) || 0);
+                const autoLevel = computeAccountDisplayLevel(receivedCoins, 0);
                 const isManual = selectedDisplayLevelOverride >= 1;
                 const previewLvl = isManual ? selectedDisplayLevelOverride : autoLevel;
                 const LV_PRESETS = [0, 10, 25, 45, 65, 80, 99];
@@ -490,7 +488,7 @@ export const AdminMemberEditorModal: React.FC<AdminMemberEditorModalProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
                         <Sparkles className="h-4 w-4 text-[#F3D27A]" />
-                        <span>مستوى الحساب (LV)</span>
+                        <span>مستوى الهدايا المستلمة (LV)</span>
                       </h4>
                       <span className="text-[11px] font-bold text-[#F3D27A] tabular-nums">
                         {isManual ? `يدوي: LV.${selectedDisplayLevelOverride}` : `تلقائي: LV.${autoLevel}`}
@@ -504,11 +502,11 @@ export const AdminMemberEditorModal: React.FC<AdminMemberEditorModalProps> = ({
                         <p className="text-[10px] text-white/45 tabular-nums">
                           {isManual
                             ? `مثبت يدوياً على LV.${selectedDisplayLevelOverride}`
-                            : `محسوب تلقائياً من نقاط VIP (${autoLevel})`}
+                            : `محسوب تلقائياً من الهدايا المستلمة (${formatNum(receivedCoins)} عملة)`}
                         </p>
                       </div>
                       <div className="shrink-0 overflow-visible py-0.5">
-                        <LevelCrestSvg displayLevel={previewLvl} />
+                        <LevelCrestSvg displayLevel={previewLvl} heightClass="h-[22px]" />
                       </div>
                     </div>
 

@@ -1301,14 +1301,14 @@ export const VipBadge: React.FC<{ level: number; size?: 'xs' | 'sm' | 'md' | 'lg
 
   const heightClass =
     size === 'xl'
-      ? 'h-20 sm:h-24'
+      ? 'h-18 sm:h-22'
       : size === 'lg'
-        ? 'h-14'
+        ? 'h-12'
         : size === 'md'
-          ? 'h-9'
+          ? 'h-[30px]'
           : size === 'xs'
-            ? 'h-[20px]'
-            : 'h-[26px]';
+            ? 'h-[18px]'
+            : 'h-[22px]';
 
   if (clamped === 24) {
     return (
@@ -2420,134 +2420,118 @@ export const VipBadge: React.FC<{ level: number; size?: 'xs' | 'sm' | 'md' | 'lg
     );
   }
 
-  /* VIP 18 — الختم الملكي المزدوج (Octagonal Royal Amethyst Crest) */
+  /* VIP 18 — الختم الملكي المختصر (Sharp Compact Octagonal Crest: V 18) */
   if (clamped === 18) {
     return (
       <span
         dir="ltr"
         className={`relative inline-flex items-center justify-center shrink-0 select-none ${heightClass}`}
-        title="VIP 18 — الختم الملكي المزدوج"
+        title="V 18 — الختم الملكي المزدوج"
       >
-        {!staticMode && (
-          <span
-            aria-hidden="true"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(192,132,252,0.5) 0%, rgba(255,229,102,0.26) 52%, transparent 78%)',
-            }}
-            className="pointer-events-none absolute -inset-1.5 rounded-full blur-[5px] vip-badge-aura-glow"
-          />
-        )}
         <svg
-          viewBox="0 0 376 128"
-          aria-label="VIP 18"
+          viewBox="0 0 184 74"
+          aria-label="V 18"
           style={
             staticMode
               ? undefined
               : {
-                  filter:
-                    'drop-shadow(0 0 9px rgba(192,132,252,0.74)) drop-shadow(0 0 16px rgba(255,229,102,0.4)) drop-shadow(0 3px 8px rgba(0,0,0,0.86))',
+                  filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.65))',
                 }
           }
           className={`relative z-10 ${heightClass} w-auto overflow-visible`}
         >
           <defs>
             <linearGradient id="vip-bezel-v18" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFE566" />
-              <stop offset="30%" stopColor="#C084FC" />
+              <stop offset="0%" stopColor="#F5D77A" />
+              <stop offset="32%" stopColor="#C084FC" />
               <stop offset="56%" stopColor="#F3E8FF" />
               <stop offset="82%" stopColor="#9333EA" />
-              <stop offset="100%" stopColor="#FFE566" />
+              <stop offset="100%" stopColor="#F5D77A" />
             </linearGradient>
             <linearGradient id="vip-plate-v18" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#0D071A" />
-              <stop offset="38%" stopColor="#3B0764" />
-              <stop offset="62%" stopColor="#581C87" />
-              <stop offset="100%" stopColor="#0A0514" />
+              <stop offset="0%" stopColor="#0E081A" />
+              <stop offset="45%" stopColor="#260A46" />
+              <stop offset="100%" stopColor="#0A0612" />
             </linearGradient>
             <clipPath id="vip-clip-v18">
-              <polygon points="62,36 314,36 334,54 334,88 314,106 62,106 42,88 42,54" />
+              <polygon points="24,18 160,18 172,30 172,54 160,66 24,66 12,54 12,30" />
             </clipPath>
           </defs>
 
-          {/* Twin Side Spires */}
-          <g stroke="#0A0414" strokeWidth="2" strokeLinejoin="round">
-            <polygon points="36,52 10,71 36,90" fill="url(#vip-bezel-v18)" />
-            <polygon points="340,52 366,71 340,90" fill="url(#vip-bezel-v18)" />
-            <circle cx="14" cy="71" r="3" fill="#FFE566" />
-            <circle cx="362" cy="71" r="3" fill="#FFE566" />
-          </g>
-
-          {/* Octagonal Cut-Corner Royal Seal */}
+          {/* Clean Chamfered Outer Guard */}
           <polygon
-            points="54,28 322,28 346,50 346,92 322,114 54,114 30,92 30,50"
-            fill="#0A0414"
-            stroke="#C084FC"
-            strokeWidth="2.4"
+            points="20,12 164,12 178,26 178,56 164,70 20,70 6,56 6,26"
+            fill="#090512"
+            stroke="#A855F7"
+            strokeOpacity="0.65"
+            strokeWidth="1.6"
             strokeLinejoin="round"
           />
+          {/* Metallic Bezel */}
           <polygon
-            points="58,32 318,32 340,52 340,90 318,110 58,110 36,90 36,52"
+            points="22,15 162,15 175,28 175,54 162,67 22,67 9,54 9,28"
             fill="url(#vip-bezel-v18)"
-            stroke="#0D061A"
-            strokeWidth="2"
+            stroke="#0C0618"
+            strokeWidth="1.4"
             strokeLinejoin="round"
           />
+          {/* Deep Obsidian-Amethyst Inner Plate */}
           <polygon
-            points="64,38 312,38 332,56 332,86 312,104 64,104 44,86 44,56"
+            points="24,18 160,18 172,30 172,54 160,66 24,66 12,54 12,30"
             fill="url(#vip-plate-v18)"
-            stroke="#FFE566"
-            strokeWidth="1.3"
+            stroke="#F5D77A"
+            strokeOpacity="0.72"
+            strokeWidth="1"
             strokeLinejoin="round"
           />
 
-          {/* Internal Gold Studs & Bevel Sheen */}
+          {/* Subtle Top Gloss & Side Pips */}
           <g clipPath="url(#vip-clip-v18)">
-            <rect x="44" y="38" width="288" height="24" fill="rgba(255,255,255,0.08)" />
-            <polygon points="62,71 70,63 78,71 70,79" fill="#FFE566" />
-            <polygon points="314,71 306,63 298,71 306,79" fill="#FFE566" />
+            <rect x="12" y="18" width="160" height="19" fill="rgba(255,255,255,0.08)" />
+            <polygon points="23,42 27,38 31,42 27,46" fill="#F5D77A" />
+            <polygon points="161,42 157,38 153,42 157,46" fill="#F5D77A" />
           </g>
 
-          {/* 5-Point Solar Gold Crown */}
+          {/* Compact Integrated Crown Crest */}
           <g>
             <polygon
-              points="154,32 148,14 170,24 188,5 206,24 228,14 222,32"
-              fill="#FFE566"
-              stroke="#1E0A36"
-              strokeWidth="2.2"
+              points="78,15 74,5 84,10 92,1 100,10 110,5 106,15"
+              fill="#F5D77A"
+              stroke="#140726"
+              strokeWidth="1.6"
               strokeLinejoin="round"
             />
-            <circle cx="188" cy="5" r="3.4" fill="#FFFBEB" stroke="#1E0A36" strokeWidth="1.2" />
-            <polygon points="188,16 194,24 188,31 182,24" fill="#C084FC" stroke="#1E0A36" strokeWidth="1.2" />
+            <polygon points="92,7 95,11 92,14.5 89,11" fill="#C084FC" />
           </g>
 
           <text
-            x="188"
-            y="84"
+            x="92"
+            y="54"
             textAnchor="middle"
             fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif"
-            fontSize="38"
+            fontSize="34"
             fontWeight="900"
             fontStyle="italic"
-            letterSpacing="1.6"
+            letterSpacing="0.6"
+            wordSpacing="-3"
             fill="#FAF5FF"
-            stroke="#1A0730"
-            strokeWidth="7.5"
+            stroke="#130624"
+            strokeWidth="5.5"
             paintOrder="stroke fill"
           >
-            VIP 18
+            V 18
           </text>
         </svg>
         {!staticMode && (
           <span
             aria-hidden="true"
-            style={{ clipPath: 'polygon(16% 28%, 84% 28%, 90% 44%, 90% 70%, 84% 84%, 16% 84%, 10% 70%, 10% 44%)' }}
+            style={{ clipPath: 'polygon(12% 20%, 88% 20%, 94% 38%, 94% 74%, 88% 92%, 12% 92%, 6% 74%, 6% 38%)' }}
             className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
           >
             <span
               style={{
                 background:
-                  'linear-gradient(106deg, transparent 0%, rgba(192,132,252,0.28) 26%, rgba(255,248,214,0.92) 50%, rgba(255,229,102,0.28) 74%, transparent 100%)',
+                  'linear-gradient(106deg, transparent 0%, rgba(192,132,252,0.22) 28%, rgba(255,248,214,0.82) 50%, rgba(245,215,122,0.2) 72%, transparent 100%)',
               }}
               className="vip-badge-sheen vip-badge-sheen-fast"
             />

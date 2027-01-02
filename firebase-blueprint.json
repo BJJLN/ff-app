@@ -22,6 +22,8 @@
         "coverUrl": { "type": "string", "maxLength": 350000 },
         "bio": { "type": "string", "maxLength": 240 },
         "vipPoints": { "type": "integer" },
+        "receivedGiftCoins": { "type": "integer", "description": "Total coins value of gifts received by this user, driving their LV level." },
+        "lastReceivedGiftId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "displayLevelOverride": { "type": "integer" },
         "activeFrameId": { "type": "string", "maxLength": 64 },
         "activeEntryEffectId": { "type": "string", "maxLength": 64 },

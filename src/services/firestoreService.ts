@@ -1792,6 +1792,7 @@ export async function sendGift(params: {
   const walletRef = doc(db, 'wallets', sender.id);
   const recipientWalletRef = doc(db, 'wallets', recipientId);
   const profileRef = doc(db, 'profiles', sender.id);
+  const recipientProfileRef = !isSelf ? doc(db, 'profiles', recipientId) : null;
   const giftRef = doc(db, 'gifts', giftId);
   const txRef = doc(db, 'transactions', makeDocId('tx'));
   const recipientTxRef = doc(db, 'transactions', `gcredit_${giftId}`);
@@ -1804,10 +1805,11 @@ export async function sendGift(params: {
 
   try {
     await runTransaction(db, async (tx) => {
-      const [wSnap, pSnap, wRecipientSnap, rSnap, supSnap] = await Promise.all([
+      const [wSnap, pSnap, wRecipientSnap, pRecipientSnap, rSnap, supSnap] = await Promise.all([
         tx.get(walletRef),
         tx.get(profileRef),
         !isSelf ? tx.get(recipientWalletRef) : Promise.resolve(null),
+        recipientProfileRef ? tx.get(recipientProfileRef) : Promise.resolve(null),
         roomRef ? tx.get(roomRef) : Promise.resolve(null),
         supporterRef ? tx.get(supporterRef) : Promise.resolve(null),
       ]);
@@ -1827,6 +1829,21 @@ export async function sendGift(params: {
           balance: Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, balance - totalCoins + rewardCoins)),
           updatedAt: serverTimestamp(),
         });
+        const prevReceived = (pSnap.data().receivedGiftCoins as number) || 0;
+        const nextReceived = prevReceived + totalCoins;
+        if (nextReceived <= 2000000000) {
+          tx.update(profileRef, {
+            vipPoints: nextVipPoints,
+            receivedGiftCoins: nextReceived,
+            lastReceivedGiftId: giftId,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          tx.update(profileRef, {
+            vipPoints: nextVipPoints,
+            updatedAt: serverTimestamp(),
+          });
+        }
       } else {
         tx.update(walletRef, {
           balance: balance - totalCoins,
@@ -1840,12 +1857,22 @@ export async function sendGift(params: {
             updatedAt: serverTimestamp(),
           });
         }
+        tx.update(profileRef, {
+          vipPoints: nextVipPoints,
+          updatedAt: serverTimestamp(),
+        });
+        if (recipientProfileRef && pRecipientSnap && pRecipientSnap.exists()) {
+          const prevReceived = (pRecipientSnap.data().receivedGiftCoins as number) || 0;
+          const nextReceived = prevReceived + totalCoins;
+          if (nextReceived <= 2000000000) {
+            tx.update(recipientProfileRef, {
+              receivedGiftCoins: nextReceived,
+              lastReceivedGiftId: giftId,
+              updatedAt: serverTimestamp(),
+            });
+          }
+        }
       }
-
-      tx.update(profileRef, {
-        vipPoints: nextVipPoints,
-        updatedAt: serverTimestamp(),
-      });
       tx.set(txRef, {
         userId: sender.id,
         type: 'gift_sent',

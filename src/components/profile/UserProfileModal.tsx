@@ -861,9 +861,19 @@ export const UserProfileModal: React.FC<{
   const roleLabel =
     target?.role === 'admin' ? 'إدارة' : target?.role === 'moderator' ? 'مشرف' : 'عضو';
 
+  const supportersTotalCoins = useMemo(
+    () => supporters.reduce((sum, s) => sum + (Number(s.totalCoins) || 0), 0),
+    [supporters]
+  );
+
+  const effectiveReceivedGiftCoins = Math.max(
+    Number(target?.receivedGiftCoins) || 0,
+    supportersTotalCoins
+  );
+
   const accountDisplayLevel = useMemo(
-    () => computeAccountDisplayLevel(target?.vipPoints || 0, lvl, target?.displayLevelOverride),
-    [target?.vipPoints, lvl, target?.displayLevelOverride]
+    () => computeAccountDisplayLevel(effectiveReceivedGiftCoins, target?.displayLevelOverride),
+    [effectiveReceivedGiftCoins, target?.displayLevelOverride]
   );
 
   const primaryRelation = useMemo(() => {
@@ -1261,7 +1271,7 @@ export const UserProfileModal: React.FC<{
                     <StaffProfileBanner
                       badgeId={target.staffBadgeId}
                       customTitle={target.staffBadgeTitle}
-                      variant="compact"
+                      variant="pill"
                     />
                   )}
                 </div>

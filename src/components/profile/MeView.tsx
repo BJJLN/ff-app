@@ -161,6 +161,7 @@ export const MeView: React.FC<{
   const [featuredClub, setFeaturedClub] = useState<Club | null>(null);
   const [myMoments, setMyMoments] = useState<MomentPost[]>([]);
   const [coverFailed, setCoverFailed] = useState(false);
+  const [historicalReceivedCoins, setHistoricalReceivedCoins] = useState(0);
 
   const { showToast } = useToast();
   const canManageApp = isAppAdmin(profile, auth.currentUser?.email);
@@ -477,9 +478,50 @@ export const MeView: React.FC<{
     return Math.max(1, Math.floor((Date.now() - createdMs) / 86400000));
   }, [profile.createdAt]);
 
+  useEffect(() => {
+    if (!isActive) return;
+    let active = true;
+    void (async () => {
+      try {
+        const supSnap = await getDocs(
+          query(collection(db, 'profiles', profile.id, 'supporters'), limit(60))
+        );
+        if (!active) return;
+        let total = 0;
+        supSnap.docs.forEach((d) => {
+          total += Number((d.data() as { totalCoins?: number }).totalCoins) || 0;
+        });
+        if (total === 0 && !(Number(profile.receivedGiftCoins) > 0)) {
+          const ownGiftsSnap = await getDocs(
+            query(
+              collection(db, 'gifts'),
+              where('recipientId', '==', profile.id),
+              limit(100)
+            )
+          );
+          if (!active) return;
+          ownGiftsSnap.docs.forEach((d) => {
+            total += Number((d.data() as { coinCost?: number }).coinCost) || 0;
+          });
+        }
+        setHistoricalReceivedCoins(total);
+      } catch {
+        // non-blocking fallback
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [profile.id, profile.receivedGiftCoins, isActive]);
+
+  const effectiveReceivedGiftCoins = Math.max(
+    Number(profile.receivedGiftCoins) || 0,
+    historicalReceivedCoins
+  );
+
   const accountDisplayLevel = useMemo(
-    () => computeAccountDisplayLevel(points, vip, profile.displayLevelOverride),
-    [points, vip, profile.displayLevelOverride]
+    () => computeAccountDisplayLevel(effectiveReceivedGiftCoins, profile.displayLevelOverride),
+    [effectiveReceivedGiftCoins, profile.displayLevelOverride]
   );
 
   const roleLabel =
@@ -613,7 +655,7 @@ export const MeView: React.FC<{
                       <StaffProfileBanner
                         badgeId={profile.staffBadgeId}
                         customTitle={profile.staffBadgeTitle}
-                        variant="compact"
+                        variant="pill"
                       />
                     )}
                   </div>
@@ -652,7 +694,12 @@ export const MeView: React.FC<{
                   nextVipLevel={nextVip?.level ?? null}
                   pointsRemaining={nextVip ? Math.max(0, nextVip.totalPoints - points) : null}
                   onVipClick={() => setVipOpen(true)}
-                  onLevelClick={() => setVipOpen(true)}
+                  onLevelClick={() =>
+                    showToast(
+                      `مستوى الهدايا المستلمة LV.${accountDisplayLevel} · إجمالي الهدايا: ${formatNum(effectiveReceivedGiftCoins)} عملة`,
+                      'gold'
+                    )
+                  }
                   onProgressClick={() => setVipOpen(true)}
                 />
 

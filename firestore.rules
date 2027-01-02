@@ -161,7 +161,7 @@ service cloud.firestore {
     // ---------------- Validation Blueprints ----------------
     function isValidProfile(data) {
       return data.keys().hasAll(['id', 'publicId', 'displayName', 'avatarUrl', 'bio', 'vipPoints', 'activeFrameId', 'activeEntryEffectId', 'role', 'isBanned', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'publicId', 'publicIdStyle', 'displayName', 'avatarUrl', 'coverUrl', 'bio', 'vipPoints', 'displayLevelOverride', 'activeFrameId', 'activeEntryEffectId', 'staffBadgeId', 'staffBadgeTitle', 'aura', 'role', 'isBanned', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'publicId', 'publicIdStyle', 'displayName', 'avatarUrl', 'coverUrl', 'bio', 'vipPoints', 'receivedGiftCoins', 'lastReceivedGiftId', 'displayLevelOverride', 'activeFrameId', 'activeEntryEffectId', 'staffBadgeId', 'staffBadgeTitle', 'aura', 'role', 'isBanned', 'createdAt', 'updatedAt'])
         && (!('aura' in data) || (resource != null && 'aura' in resource.data && data.aura == resource.data.aura))
         && isValidId(data.id)
         && data.publicId is int && data.publicId >= 1 && data.publicId <= 9999999999
@@ -171,6 +171,8 @@ service cloud.firestore {
         && (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 350000))
         && data.bio is string && data.bio.size() <= 240
         && data.vipPoints is int && data.vipPoints >= 0 && data.vipPoints <= 2000000000
+        && (!('receivedGiftCoins' in data) || (data.receivedGiftCoins is int && data.receivedGiftCoins >= 0 && data.receivedGiftCoins <= 2000000000))
+        && (!('lastReceivedGiftId' in data) || isValidId(data.lastReceivedGiftId))
         && (!('displayLevelOverride' in data) || (data.displayLevelOverride is int && data.displayLevelOverride >= 0 && data.displayLevelOverride <= 99))
         && data.activeFrameId is string && data.activeFrameId.size() <= 64
         && data.activeEntryEffectId is string && data.activeEntryEffectId.size() <= 64
@@ -1015,6 +1017,8 @@ service cloud.firestore {
         && (incoming().role == 'member' || (isVerifiedEmail() && request.auth.token.email in ['fer089fr@gmail.com', 'fer234feff@gmail.com'] && incoming().role == 'admin'))
         && incoming().isBanned == false
         && incoming().vipPoints == 0
+        && (!('receivedGiftCoins' in incoming()) || incoming().receivedGiftCoins == 0)
+        && !('lastReceivedGiftId' in incoming())
         && (!('displayLevelOverride' in incoming()) || incoming().displayLevelOverride == 0)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
@@ -1036,7 +1040,37 @@ service cloud.firestore {
                 && incoming().vipPoints >= existing().vipPoints
                 && incoming().vipPoints <= existing().vipPoints + 5000000
               )
+              || (
+                incoming().diff(existing()).affectedKeys().hasOnly(['vipPoints', 'receivedGiftCoins', 'lastReceivedGiftId', 'updatedAt'])
+                && incoming().vipPoints >= existing().vipPoints
+                && incoming().vipPoints <= existing().vipPoints + 5000000
+                && 'receivedGiftCoins' in incoming()
+                && 'lastReceivedGiftId' in incoming()
+                && isValidId(incoming().lastReceivedGiftId)
+                && !exists(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId))
+                && existsAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId))
+                && getAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId)).data.senderId == request.auth.uid
+                && getAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId)).data.recipientId == userId
+                && incoming().receivedGiftCoins == (('receivedGiftCoins' in existing() ? existing().receivedGiftCoins : 0) + getAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId)).data.coinCost)
+              )
             )
+          )
+          || (
+            request.auth.uid != userId
+            && incoming().publicId == existing().publicId
+            && incoming().get('publicIdStyle', 'default') == existing().get('publicIdStyle', 'default')
+            && incoming().role == existing().role
+            && incoming().isBanned == existing().isBanned
+            && incoming().vipPoints == existing().vipPoints
+            && incoming().diff(existing()).affectedKeys().hasOnly(['receivedGiftCoins', 'lastReceivedGiftId', 'updatedAt'])
+            && 'receivedGiftCoins' in incoming()
+            && 'lastReceivedGiftId' in incoming()
+            && isValidId(incoming().lastReceivedGiftId)
+            && !exists(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId))
+            && existsAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId))
+            && getAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId)).data.senderId == request.auth.uid
+            && getAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId)).data.recipientId == userId
+            && incoming().receivedGiftCoins == (('receivedGiftCoins' in existing() ? existing().receivedGiftCoins : 0) + getAfter(/databases/$(database)/documents/gifts/$(incoming().lastReceivedGiftId)).data.coinCost)
           )
           || (
             isAdmin()
