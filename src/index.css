@@ -6998,7 +6998,7 @@ html.app-hidden *::after {
 }
 
 /* ==========================================================================
-   Luxury Automatic Studio Intro (GPU-only transform/opacity — zero heavy blur)
+   Flagship Obsidian & Machined Titanium Intro (GPU-only — zero heavy blur)
    ========================================================================== */
 
 .sbi-root {
@@ -7011,291 +7011,295 @@ html.app-hidden *::after {
   pointer-events: none;
 }
 
-.sbi-backdrop {
+.sbi-canvas {
   background:
-    radial-gradient(circle at 50% 42%, #191a22 0%, #09090d 38%, #030305 74%, #010102 100%);
+    radial-gradient(ellipse 72% 60% at 50% 44%, #15171d 0%, #090a0e 42%, #030305 78%, #010102 100%);
 }
 
+/* Overhead Architectural Soft-Box Rim Light */
+.sbi-softbox {
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 58% 36% at 50% 8%, rgba(255, 255, 255, 0.085) 0%, rgba(200, 206, 220, 0.035) 45%, transparent 78%),
+    radial-gradient(circle at 50% 43%, rgba(255, 255, 255, 0.05) 0%, transparent 46%);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sbi-softbox.is-on {
+  opacity: 1;
+}
+
+.sbi-grain {
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* Cinema Matte Aperture Curtains */
+.sbi-curtain {
+  background: #020203;
+  transition: transform 0.64s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.56s ease-out;
+}
+
+.sbi-curtain-top {
+  transform-origin: top center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sbi-curtain-bottom {
+  transform-origin: bottom center;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sbi-curtain.is-open {
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+/* Opening Titanium Optical Light Blade */
+.sbi-blade-in {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.42) 26%, #ffffff 50%, rgba(255, 255, 255, 0.42) 74%, transparent 100%);
+  animation: sbiBladeOpen 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sbi-blade-out {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+  opacity: 0;
+  transform: translateY(-50%) scaleX(1.22);
+  transition: opacity 0.34s ease-out, transform 0.34s ease-out;
+}
+
+@keyframes sbiBladeOpen {
+  0% { opacity: 0; transform: translateY(-50%) scaleX(0.05); }
+  55% { opacity: 1; transform: translateY(-50%) scaleX(1); }
+  100% { opacity: 0.92; transform: translateY(-50%) scaleX(1.06); }
+}
+
+/* Machined Lens Barrel Ring */
+.sbi-ring-draw {
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sbi-rim-glint-spin {
+  transform-origin: 160px 160px;
+  animation: sbiRimSpin 5.6s linear infinite;
+}
+
+@keyframes sbiRimSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Mascot Poise, Contact Shadow & Black-Glass Reflection */
 .sbi-mascot-img {
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 54%, transparent 94%);
   mask-image: radial-gradient(circle at 50% 50%, #000 54%, transparent 94%);
   user-select: none;
 }
 
-.sbi-mote {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 250, 236, 0.92) 0%, rgba(232, 213, 168, 0.25) 65%, transparent 100%);
+.sbi-mascot-mirror {
+  opacity: 0.28;
+  transform: scaleY(-0.42);
+  transform-origin: center 72.5%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 36%, rgba(0, 0, 0, 0.85) 70%, transparent 75%);
+  mask-image: linear-gradient(to bottom, transparent 36%, rgba(0, 0, 0, 0.85) 70%, transparent 75%);
+  user-select: none;
+}
+
+.sbi-stage-line {
   opacity: 0;
-  animation: sbiMoteTwinkle var(--mote-dur, 3s) var(--mote-delay, 0s) ease-in-out infinite;
+  transform: scaleX(0.3);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+  transition: opacity 0.8s ease-out 0.16s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.16s;
 }
 
-@keyframes sbiMoteTwinkle {
-  0%, 100% {
-    opacity: 0.08;
-    transform: translate3d(0, 2px, 0) scale(0.75);
-  }
-  50% {
-    opacity: 0.72;
-    transform: translate3d(0, -4px, 0) scale(1.15);
-  }
+.sbi-stage-line.is-on {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
-.sbi-corner {
+.sbi-contact-shadow {
+  opacity: 0;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.38) 54%, transparent 76%);
+  transition: opacity 0.7s ease-out 0.15s;
+}
+
+.sbi-contact-shadow.is-on {
+  opacity: 1;
+}
+
+.sbi-mascot-enter {
+  animation: sbiMascotSculptIn 0.84s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sbiMascotSculptIn {
+  0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.89); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.sbi-mascot-poise {
+  animation: sbiMascotPoiseFloat 3.4s ease-in-out infinite;
+}
+
+@keyframes sbiMascotPoiseFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -3px, 0) scale(1.01); }
+}
+
+/* Single Minimal Stereo Wave Per Silver Earcup */
+.sbi-stereo-arc {
   position: absolute;
+  top: 49%;
   width: 18px;
-  height: 18px;
-  border-color: rgba(232, 213, 168, 0.28);
-  border-style: solid;
-  border-width: 0;
-}
-
-.sbi-corner-tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
-.sbi-corner-tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
-.sbi-corner-bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
-.sbi-corner-br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
-
-.sbi-horizon-draw {
-  background: linear-gradient(90deg, transparent 0%, rgba(232, 213, 168, 0.45) 28%, rgba(255, 255, 255, 0.95) 50%, rgba(232, 213, 168, 0.45) 72%, transparent 100%);
-  animation: sbiHorizonOpen 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.sbi-horizon-clear {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
-  opacity: 0;
-  transform: translateY(-50%) scaleX(1.25);
-  transition: opacity 0.34s ease-out, transform 0.34s ease-out;
-}
-
-@keyframes sbiHorizonOpen {
-  0% { opacity: 0; transform: translateY(-50%) scaleX(0.05); }
-  55% { opacity: 1; transform: translateY(-50%) scaleX(1); }
-  100% { opacity: 0.9; transform: translateY(-50%) scaleX(1.06); }
-}
-
-.sbi-bezel-draw {
-  transition: stroke-dashoffset 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sbi-dial-spin {
-  transform-origin: 150px 150px;
-  transition: opacity 0.7s ease-out;
-  animation: sbiSlowSpin 32s linear infinite;
-}
-
-@keyframes sbiSlowSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.sbi-orbit {
-  animation: sbiSlowSpin 6.4s linear infinite;
-}
-
-.sbi-orbit-star {
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
+  height: 68px;
+  margin-top: -34px;
   border-radius: 9999px;
-  transform: translateX(-50%);
-  background: radial-gradient(circle, #fffaf0 0%, #e8d5a8 55%, transparent 100%);
-}
-
-.sbi-acoustic-arc {
-  position: absolute;
-  width: 24px;
-  height: 92px;
-  border-radius: 9999px;
-  border: 1.25px solid rgba(232, 213, 168, 0.46);
+  border: 1.15px solid rgba(255, 255, 255, 0.54);
   opacity: 0;
 }
 
-.sbi-acoustic-arc.is-left {
+.sbi-stereo-arc.is-left {
+  left: 16.5%;
   border-right-color: transparent;
   border-top-color: transparent;
   border-bottom-color: transparent;
-  animation: sbiArcLeft 2.1s 0.45s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: sbiStereoLeft 1.9s 0.28s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-.sbi-acoustic-arc.is-right {
+.sbi-stereo-arc.is-right {
+  right: 16.5%;
   border-left-color: transparent;
   border-top-color: transparent;
   border-bottom-color: transparent;
-  animation: sbiArcRight 2.1s 0.45s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: sbiStereoRight 1.9s 0.28s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-@keyframes sbiArcLeft {
-  0% { opacity: 0; transform: translate3d(-86px, 0, 0) scale(0.76); }
-  25% { opacity: 0.72; }
-  100% { opacity: 0; transform: translate3d(-128px, 0, 0) scale(1.22); }
+@keyframes sbiStereoLeft {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.68); }
+  22% { opacity: 0.72; }
+  100% { opacity: 0; transform: translate3d(-38px, 0, 0) scale(1.36); }
 }
 
-@keyframes sbiArcRight {
-  0% { opacity: 0; transform: translate3d(86px, 0, 0) scale(0.76); }
-  25% { opacity: 0.72; }
-  100% { opacity: 0; transform: translate3d(128px, 0, 0) scale(1.22); }
+@keyframes sbiStereoRight {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.68); }
+  22% { opacity: 0.72; }
+  100% { opacity: 0; transform: translate3d(38px, 0, 0) scale(1.36); }
 }
 
-.sbi-mascot-lux-in {
-  animation: sbiMascotLuxRise 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes sbiMascotLuxRise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 22px, 0) scale(0.88);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.sbi-mascot-lux-settled {
-  animation: sbiMascotGrace 2.8s ease-in-out infinite;
-}
-
-@keyframes sbiMascotGrace {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(0, -4px, 0) scale(1.015); }
-}
-
-.sbi-lux-sheen {
+/* Liquid-Chrome Diagonal Sheen */
+.sbi-chrome-sheen {
   position: absolute;
-  top: -32%;
-  left: -62%;
-  width: 40%;
-  height: 164%;
+  top: -34%;
+  left: -65%;
+  width: 34%;
+  height: 168%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.04) 28%,
-    rgba(255, 248, 228, 0.28) 50%,
-    rgba(255, 255, 255, 0.04) 72%,
+    rgba(255, 255, 255, 0.05) 30%,
+    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0.05) 70%,
     transparent 100%
   );
   transform: rotate(24deg);
-  animation: sbiLuxSheenSweep 2.1s 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: sbiChromeSweep 1.95s 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-@keyframes sbiLuxSheenSweep {
-  0% { transform: translate3d(-40%, 0, 0) rotate(24deg); opacity: 0; }
+@keyframes sbiChromeSweep {
+  0% { transform: translate3d(-45%, 0, 0) rotate(24deg); opacity: 0; }
   22% { opacity: 1; }
-  85% { opacity: 0.9; }
-  100% { transform: translate3d(420%, 0, 0) rotate(24deg); opacity: 0; }
+  84% { opacity: 0.9; }
+  100% { transform: translate3d(470%, 0, 0) rotate(24deg); opacity: 0; }
 }
 
-.sbi-crown-star {
+/* Single Crisp Specular Glint on the Chrome Crown Peak */
+.sbi-crown-glint {
   opacity: 0;
   transform-origin: center;
-  animation: sbiCrownStarGlint 1.35s 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: sbiCrownFlash 1.25s 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes sbiCrownStarGlint {
-  0% { opacity: 0; transform: scale(0.15) rotate(-25deg); }
-  38% { opacity: 1; transform: scale(1.12) rotate(12deg); }
-  68% { opacity: 0.65; transform: scale(0.85) rotate(26deg); }
-  100% { opacity: 0; transform: scale(0.1) rotate(45deg); }
+@keyframes sbiCrownFlash {
+  0% { opacity: 0; transform: scale(0.1) rotate(-22deg); }
+  36% { opacity: 1; transform: scale(1.08) rotate(10deg); }
+  66% { opacity: 0.56; transform: scale(0.76) rotate(24deg); }
+  100% { opacity: 0; transform: scale(0.08) rotate(40deg); }
 }
 
-.sbi-lux-copy-in {
-  animation: sbiLuxCopyRise 0.72s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes sbiLuxCopyRise {
-  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.sbi-lux-wordmark {
-  background: linear-gradient(100deg, #e4e4ec 0%, #ffffff 34%, #e8d5a8 52%, #ffffff 70%, #b8bac6 100%);
-  background-size: 220% 100%;
+/* Monolithic Brushed-Titanium FFF Wordmark */
+.sbi-titanium-glyph {
+  display: inline-block;
+  background: linear-gradient(110deg, #9fa4b0 0%, #ffffff 34%, #d8dce4 52%, #ffffff 68%, #8f94a1 100%);
+  background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: sbiWordmarkSheen 2.1s ease-in-out forwards;
+  animation: sbiTitaniumSheen 2.1s 0.38s ease-in-out forwards;
 }
 
-@keyframes sbiWordmarkSheen {
+@keyframes sbiTitaniumSheen {
   0% { background-position: 100% 0; }
   100% { background-position: 0% 0; }
 }
 
-.sbi-div-line {
-  width: 34px;
-  height: 1px;
+.sbi-f-left {
+  animation: sbiFConvergeLeft 0.88s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.sbi-div-line.is-start {
-  background: linear-gradient(270deg, rgba(232, 213, 168, 0.65) 0%, transparent 100%);
+.sbi-f-center {
+  animation: sbiFConvergeCenter 0.82s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.sbi-div-line.is-end {
-  background: linear-gradient(90deg, rgba(232, 213, 168, 0.65) 0%, transparent 100%);
+.sbi-f-right {
+  animation: sbiFConvergeRight 0.88s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.sbi-lux-eq {
-  width: 2px;
-  height: 14px;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #ffffff 0%, #e8d5a8 58%, rgba(255, 255, 255, 0.3) 100%);
-  transform-origin: center;
-  animation: sbiLuxEq 1.05s ease-in-out infinite;
+@keyframes sbiFConvergeLeft {
+  0% { opacity: 0; transform: translate3d(-18px, 18px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-.sbi-lux-eq-0 { animation-delay: 0ms; }
-.sbi-lux-eq-1 { animation-delay: 140ms; }
-.sbi-lux-eq-2 { animation-delay: 60ms; }
-.sbi-lux-eq-3 { animation-delay: 200ms; }
-.sbi-lux-eq-4 { animation-delay: 90ms; }
-.sbi-lux-eq-5 { animation-delay: 170ms; }
-.sbi-lux-eq-6 { animation-delay: 40ms; }
-
-@keyframes sbiLuxEq {
-  0%, 100% { transform: scaleY(0.28); opacity: 0.52; }
-  50% { transform: scaleY(1); opacity: 0.98; }
+@keyframes sbiFConvergeCenter {
+  0% { opacity: 0; transform: translate3d(0, 22px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-.sbi-auto-progress {
-  width: 100%;
-  transform-origin: left center;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0%, #e8d5a8 58%, #ffffff 100%);
-  animation: sbiAutoProgress 2.55s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+@keyframes sbiFConvergeRight {
+  0% { opacity: 0; transform: translate3d(18px, 18px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-@keyframes sbiAutoProgress {
-  0% { transform: scaleX(0); opacity: 0.6; }
-  12% { opacity: 1; }
-  100% { transform: scaleX(1); opacity: 1; }
+/* Clean Optical Exit */
+.sbi-exit-motion {
+  animation: sbiOpticalExit 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.sbi-stage-exit {
-  animation: sbiStageVelvetExit 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes sbiStageVelvetExit {
+@keyframes sbiOpticalExit {
   0% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.14); }
+  100% { opacity: 0; transform: scale(1.07); }
 }
 
-.sbi-exit-halo {
+.sbi-exit-ring {
   position: absolute;
-  width: 240px;
-  height: 240px;
+  width: 264px;
+  height: 264px;
   border-radius: 9999px;
-  border: 1.5px solid rgba(232, 213, 168, 0.72);
-  animation: sbiExitHalo 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  animation: sbiExitRing 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes sbiExitHalo {
+@keyframes sbiExitRing {
   0% { opacity: 0.9; transform: scale(0.95); }
   100% { opacity: 0; transform: scale(2.8); }
 }
 
-
-
-
-
+@media (prefers-reduced-motion: reduce) {
+  .sbi-rim-glint-spin,
+  .sbi-stereo-arc,
+  .sbi-mascot-poise {
+    animation: none !important;
+  }
+}
 
