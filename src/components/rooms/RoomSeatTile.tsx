@@ -45,73 +45,88 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 function getRoomVipPalette(level: number): RoomVipPalette {
-  const clamped = Math.min(23, Math.max(1, Math.floor(level)));
+  const clamped = Math.min(24, Math.max(1, Math.floor(level)));
   const [c1, c2] = vipColors(clamped);
 
   if (clamped >= 18) {
-    const isV23 = clamped >= 23;
+    const isV24 = clamped >= 24;
+    const isV23 = clamped === 23;
     const isV22 = clamped === 22;
     const isV21 = clamped === 21;
     const isV20 = clamped === 20;
     const isV19 = clamped === 19;
     return {
       tier: 'imperial',
-      color: isV23
-        ? '#E4E4E7'
-        : isV22
-          ? '#F8FAFC'
-          : isV21
-            ? '#FFF2F9'
-            : isV20
-              ? '#FFF9DC'
-              : isV19
-                ? '#ECFEFF'
-                : '#FFF7D6',
-      iconColor: isV23
-        ? '#D4D4D8'
-        : isV22
-          ? '#E2E8F0'
-          : isV21
-            ? '#FFE4F4'
-            : isV20
-              ? '#FFE885'
-              : isV19
-                ? '#A5F3FC'
-                : '#FFE47A',
-      rimGradient: isV23
-        ? 'linear-gradient(125deg, #D4D4D8 0%, #71717A 28%, #0E0E11 54%, #A1A1AA 80%, #52525B 100%)'
-        : isV22
-          ? 'linear-gradient(125deg, #FFFFFF 0%, #CBD5E1 34%, #475569 62%, #E2E8F0 100%)'
-          : isV21
-            ? 'linear-gradient(125deg, #FFF0F8 0%, #FF75C3 32%, #FDE68A 58%, #EC4899 84%, #FBCFE8 100%)'
-            : isV20
-              ? 'linear-gradient(125deg, #FFFBEB 0%, #F5B82E 32%, #FFF3B0 56%, #E11D48 84%, #FDE68A 100%)'
-              : isV19
-                ? 'linear-gradient(125deg, #F0FDFF 0%, #67E8F9 34%, #FFF3C4 58%, #38BDF8 84%, #E0F2FE 100%)'
-                : 'linear-gradient(125deg, #FFFBEB 0%, #FFE47A 35%, #D8B4FE 62%, #9333EA 88%, #FDE68A 100%)',
-      background: isV23
-        ? 'linear-gradient(140deg, #040405 0%, #19191D 50%, #070709 100%)'
-        : isV22
-          ? 'linear-gradient(140deg, #0F172A 0%, #334155 52%, #090D16 100%)'
-          : isV21
-            ? 'linear-gradient(140deg, #5A082A 0%, #BE185D 50%, #3B071E 100%)'
-            : isV20
-              ? 'linear-gradient(140deg, #4A0D27 0%, #9D174D 48%, #3B0764 100%)'
-              : isV19
-                ? 'linear-gradient(140deg, #072244 0%, #0E7490 52%, #1E3A8A 100%)'
-                : 'linear-gradient(140deg, #3B0F5C 0%, #6D28D9 48%, #1E1030 100%)',
-      glow: isV23
-        ? 'rgba(161, 161, 170, 0.62)'
-        : isV22
-          ? 'rgba(226, 232, 240, 0.65)'
-          : isV21
-            ? 'rgba(255, 117, 195, 0.72)'
-            : isV20
-              ? 'rgba(255, 224, 115, 0.68)'
-              : isV19
-                ? 'rgba(103, 232, 249, 0.68)'
-                : 'rgba(255, 228, 122, 0.64)',
-      sheenColor: isV23 ? 'rgba(212, 212, 216, 0.85)' : 'rgba(255, 255, 255, 0.85)',
+      color: isV24
+        ? '#FFF6DA'
+        : isV23
+          ? '#E4E4E7'
+          : isV22
+            ? '#F8FAFC'
+            : isV21
+              ? '#FFF2F9'
+              : isV20
+                ? '#FFF9DC'
+                : isV19
+                  ? '#ECFEFF'
+                  : '#FFF7D6',
+      iconColor: isV24
+        ? '#F3D27A'
+        : isV23
+          ? '#D4D4D8'
+          : isV22
+            ? '#E2E8F0'
+            : isV21
+              ? '#FFE4F4'
+              : isV20
+                ? '#FFE885'
+                : isV19
+                  ? '#A5F3FC'
+                  : '#FFE47A',
+      rimGradient: isV24
+        ? 'linear-gradient(125deg, #FFF6DA 0%, #F3D27A 30%, #6B4D18 54%, #D4A24C 80%, #9E7428 100%)'
+        : isV23
+          ? 'linear-gradient(125deg, #D4D4D8 0%, #71717A 28%, #0E0E11 54%, #A1A1AA 80%, #52525B 100%)'
+          : isV22
+            ? 'linear-gradient(125deg, #FFFFFF 0%, #CBD5E1 34%, #475569 62%, #E2E8F0 100%)'
+            : isV21
+              ? 'linear-gradient(125deg, #FFF0F8 0%, #FF75C3 32%, #FDE68A 58%, #EC4899 84%, #FBCFE8 100%)'
+              : isV20
+                ? 'linear-gradient(125deg, #FFFBEB 0%, #F5B82E 32%, #FFF3B0 56%, #E11D48 84%, #FDE68A 100%)'
+                : isV19
+                  ? 'linear-gradient(125deg, #F0FDFF 0%, #67E8F9 34%, #FFF3C4 58%, #38BDF8 84%, #E0F2FE 100%)'
+                  : 'linear-gradient(125deg, #FFFBEB 0%, #FFE47A 35%, #D8B4FE 62%, #9333EA 88%, #FDE68A 100%)',
+      background: isV24
+        ? 'linear-gradient(140deg, #060503 0%, #241A0B 50%, #090704 100%)'
+        : isV23
+          ? 'linear-gradient(140deg, #040405 0%, #19191D 50%, #070709 100%)'
+          : isV22
+            ? 'linear-gradient(140deg, #0F172A 0%, #334155 52%, #090D16 100%)'
+            : isV21
+              ? 'linear-gradient(140deg, #5A082A 0%, #BE185D 50%, #3B071E 100%)'
+              : isV20
+                ? 'linear-gradient(140deg, #4A0D27 0%, #9D174D 48%, #3B0764 100%)'
+                : isV19
+                  ? 'linear-gradient(140deg, #072244 0%, #0E7490 52%, #1E3A8A 100%)'
+                  : 'linear-gradient(140deg, #3B0F5C 0%, #6D28D9 48%, #1E1030 100%)',
+      glow: isV24
+        ? 'rgba(243, 210, 122, 0.72)'
+        : isV23
+          ? 'rgba(161, 161, 170, 0.62)'
+          : isV22
+            ? 'rgba(226, 232, 240, 0.65)'
+            : isV21
+              ? 'rgba(255, 117, 195, 0.72)'
+              : isV20
+                ? 'rgba(255, 224, 115, 0.68)'
+                : isV19
+                  ? 'rgba(103, 232, 249, 0.68)'
+                  : 'rgba(255, 228, 122, 0.64)',
+      sheenColor: isV24
+        ? 'rgba(255, 246, 218, 0.92)'
+        : isV23
+          ? 'rgba(212, 212, 216, 0.85)'
+          : 'rgba(255, 255, 255, 0.85)',
     };
   }
 
@@ -167,10 +182,11 @@ export const RoomVipTag: React.FC<{
   const reactId = React.useId();
   if (level <= 0) return null;
 
-  const clamped = Math.min(23, Math.max(1, Math.floor(level)));
+  const clamped = Math.min(24, Math.max(1, Math.floor(level)));
   const palette = getRoomVipPalette(clamped);
   const [c1, c2] = vipColors(clamped);
-  const isV23 = clamped >= 23;
+  const isV24 = clamped >= 24;
+  const isV23 = clamped === 23;
   const isSilver = clamped <= 3;
   const isImperial = palette.tier === 'imperial';
   const showSheen = clamped >= 7;
@@ -179,26 +195,32 @@ export const RoomVipTag: React.FC<{
   const isDouble = clamped >= 10;
 
   // Saturated jewel stops matched cleanly to each VIP tier
-  const topColor = isV23
-    ? '#2E2E33'
-    : isSilver
-      ? mixHex(c1, '#94A3B8', 0.35)
-      : mixHex(c1, '#FFFFFF', 0.28);
-  const midColor = isV23
-    ? '#121215'
-    : isSilver
-      ? '#475569'
-      : c1;
-  const botColor = isV23
-    ? '#040405'
-    : isSilver
-      ? '#1E293B'
-      : mixHex(c2, '#03060A', 0.45);
-  const outlineColor = isV23
+  const topColor = isV24
+    ? '#3D2B10'
+    : isV23
+      ? '#2E2E33'
+      : isSilver
+        ? mixHex(c1, '#94A3B8', 0.35)
+        : mixHex(c1, '#FFFFFF', 0.28);
+  const midColor = isV24
+    ? '#1B1409'
+    : isV23
+      ? '#121215'
+      : isSilver
+        ? '#475569'
+        : c1;
+  const botColor = isV24
+    ? '#070503'
+    : isV23
+      ? '#040405'
+      : isSilver
+        ? '#1E293B'
+        : mixHex(c2, '#03060A', 0.45);
+  const outlineColor = isV24 || isV23
     ? '#000000'
     : mixHex(c2, '#020408', 0.72);
-  const rimTop = isV23 ? '#D4D4D8' : '#FFFFFF';
-  const rimBot = isV23 ? '#52525B' : '#E5E7EB';
+  const rimTop = isV24 ? '#FFF6DA' : isV23 ? '#D4D4D8' : '#FFFFFF';
+  const rimBot = isV24 ? '#9E7428' : isV23 ? '#52525B' : '#E5E7EB';
 
   const hexOuter = '23,1.5 43.5,10 43.5,28 23,36.5 2.5,28 2.5,10';
   const hexTrench = '23,3.5 41.4,11.2 41.4,26.8 23,34.5 4.6,26.8 4.6,11.2';
@@ -219,10 +241,12 @@ export const RoomVipTag: React.FC<{
       aria-label={`VIP ${clamped}`}
       className={`relative inline-flex shrink-0 items-center justify-center select-none ${sizeCls}`}
       style={{
-        filter: isV23
-          ? 'drop-shadow(0 0 6px rgba(161,161,170,0.48)) drop-shadow(0 1px 3px rgba(0,0,0,0.96))'
-          : isImperial
-            ? `drop-shadow(0 0 4px ${palette.glow}) drop-shadow(0 1px 2px rgba(0,0,0,0.8))`
+        filter: isV24
+          ? 'drop-shadow(0 0 7px rgba(243,210,122,0.58)) drop-shadow(0 1px 3px rgba(0,0,0,0.96))'
+          : isV23
+            ? 'drop-shadow(0 0 6px rgba(161,161,170,0.48)) drop-shadow(0 1px 3px rgba(0,0,0,0.96))'
+            : isImperial
+              ? `drop-shadow(0 0 4px ${palette.glow}) drop-shadow(0 1px 2px rgba(0,0,0,0.8))`
             : 'drop-shadow(0 1px 2px rgba(0,0,0,0.72))',
       }}
     >

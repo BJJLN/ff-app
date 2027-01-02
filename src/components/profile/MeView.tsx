@@ -867,7 +867,7 @@ export const MeView: React.FC<{
                   iconClass="text-[#F5B82E]"
                   iconBgClass="bg-[#F5B82E]/15"
                   title="لوحة تحكم الإدارة (الأدمن)"
-                  subtitle="تعديل VIP للأعضاء (V0–V23)، الصلاحيات، البلاغات، والغرف"
+                  subtitle="تعديل VIP للأعضاء (V0–V24)، الصلاحيات، البلاغات، والغرف"
                   rightBadge={
                     <span className="px-2 py-0.5 rounded-lg bg-[#F5B82E]/15 border border-[#F5B82E]/35 text-[#F5B82E] text-[10px] font-black">
                       ADMIN
@@ -906,7 +906,7 @@ export const MeView: React.FC<{
                 iconClass="text-[#F5B82E]"
                 iconBgClass="bg-[#F5B82E]/12"
                 title="VIP"
-                subtitle="المزايا والجدول الكامل (1–23)"
+                subtitle="المزايا والجدول الكامل (1–24)"
                 rightBadge={
                   <span className="text-xs font-extrabold text-[#9A9AA6] tabular-nums">
                     V{vip}

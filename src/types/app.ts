@@ -29,6 +29,7 @@ export const VIP_LEVELS: VipLevel[] = [
   { level: 21, totalPoints: 682160500, keepPoints: 7500000, days: 365 },
   { level: 22, totalPoints: 800000000, keepPoints: 10000000, days: 365 },
   { level: 23, totalPoints: 950000000, keepPoints: 15000000, days: 365 },
+  { level: 24, totalPoints: 1250000000, keepPoints: 20000000, days: 365 },
 ];
 
 export function vipLevelFor(points: number): number {
@@ -74,11 +75,13 @@ export const VIP_BADGE_CATALOG: VipBadgeSpec[] = [
   { level: 21, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'التاج الوردي الإمبراطوري', accent: '#FF75C3', colors: ['#FF75C3', '#9D174D'] },
   { level: 22, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'العرش البلاتيني المظلم', accent: '#E2E8F0', colors: ['#E2E8F0', '#1E293B'] },
   { level: 23, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'الأوبسيديان الأسود والرمادي', accent: '#D4D4D8', colors: ['#D4D4D8', '#09090B'] },
+  { level: 24, group: 'legendary', groupTitle: 'المستوى الملكي', title: 'العرش الأسمى — ذهب شامبين إمبراطوري', accent: '#F3D27A', colors: ['#F3D27A', '#1A1408'] },
 ];
 
 export function vipColors(level: number): [string, string] {
   const match = VIP_BADGE_CATALOG.find((item) => item.level === level);
   if (match) return match.colors;
+  if (level >= 24) return ['#F3D27A', '#1A1408'];
   if (level >= 23) return ['#D4D4D8', '#09090B'];
   if (level >= 22) return ['#E2E8F0', '#1E293B'];
   if (level >= 21) return ['#FF75C3', '#9D174D'];
@@ -99,7 +102,8 @@ export type VipNameEffectTier =
   | 'shimmer'
   | 'glow_shimmer'
   | 'legendary'
-  | 'obsidian';
+  | 'obsidian'
+  | 'sovereign';
 
 export interface VipNameVisualSpec {
   tier: VipNameEffectTier;
@@ -210,6 +214,11 @@ const VIP_NAME_GRADIENTS: Record<number, { base: string; highlight: string; glow
     highlight: 'rgba(228, 228, 231, 0.9)',
     glow: 'drop-shadow(0 0 7px rgba(161, 161, 170, 0.55)) drop-shadow(0 0 14px rgba(82, 82, 91, 0.42)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.96))',
   },
+  24: {
+    base: 'linear-gradient(126deg, #FFF6DA 0%, #F3D27A 24%, #D4A24C 48%, #9E7428 70%, #F3D27A 100%)',
+    highlight: 'rgba(255, 246, 218, 0.98)',
+    glow: 'drop-shadow(0 0 8px rgba(243, 210, 122, 0.72)) drop-shadow(0 0 16px rgba(158, 116, 40, 0.48)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.96))',
+  },
 };
 
 export function vipNameVisualFor(level: number): VipNameVisualSpec {
@@ -221,7 +230,7 @@ export function vipNameVisualFor(level: number): VipNameVisualSpec {
       highlightColor: '',
     };
   }
-  const clamped = Math.min(23, Math.max(1, Math.floor(level)));
+  const clamped = Math.min(24, Math.max(1, Math.floor(level)));
   if (clamped <= 3) {
     return {
       tier: 'silver',
@@ -232,17 +241,19 @@ export function vipNameVisualFor(level: number): VipNameVisualSpec {
     };
   }
 
-  const preset = VIP_NAME_GRADIENTS[clamped] || VIP_NAME_GRADIENTS[23];
+  const preset = VIP_NAME_GRADIENTS[clamped] || VIP_NAME_GRADIENTS[24];
   const tier: VipNameEffectTier =
-    clamped >= 23
-      ? 'obsidian'
-      : clamped >= 18
-        ? 'legendary'
-        : clamped >= 15
-          ? 'glow_shimmer'
-          : clamped >= 11
-            ? 'shimmer'
-            : 'metallic';
+    clamped >= 24
+      ? 'sovereign'
+      : clamped >= 23
+        ? 'obsidian'
+        : clamped >= 18
+          ? 'legendary'
+          : clamped >= 15
+            ? 'glow_shimmer'
+            : clamped >= 11
+              ? 'shimmer'
+              : 'metallic';
 
   return {
     tier,
@@ -262,7 +273,21 @@ export interface VipTierPerkDetail {
 }
 
 export function vipTierPerksFor(level: number): VipTierPerkDetail {
-  const lvl = Math.max(0, Math.min(23, Math.floor(level)));
+  const lvl = Math.max(0, Math.min(24, Math.floor(level)));
+  if (lvl >= 24) {
+    return {
+      rankTitle: 'العرش الأسمى — ذهب شامبين إمبراطوري',
+      entryBanner: 'بوابة الذهب الإمبراطوري + تاج أحد عشري ماسي وهالات فلكية ذهبية',
+      chatBubbleUnlock: 'فقاعة السيادة المطلقة بالأوبسيديان الفاحم وذهب الشامبين العتيق',
+      highlightSeat: 'هالة سباعية الحلقات دوارة بذهب الشامبين والعاج الدافئ',
+      perks: [
+        'الشارة العليا VIP 24 بتاج أحد عشري مجنّح من ذهب الشامبين العتيق فوق أوبسيديان فاحم',
+        'إطار بروفايل دوّار بهالة ذهبية مزدوجة وموجات صوتية سباعية الحلقات',
+        '4 حركات دخول أسطورية: بوابة الذهب، هبوط التاج الأسمى، الشهاب الذهبي، وختم السيادة',
+        'أعلى قمة هيبة مطلقة في التطبيق بصلاحية 365 يوماً وصدارة كافة الغرف والقوائم',
+      ],
+    };
+  }
   if (lvl >= 23) {
     return {
       rankTitle: 'العرش الإمبراطوري — أوبسيديان أسود ورمادي',
@@ -272,8 +297,8 @@ export function vipTierPerksFor(level: number): VipTierPerkDetail {
       perks: [
         'الشارة الإمبراطورية VIP 23 باللون الأسود الفاحم ولمسات رمادية ناعمة',
         'إطار بروفايل دائري دوّار بالأوبسيديان الأسود والرمادي المصقول',
-        'فقاعة دردشة سوداء حصرية وموجات صوتية سداسية الحلقات بهيبة هادئة',
-        'أعلى رتبة هيبة في التطبيق بصلاحية كاملة 365 يوماً وأقصى أولوية ظهور',
+        '4 حركات دخول أسطورية: فتح البوابة، هبوط التاج، الشهاب الرمادي، والختم المظلم',
+        'فقاعة دردشة سوداء حصرية وموجات صوتية سداسية الحلقات بصلاحية 365 يوماً',
       ],
     };
   }
@@ -431,9 +456,18 @@ export function vipTierPerksFor(level: number): VipTierPerkDetail {
 
 export function vipChatBubbleStyle(level: number): React.CSSProperties | undefined {
   if (level < 7) return undefined;
-  const clamped = Math.min(23, Math.floor(level));
+  const clamped = Math.min(24, Math.floor(level));
   const [c1, c2] = vipColors(clamped);
 
+  if (clamped >= 24) {
+    return {
+      background:
+        'linear-gradient(126deg, rgba(8, 6, 4, 0.99) 0%, rgba(28, 21, 10, 0.96) 52%, rgba(9, 7, 4, 0.99) 100%)',
+      border: '1px solid rgba(243, 210, 122, 0.56)',
+      boxShadow:
+        '0 10px 30px rgba(0, 0, 0, 0.95), 0 0 18px rgba(212, 162, 76, 0.22), inset 0 1px 0 rgba(255, 246, 218, 0.34), inset 0 -1px 0 rgba(158, 116, 40, 0.32)',
+    };
+  }
   if (clamped >= 23) {
     return {
       background:
@@ -512,7 +546,7 @@ export function vipChatBubbleStyle(level: number): React.CSSProperties | undefin
 }
 
 /**
- * VIP-reactive speech & chat typography (V7–V23).
+ * VIP-reactive speech & chat typography (V7–V24).
  * Uses already-loaded Alexandria/Cairo weights with eye-comfortable contrast
  * across dark stages and light-mode chat threads.
  */
@@ -521,12 +555,22 @@ export function vipChatTextStyle(
   surface: 'dark' | 'light' = 'dark'
 ): React.CSSProperties | undefined {
   if (level < 7) return undefined;
-  const clamped = Math.min(23, Math.floor(level));
+  const clamped = Math.min(24, Math.floor(level));
   const [c1] = vipColors(clamped);
 
-  // V16 and V18–V23 bubbles always render over deep dark gradients even in light mode.
+  // V16 and V18–V24 bubbles always render over deep dark gradients even in light mode.
   const onDark = surface === 'dark' || clamped === 16 || clamped >= 18;
 
+  if (clamped >= 24) {
+    return {
+      fontFamily: "'Alexandria', 'Cairo', sans-serif",
+      fontWeight: 700,
+      color: '#FFF6DA',
+      letterSpacing: '0.02em',
+      textShadow:
+        '0 0 12px rgba(243,210,122,0.42), 0 1px 3px rgba(0,0,0,0.96)',
+    };
+  }
   if (clamped >= 23) {
     return {
       fontFamily: "'Alexandria', 'Cairo', sans-serif",

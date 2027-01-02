@@ -27,7 +27,7 @@ import { GoldAvatar, VipBadge, VipUsername, vipWaveMeta } from '../ui/LuxUI';
 
 const formatNum = (n: number) => n.toLocaleString('en-US');
 
-type EntranceMode = 'doors' | 'descent' | 'meteor';
+type EntranceMode = 'doors' | 'descent' | 'meteor' | 'seal';
 
 const ENTRANCE_MODES: { id: EntranceMode; label: string; caption: string }[] = [
   {
@@ -44,6 +44,11 @@ const ENTRANCE_MODES: { id: EntranceMode; label: string; caption: string }[] = [
     id: 'meteor',
     label: 'موكب الشهاب',
     caption: 'عبور شهاب رمادي مصقول يسبق دخول صاحب العرش',
+  },
+  {
+    id: 'seal',
+    label: 'الختم المظلم',
+    caption: 'انتشار ختمين متعاكسين من الجرافيت المطفي لحظة إعلان الحضور',
   },
 ];
 
@@ -94,7 +99,7 @@ const SOVEREIGN_PRIVILEGES = [
   },
   {
     title: 'موكب دخول الأوبسيديان الأسطوري',
-    detail: '3 حركات دخول ملكية: فتح البوابة، هبوط التاج، وموكب الشهاب الرمادي أمام الجميع.',
+    detail: '4 حركات دخول ملكية: فتح البوابة، هبوط التاج، الشهاب الرمادي، والختم المظلم أمام الجميع.',
     icon: Sparkles,
   },
   {
@@ -150,6 +155,32 @@ const ImperialHaloCluster: React.FC<{
             'radial-gradient(circle, rgba(0,0,0,0.92) 18%, rgba(0,0,0,0.28) 54%, transparent 72%)',
         }}
       />
+
+      {/* Slow rotating brushed-gunmetal horology tick dial */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 220 220"
+        className={`pointer-events-none absolute opacity-45 vip23-dial-spin ${sunburstClass}`}
+      >
+        <circle cx="110" cy="110" r="102" fill="none" stroke="#52525B" strokeWidth="0.8" />
+        <circle cx="110" cy="110" r="95" fill="none" stroke="#71717A" strokeWidth="0.6" strokeDasharray="2 7" />
+        {Array.from({ length: 24 }).map((_, i) => {
+          const deg = i * 15;
+          const isMajor = i % 3 === 0;
+          return (
+            <line
+              key={deg}
+              x1="110"
+              y1={isMajor ? '7' : '11'}
+              x2="110"
+              y2={isMajor ? '19' : '16'}
+              stroke={isMajor ? '#D4D4D8' : '#71717A'}
+              strokeWidth={isMajor ? '1.6' : '0.9'}
+              transform={`rotate(${deg} 110 110)`}
+            />
+          );
+        })}
+      </svg>
 
       {/* Rhythmic expanding concentric gray halo pulses */}
       <span
@@ -461,6 +492,22 @@ export const Vip23FullscreenCeremonyModal: React.FC<{
             style={{ animationDelay: '0.18s' }}
           />
         )}
+        {mode === 'seal' && (
+          <>
+            <span
+              key={`seal-outer-${replayKey}`}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-1/2 w-52 h-52 rounded-2xl border border-[#D4D4D8]/60 vip23-seal-ring z-10"
+              style={{ boxShadow: '0 0 28px rgba(161,161,170,0.3)' }}
+            />
+            <span
+              key={`seal-inner-${replayKey}`}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-1/2 w-40 h-40 rounded-full border-2 border-[#71717A]/70 border-dashed vip23-seal-ring z-10"
+              style={{ animationDelay: '0.16s' }}
+            />
+          </>
+        )}
 
         {/* Sweeping smoked-gray light curtain on replay */}
         <div
@@ -596,7 +643,7 @@ export const Vip23ImperialShowcase: React.FC<{
           <div className="relative z-10 flex items-center justify-between gap-3 text-right">
             <div className="min-w-0">
               <p className="text-[11px] font-bold text-[#A1A1AA]">
-                المستوى الأقصى · العرش الإمبراطوري
+                إصدار مطوّر · العرش الإمبراطوري
               </p>
               <h4 className="font-display text-lg sm:text-xl font-black text-[#E4E4E7] mt-0.5 truncate">
                 VIP 23 · أوبسيديان أسود ورمادي
@@ -684,12 +731,19 @@ export const Vip23ImperialShowcase: React.FC<{
               <SplitImperialDoors triggerKey={`parade-doors-${paradeKey}`} />
             )}
 
-            {/* Shockwave burst */}
+            {/* Shockwave burst / Dark Seal rings */}
             <span
               key={`parade-shock-${paradeMode}-${paradeKey}`}
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full border border-[#A1A1AA]/55 vip23-shockwave"
             />
+            {paradeMode === 'seal' && (
+              <span
+                key={`parade-seal-${paradeKey}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/2 w-32 h-32 rounded-2xl border border-[#D4D4D8]/60 vip23-seal-ring"
+              />
+            )}
 
             <div
               key={`sweep-${paradeMode}-${paradeKey}`}
@@ -872,7 +926,34 @@ export const Vip23ImperialShowcase: React.FC<{
           </div>
         </section>
 
-        {/* 4. Sovereign Privileges List (hairline editorial layout) */}
+        {/* 4. Sovereign Identity Strip (Live Profile & Room Snapshot) */}
+        <section className="px-5 py-4 sm:px-7 bg-[#060608] flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <GoldAvatar
+              url={profile.avatarUrl}
+              name={profile.displayName}
+              size="md"
+              frameId={profile.activeFrameId}
+              vipLevel={23}
+              isSpeaking
+              speakingIntensity={72}
+            />
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <VipUsername name={profile.displayName} vipLevel={23} className="font-black text-sm" />
+                <VipBadge level={23} size="xs" />
+              </div>
+              <p className="text-[11px] text-[#A1A1AA] truncate">
+                هوية الأوبسيديان الأسود والرمادي كما تظهر في الغرف والملف الشخصي
+              </p>
+            </div>
+          </div>
+          <span className="text-[11px] font-bold text-[#D4D4D8] tabular-nums shrink-0">
+            6 حلقات صوتية · 4 مواكب دخول
+          </span>
+        </section>
+
+        {/* 5. Sovereign Privileges List (hairline editorial layout) */}
         <section className="px-5 py-5 sm:px-7 bg-[#08080A] space-y-3">
           <div className="space-y-0.5">
             <h5 className="text-sm font-black text-[#E4E4E7]">امتيازات VIP 23 الحصرية</h5>

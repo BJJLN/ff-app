@@ -903,8 +903,8 @@ export const RoomSettingsModal: React.FC<{
                           <p className="text-[11px] font-semibold text-[#A0A0B0] mb-1.5">
                             أقل مستوى VIP مسموح
                           </p>
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {[1, 3, 5, 7, 10, 15, 21, 23].map((lvl) => {
+                          <div className="grid grid-cols-5 gap-1.5">
+                            {[1, 3, 5, 7, 10, 15, 20, 21, 23, 24].map((lvl) => {
                               const selected = editVipSeatMinLevel === lvl;
                               return (
                                 <button
@@ -914,9 +914,11 @@ export const RoomSettingsModal: React.FC<{
                                   onClick={() => setEditVipSeatMinLevel(lvl)}
                                   className={`h-8 rounded-lg text-xs font-bold tabular-nums transition-all cursor-pointer disabled:opacity-60 ${
                                     selected
-                                      ? lvl === 23
-                                        ? 'bg-black text-white border border-white/85 shadow-[0_0_12px_rgba(255,255,255,0.38)]'
-                                        : 'bg-[#C084FC] text-[#180E24] shadow-sm'
+                                      ? lvl === 24
+                                        ? 'bg-[#120D06] text-[#F3D27A] border border-[#F3D27A]/80 shadow-[0_0_12px_rgba(243,210,122,0.38)]'
+                                        : lvl === 23
+                                          ? 'bg-[#09090B] text-[#E4E4E7] border border-[#A1A1AA]/75 shadow-[0_0_10px_rgba(161,161,170,0.3)]'
+                                          : 'bg-[#C084FC] text-[#180E24] shadow-sm'
                                       : 'bg-white/[0.05] text-[#D4D4E0] hover:bg-white/[0.1]'
                                   }`}
                                 >

@@ -721,7 +721,7 @@ export async function updateRoomSettings(params: {
     }
     if (params.vipSeatMinLevel !== undefined) {
       const lvl = Math.round(Number(params.vipSeatMinLevel));
-      payload.vipSeatMinLevel = Number.isFinite(lvl) ? Math.max(1, Math.min(23, lvl)) : 1;
+      payload.vipSeatMinLevel = Number.isFinite(lvl) ? Math.max(1, Math.min(24, lvl)) : 1;
     }
     await updateDoc(doc(db, 'voiceRooms', params.roomId), payload);
     const uid = auth.currentUser?.uid;
@@ -2797,7 +2797,7 @@ export async function recordStoryView(
       viewPayload.viewerAvatar = viewer.avatar;
     }
     if (typeof viewer.vipLevel === 'number') {
-      viewPayload.viewerVipLevel = Math.max(0, Math.min(23, Math.floor(viewer.vipLevel)));
+      viewPayload.viewerVipLevel = Math.max(0, Math.min(24, Math.floor(viewer.vipLevel)));
     }
   }
   try {
@@ -4091,7 +4091,7 @@ export async function adminSetUserVip(params: {
   if (typeof customPoints === 'number' && !Number.isNaN(customPoints)) {
     nextPoints = Math.max(0, Math.min(2000000000, Math.floor(customPoints)));
   } else {
-    const safeLevel = Math.max(0, Math.min(23, Math.floor(level ?? 0)));
+    const safeLevel = Math.max(0, Math.min(24, Math.floor(level ?? 0)));
     nextPoints = safeLevel === 0 ? 0 : VIP_LEVELS[safeLevel - 1].totalPoints;
   }
 

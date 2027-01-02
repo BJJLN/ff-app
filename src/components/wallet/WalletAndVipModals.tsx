@@ -100,6 +100,11 @@ import {
   Vip23HeroChamber,
   Vip23ImperialShowcase,
 } from '../vip/Vip23ImperialShowcase';
+import {
+  Vip24FullscreenCeremonyModal,
+  Vip24HeroChamber,
+  Vip24ImperialShowcase,
+} from '../vip/Vip24SovereignShowcase';
 
 type TxFilter = 'all' | 'topup' | 'gifts' | 'other';
 type TxDirection = 'all' | 'in' | 'out';
@@ -1878,11 +1883,18 @@ export const SubscriptionModal: React.FC<{
 };
 
 function vipBracketPerks(level: number): string[] {
-  if (level >= 23) {
+  if (level >= 24) {
+    return [
+      'شارة العرش الأسمى VIP 24 بتاج أحد عشري مجنّح من ذهب الشامبين العتيق',
+      'إطار صورة دوار بهالة ذهبية مزدوجة، فقاعة سيادية، وموجات صوتية سباعية الحلقات',
+      'أعلى قمة هيبة في التطبيق بصلاحية 365 يوماً وأولوية صدارة مطلقة',
+    ];
+  }
+  if (level === 23) {
     return [
       'شارة العرش الإمبراطوري VIP 23 بالأسود الفاحم ولمسات رمادية ناعمة',
       'إطار صورة دوار، فقاعة دردشة سوداء بإطار رمادي، وموجات صوتية سداسية هادئة',
-      'أعلى رتبة هيبة في التطبيق بصلاحية 365 يوماً وأقصى أولوية ظهور',
+      '4 حركات دخول أسطورية بصلاحية 365 يوماً وأولوية ظهور متقدمة',
     ];
   }
   if (level === 22) {
@@ -2014,17 +2026,17 @@ export const VipModal: React.FC<{
 
   const modalTitle =
     view === 'rules'
-      ? 'جدول مستويات VIP (1–23)'
+      ? 'جدول مستويات VIP (1–24)'
       : view === 'badges'
-        ? 'لوحة شارات VIP (V4–V23)'
+        ? 'لوحة شارات VIP (V4–V24)'
         : 'مركز امتيازات VIP';
 
   const modalSubtitle =
     view === 'rules'
       ? 'نقاط الوصول والحفاظ لكل مستوى'
       : view === 'badges'
-        ? 'معاينة جميع الشارات الـ20 مرتبة تصاعدياً'
-        : `${currentTierMeta.rankTitle} · المستويات 1 إلى 23`;
+        ? 'معاينة جميع الشارات الـ21 مرتبة تصاعدياً'
+        : `${currentTierMeta.rankTitle} · المستويات 1 إلى 24`;
 
   return (
     <PushSubView
@@ -2122,17 +2134,35 @@ export const VipModal: React.FC<{
                     setInspectLevel(23);
                     setView('overview');
                   }}
-                  className="sm:col-span-2 text-right rounded-2xl bg-gradient-to-l from-[#040405] via-[#151518] to-[#070709] border border-[#A1A1AA]/40 hover:border-[#D4D4D8]/70 px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_12px_32px_rgba(0,0,0,0.82)] transition-all cursor-pointer"
+                  className="text-right rounded-2xl bg-gradient-to-l from-[#040405] via-[#151518] to-[#070709] border border-[#A1A1AA]/40 hover:border-[#D4D4D8]/70 px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_12px_32px_rgba(0,0,0,0.82)] transition-all cursor-pointer"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-black text-[#E4E4E7] truncate">
-                      VIP 23 · العرش الإمبراطوري — أوبسيديان أسود ورمادي
+                    <p className="text-xs font-black text-[#E4E4E7] truncate">
+                      VIP 23 · أوبسيديان أسود ورمادي
                     </p>
                     <p className="text-[10px] text-[#A1A1AA] mt-0.5">
-                      أسود فاحم ولمسات رمادية ناعمة · اضغط للدخول إلى شاشة العرض
+                      مطوّر · 4 مواكب دخول وقرص فلكي
                     </p>
                   </div>
                   <VipBadge level={23} size="md" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInspectLevel(24);
+                    setView('overview');
+                  }}
+                  className="text-right rounded-2xl bg-gradient-to-l from-[#080604] via-[#1F170A] to-[#090704] border border-[#F3D27A]/50 hover:border-[#FFF6DA]/80 px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_14px_36px_rgba(0,0,0,0.88)] transition-all cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-[#FFF6DA] truncate">
+                      VIP 24 · العرش الأسمى الذهبي
+                    </p>
+                    <p className="text-[10px] text-[#F3D27A]/85 mt-0.5">
+                      ذهب شامبين عتيق · القمّة المطلقة
+                    </p>
+                  </div>
+                  <VipBadge level={24} size="md" />
                 </button>
               </div>
             </div>
@@ -2241,7 +2271,13 @@ export const VipModal: React.FC<{
       ) : (
         <div className="space-y-5">
           {/* Current VIP Status Hero */}
-          {level >= 23 ? (
+          {level >= 24 ? (
+            <Vip24HeroChamber
+              profile={profile}
+              points={points}
+              onOpenCeremony={() => setCeremonyOpen(true)}
+            />
+          ) : level === 23 ? (
             <Vip23HeroChamber
               profile={profile}
               points={points}
@@ -2282,43 +2318,52 @@ export const VipModal: React.FC<{
               <p className="text-xs font-bold text-[#D4D4DC] tabular-nums">
                 {next
                   ? `متبقي ${formatNum(next.totalPoints - points)} نقطة للوصول إلى VIP ${next.level}`
-                  : 'وصلت إلى أعلى مستوى VIP (23)!'}
+                  : 'وصلت إلى أعلى مستوى VIP (24)!'}
               </p>
             </div>
           )}
 
-          {/* Quick Banner to Open Ascending V4-V23 Showcase Board */}
+          {/* Quick Banner to Open Ascending V4-V24 Showcase Board */}
           <button
             type="button"
             onClick={() => setView('badges')}
-            className="w-full rounded-2xl bg-gradient-to-l from-[#1C1726] via-[#16161B] to-[#1D1810] border border-[#F5B82E]/30 hover:border-[#F5B82E]/60 p-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer"
+            className="w-full rounded-2xl bg-gradient-to-l from-[#1F170A] via-[#16161B] to-[#1D1810] border border-[#F3D27A]/35 hover:border-[#F3D27A]/70 p-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <VipBadge level={23} size="sm" />
+              <VipBadge level={24} size="sm" />
               <div className="text-right min-w-0">
-                <p className="text-xs font-black text-[#F5DE9A]">
-                  لوحة عرض ومقارنة شارات VIP (V4 – V23)
+                <p className="text-xs font-black text-[#FFF6DA]">
+                  لوحة عرض ومقارنة شارات VIP (V4 – V24)
                 </p>
                 <p className="text-[11px] text-[#9A9AA6] truncate">
-                  استعرض الـ20 شارة كاملة مرتبة تصاعدياً من الزمردي حتى الأوبسيديان الملكي V23
+                  استعرض الـ21 شارة كاملة مرتبة تصاعدياً من الزمردي حتى العرش الأسمى V24
                 </p>
               </div>
             </div>
-            <ChevronLeft className="w-4 h-4 text-[#F5B82E] shrink-0" />
+            <ChevronLeft className="w-4 h-4 text-[#F3D27A] shrink-0" />
           </button>
 
-          {/* Interactive Tier Explorer (V1 .. V23) */}
+          {/* Interactive Tier Explorer (V1 .. V24) */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <p className="text-xs font-extrabold text-[#9A9AA6]">استعراض المستويات (1–23)</p>
-              <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <p className="text-xs font-extrabold text-[#9A9AA6]">استعراض المستويات (1–24)</p>
+              <div className="flex items-center gap-2.5 flex-wrap">
                 {selectedTier.level !== 23 && (
                   <button
                     type="button"
                     onClick={() => setInspectLevel(23)}
                     className="text-[11px] font-black text-[#D4D4D8] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
                   >
-                    عرض العرش VIP 23
+                    VIP 23
+                  </button>
+                )}
+                {selectedTier.level !== 24 && (
+                  <button
+                    type="button"
+                    onClick={() => setInspectLevel(24)}
+                    className="text-[11px] font-black text-[#F3D27A] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                  >
+                    عرض العرش الأسمى VIP 24
                   </button>
                 )}
                 <span className="text-xs font-bold text-[#2DD4BF] truncate">
@@ -2338,7 +2383,9 @@ export const VipModal: React.FC<{
                     onClick={() => setInspectLevel(v.level)}
                     className={`min-h-[44px] px-2.5 rounded-xl border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                       selected
-                        ? 'bg-[#2DD4BF]/15 border-[#2DD4BF] scale-[1.03]'
+                        ? v.level === 24
+                          ? 'bg-[#F3D27A]/15 border-[#F3D27A] scale-[1.03]'
+                          : 'bg-[#2DD4BF]/15 border-[#2DD4BF] scale-[1.03]'
                         : 'bg-[#16161B] border-white/[0.07] opacity-85 hover:opacity-100'
                     }`}
                   >
@@ -2349,7 +2396,14 @@ export const VipModal: React.FC<{
             </div>
 
             {/* Selected Tier Details + Interactive Previews */}
-            {selectedTier.level === 23 ? (
+            {selectedTier.level === 24 ? (
+              <Vip24ImperialShowcase
+                profile={profile}
+                userLevel={level}
+                userPoints={points}
+                onOpenCeremony={() => setCeremonyOpen(true)}
+              />
+            ) : selectedTier.level === 23 ? (
               <Vip23ImperialShowcase
                 profile={profile}
                 userLevel={level}
@@ -2509,7 +2563,12 @@ export const VipModal: React.FC<{
         </div>
       )}
       <Vip23FullscreenCeremonyModal
-        open={ceremonyOpen}
+        open={ceremonyOpen && (selectedTier.level === 23 || (level === 23 && selectedTier.level !== 24))}
+        onClose={() => setCeremonyOpen(false)}
+        profile={profile}
+      />
+      <Vip24FullscreenCeremonyModal
+        open={ceremonyOpen && (selectedTier.level === 24 || (level >= 24 && selectedTier.level !== 23))}
         onClose={() => setCeremonyOpen(false)}
         profile={profile}
       />
@@ -2743,7 +2802,7 @@ export const StoreDecorationsModal: React.FC<{
               <span className="text-xs font-extrabold text-white truncate">
                 {nextVip
                   ? `متبقي ${formatNum(Math.max(0, nextVip.totalPoints - myVipPoints))} نقطة لـ VIP ${nextVip.level}`
-                  : 'العرش الإمبراطوري VIP 23 مكتمل'}
+                  : 'العرش الأسمى VIP 24 مكتمل'}
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">

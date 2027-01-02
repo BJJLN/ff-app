@@ -55,13 +55,14 @@ export const ProfileStageBackdrop: React.FC<{
 }) => {
   const uid = useId().replace(/:/g, '');
   const showImage = Boolean(coverUrl && !coverFailed);
-  const clampedVip = Math.max(0, Math.min(23, Math.floor(vipLevel || 0)));
+  const clampedVip = Math.max(0, Math.min(24, Math.floor(vipLevel || 0)));
   const isVipStyled = clampedVip >= 4;
   const [vc1, vc2] = isVipStyled ? vipColors(clampedVip) : ['#9333EA', '#4C1D95'];
-  const isObsidian = clampedVip >= 23;
-  const primaryGlow = isObsidian ? '#E4E4E7' : vc1;
-  const deepBase = isObsidian ? '#09090B' : isVipStyled ? '#110E1A' : '#1C0A3D';
-  const abyssBase = isObsidian ? '#030305' : isVipStyled ? '#07060C' : '#0E0524';
+  const isSovereign = clampedVip >= 24;
+  const isObsidian = clampedVip === 23;
+  const primaryGlow = isSovereign ? '#F3D27A' : isObsidian ? '#E4E4E7' : vc1;
+  const deepBase = isSovereign ? '#120D05' : isObsidian ? '#09090B' : isVipStyled ? '#110E1A' : '#1C0A3D';
+  const abyssBase = isSovereign ? '#050402' : isObsidian ? '#030305' : isVipStyled ? '#07060C' : '#0E0524';
   const archMainId = `stageArchMain_${uid}`;
   const archSideId = `stageArchSide_${uid}`;
   const velvetLId = `stageVelvetL_${uid}`;
@@ -73,7 +74,7 @@ export const ProfileStageBackdrop: React.FC<{
       className={`relative ${heightClass} w-full overflow-hidden select-none`}
       style={{
         background: isVipStyled
-          ? `radial-gradient(ellipse 92% 68% at 50% 16%, ${hexToRgba(primaryGlow, isObsidian ? 0.24 : 0.44)} 0%, ${hexToRgba(vc2, isObsidian ? 0.72 : 0.66)} 40%, ${deepBase} 76%, ${abyssBase} 100%)`
+          ? `radial-gradient(ellipse 92% 68% at 50% 16%, ${hexToRgba(primaryGlow, isSovereign ? 0.34 : isObsidian ? 0.24 : 0.44)} 0%, ${hexToRgba(vc2, isSovereign ? 0.78 : isObsidian ? 0.72 : 0.66)} 40%, ${deepBase} 76%, ${abyssBase} 100%)`
           : 'radial-gradient(ellipse 90% 65% at 50% 16%, rgba(147,51,234,0.62) 0%, rgba(76,29,149,0.78) 38%, #1C0A3D 74%, #0E0524 100%)',
       }}
     >
@@ -545,8 +546,24 @@ function getVipPillTheme(vipLevel: number) {
     };
   }
 
-  const clamped = Math.min(23, Math.floor(vipLevel));
+  const clamped = Math.min(24, Math.floor(vipLevel));
   const [c1, c2] = vipColors(clamped);
+
+  if (clamped === 24) {
+    return {
+      tier: 'imperial' as const,
+      c1: '#F3D27A',
+      c2: '#1A1408',
+      rim: 'linear-gradient(135deg, #FFF6DA 0%, #F3D27A 26%, #9E7428 52%, #1A1408 70%, #D4A24C 88%, #FFF6DA 100%)',
+      innerBg: 'linear-gradient(135deg, #241A0B 0%, #060503 52%, #1A1408 100%)',
+      textGrad: 'linear-gradient(180deg, #FFF6DA 0%, #F3D27A 58%, #C8963E 100%)',
+      glow: '0 0 20px rgba(243,210,122,0.42), 0 4px 18px rgba(0,0,0,0.92)',
+      radiusClass: 'rounded-full',
+      innerRadiusClass: 'rounded-full',
+      crownColor: '#FFF6DA',
+      rimTint: '#D4A24C',
+    };
+  }
 
   if (clamped === 23) {
     return {
@@ -676,11 +693,11 @@ function getVipPillTheme(vipLevel: number) {
   };
 }
 
-/** Bespoke Dynamic Crest SVG whose silhouette and gemstone adapt to the user's VIP tier (V0–V23). */
+/** Bespoke Dynamic Crest SVG whose silhouette and gemstone adapt to the user's VIP tier (V0–V24). */
 const VipJewelCrestSvg: React.FC<{ vipLevel: number }> = ({ vipLevel }) => {
   const theme = getVipPillTheme(vipLevel);
-  const gradId = `vipCrestGem_${Math.max(0, Math.min(23, Math.floor(vipLevel)))}`;
-  const rimId = `vipCrestRim_${Math.max(0, Math.min(23, Math.floor(vipLevel)))}`;
+  const gradId = `vipCrestGem_${Math.max(0, Math.min(24, Math.floor(vipLevel)))}`;
+  const rimId = `vipCrestRim_${Math.max(0, Math.min(24, Math.floor(vipLevel)))}`;
 
   const hasLaurel =
     theme.tier === 'green' || theme.tier === 'metal' || theme.tier === 'crimson';
@@ -1156,7 +1173,7 @@ export const ProfileHonorsMedalRow: React.FC<{
 
   const activeMedal = medals.find((m) => m.id === selectedId) || null;
 
-  const [medalAccent] = vipLevel >= 7 ? vipColors(Math.min(23, Math.floor(vipLevel))) : ['#F5B82E'];
+  const [medalAccent] = vipLevel >= 7 ? vipColors(Math.min(24, Math.floor(vipLevel))) : ['#F5B82E'];
 
   return (
     <div className="space-y-2">

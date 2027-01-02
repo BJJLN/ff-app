@@ -1353,6 +1353,144 @@ select:focus-visible {
   animation: vip23BannerMeteor 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes vip23SealRing {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.42) rotate(0deg);
+  }
+  28% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(2.05) rotate(28deg);
+  }
+}
+
+.vip23-seal-ring {
+  animation: vip23SealRing 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vip23-dial-spin {
+  animation: vip23OrbitSpin 64s linear infinite;
+}
+
+/* VIP 24 Sovereign Throne — Obsidian & Antique Champagne Gold */
+@keyframes vipNameSovereignGlow {
+  0%, 100% {
+    filter:
+      drop-shadow(0 0 5px rgba(243, 210, 122, 0.56))
+      drop-shadow(0 0 12px rgba(212, 162, 76, 0.38))
+      drop-shadow(0 2px 6px rgba(0, 0, 0, 0.96));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 10px rgba(255, 246, 218, 0.82))
+      drop-shadow(0 0 22px rgba(212, 162, 76, 0.58))
+      drop-shadow(0 2px 10px rgba(0, 0, 0, 1));
+  }
+}
+
+@keyframes vipBadgeSovereignPulse {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.95);
+    filter: blur(6px);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.1);
+    filter: blur(8px);
+  }
+}
+
+@keyframes vipBadgeSovereignRimPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 8px rgba(243, 210, 122, 0.45),
+      0 0 18px rgba(158, 116, 40, 0.36),
+      0 2px 8px rgba(0, 0, 0, 0.96);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(255, 246, 218, 0.72),
+      0 0 28px rgba(212, 162, 76, 0.54),
+      0 2px 12px rgba(0, 0, 0, 1);
+  }
+}
+
+@keyframes vipCrownGlint24 {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes vip24SunburstSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vip24SealPulse {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.38) rotate(-18deg);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(2.15) rotate(24deg);
+  }
+}
+
+.vip-name-sovereign {
+  animation: vipNameLegendRTL 2.35s cubic-bezier(0.32, 0.04, 0.44, 0.96) infinite;
+}
+
+.vip-name-sovereign-aura {
+  animation: vipNameSovereignGlow 2.4s ease-in-out infinite;
+}
+
+.vip-badge-aura-sovereign {
+  animation: vipBadgeSovereignPulse 2.4s ease-in-out infinite;
+}
+
+.vip-badge-sheen-sovereign {
+  animation-duration: 2.3s;
+}
+
+.vip-badge-sovereign-rim {
+  animation: vipBadgeSovereignRimPulse 2.4s ease-in-out infinite;
+}
+
+.vip-crown-glint-24 {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: vipCrownGlint24 2.1s ease-in-out infinite;
+}
+
+.vip24-sunburst {
+  animation: vip24SunburstSpin 32s linear infinite;
+}
+
+.vip24-seal-ring {
+  animation: vip24SealPulse 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vip24-dial-spin {
+  animation: vip24SunburstSpin 54s linear infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vip23-chamber-ray,
   .vip23-star,
@@ -1372,7 +1510,17 @@ select:focus-visible {
   .vip23-door-left,
   .vip23-door-right,
   .vip23-meteor,
-  .vip23-banner-meteor {
+  .vip23-banner-meteor,
+  .vip23-seal-ring,
+  .vip23-dial-spin,
+  .vip24-sunburst,
+  .vip24-seal-ring,
+  .vip24-dial-spin,
+  .vip-name-sovereign,
+  .vip-name-sovereign-aura,
+  .vip-badge-aura-sovereign,
+  .vip-badge-sovereign-rim,
+  .vip-crown-glint-24 {
     animation: none !important;
   }
 }
