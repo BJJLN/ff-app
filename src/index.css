@@ -6151,6 +6151,16 @@ select:focus-visible {
   }
 }
 
+/* Lighten heavy GPU backdrop blur inside active voice rooms on mobile devices */
+@media (max-width: 1023px) {
+  .voice-room-shell .obsidian-overlay-card,
+  .voice-room-shell .obsidian-overlay-card-gold,
+  .voice-room-shell .obsidian-overlay-card-rose {
+    backdrop-filter: blur(8px) saturate(125%);
+    -webkit-backdrop-filter: blur(8px) saturate(125%);
+  }
+}
+
 
 
 

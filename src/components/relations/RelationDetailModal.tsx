@@ -912,7 +912,7 @@ export const RelationDetailModal: React.FC<{
       ctx.fillStyle = '#9A9AA6';
       ctx.font = 'bold 26px Alexandria, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('FFF KSA · بطاقة العلاقة', 450, 120);
+      ctx.fillText('FFF · بطاقة العلاقة', 450, 120);
 
       // Relation pill
       drawRoundedRect(ctx, 290, 155, 320, 56, 28);
@@ -1003,7 +1003,7 @@ export const RelationDetailModal: React.FC<{
       // Footer
       ctx.fillStyle = '#7C7C8A';
       ctx.font = '22px Alexandria, sans-serif';
-      ctx.fillText('تم إنشاء البطاقة من ملف العلاقة المشترك · FFF KSA', 450, 995);
+      ctx.fillText('تم إنشاء البطاقة من ملف العلاقة المشترك · FFF', 450, 995);
 
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob((b) => resolve(b), 'image/png')

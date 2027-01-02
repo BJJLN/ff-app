@@ -296,14 +296,14 @@ export const AuthGate: React.FC<{
         <div className="w-20 h-20 mx-auto mb-3.5 rounded-[22px] overflow-hidden ring-1 ring-white/20 shadow-[0_14px_36px_rgba(0,0,0,0.6)]">
           <img
             src="/pwa-192x192.png"
-            alt="FFF KSA"
+            alt="FFF"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
         </div>
 
         <h1 className="font-display text-3xl font-extrabold tracking-widest lux-gold-text mb-1.5">
-          FFF KSA
+          FFF
         </h1>
         <p className="text-xs sm:text-sm text-[#9A96A6] leading-relaxed mb-5">
           مجتمع الغرف الصوتية الفاخرة، اللحظات، الهدايا الملكية، ومستويات VIP من 1 إلى 23.

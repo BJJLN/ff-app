@@ -805,7 +805,7 @@ export const MeView: React.FC<{
                   </div>
                   <div className="text-right min-w-0">
                     <p className="font-extrabold text-sm text-[#15161D] dark:text-white truncate">
-                      {featuredClub?.name || 'قبيلة ونادي FFF KSA'}
+                      {featuredClub?.name || 'قبيلة ونادي FFF'}
                     </p>
                     <p className="text-xs text-[#5C6070] dark:text-[#9A9AA8] truncate mt-0.5 tabular-nums">
                       {featuredClub
@@ -1037,7 +1037,7 @@ export const MeView: React.FC<{
               />
             </MenuGroup>
 
-            <p className="text-center text-xs font-bold text-[#5E5E6A] pt-1 pb-2">FFF KSA</p>
+            <p className="text-center text-xs font-bold text-[#5E5E6A] pt-1 pb-2">FFF</p>
           </div>
         </div>
       </div>
@@ -1213,7 +1213,7 @@ export const MeView: React.FC<{
           {legalModal === 'privacy' ? (
             <>
               <p>
-                يحترم تطبيق <strong>FFF KSA</strong> خصوصيتك بالكامل. يتم استخدام حساب Google
+                يحترم تطبيق <strong>FFF</strong> خصوصيتك بالكامل. يتم استخدام حساب Google
                 للمصادقة فقط ولا يتم عرض بريدك الإلكتروني للآخرين في الملف العام.
               </p>
               <p>
@@ -1224,7 +1224,7 @@ export const MeView: React.FC<{
           ) : (
             <>
               <p>
-                يلتزم أعضاء <strong>FFF KSA</strong> بالاحترام المتبادل داخل الغرف الصوتية واللحظات
+                يلتزم أعضاء <strong>FFF</strong> بالاحترام المتبادل داخل الغرف الصوتية واللحظات
                 والمحادثات الخاصة.
               </p>
               <p>

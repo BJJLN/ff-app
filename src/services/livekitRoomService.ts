@@ -170,6 +170,7 @@ export class LiveKitVoiceController {
   private connectSeq = 0;
   private reconnectTimer: number | null = null;
   private autoReconnectAttempts = 0;
+  private lifecycleBound = false;
   private trackOpQueue: Promise<void> = Promise.resolve();
   private lastConnectParams: {
     roomId: string;
@@ -213,6 +214,60 @@ export class LiveKitVoiceController {
     this.onStateChange = onStateChange;
     this.onDataEvent = onDataEvent;
     this.onParticipantJoined = onParticipantJoined;
+    this.bindLifecycleListeners();
+  }
+
+  private handleVisibilityOrPageshow = () => {
+    if (this.disposed || typeof document === 'undefined') return;
+    if (document.visibilityState === 'hidden') return;
+    // Resume suspended audio bus & playback after iOS screen lock / app switch
+    if (this.busCtx && this.busCtx.state === 'suspended') {
+      void this.busCtx.resume().catch(() => {});
+    }
+    if (this.room && this.room.state === ConnectionState.Connected) {
+      if (!this.room.canPlaybackAudio && !this.speakerMuted) {
+        void this.room.startAudio().then(() => {
+          this.emit({ audioPlaybackBlocked: !this.room?.canPlaybackAudio });
+        }).catch(() => {});
+      }
+      return;
+    }
+    // If socket dropped silently in background, recover seamlessly
+    if (this.lastConnectParams && !this.connectInFlight && this.state.status !== 'connecting') {
+      this.autoReconnectAttempts = 0;
+      void this.connect(this.lastConnectParams);
+    }
+  };
+
+  private handleNetworkOnline = () => {
+    if (this.disposed) return;
+    if (this.room && this.room.state === ConnectionState.Connected) return;
+    if (this.lastConnectParams && !this.connectInFlight) {
+      this.autoReconnectAttempts = 0;
+      this.clearReconnectTimer();
+      this.reconnectTimer = window.setTimeout(() => {
+        this.reconnectTimer = null;
+        if (!this.disposed && this.lastConnectParams) {
+          void this.connect(this.lastConnectParams);
+        }
+      }, 400);
+    }
+  };
+
+  private bindLifecycleListeners() {
+    if (this.lifecycleBound || typeof window === 'undefined') return;
+    this.lifecycleBound = true;
+    document.addEventListener('visibilitychange', this.handleVisibilityOrPageshow);
+    window.addEventListener('pageshow', this.handleVisibilityOrPageshow);
+    window.addEventListener('online', this.handleNetworkOnline);
+  }
+
+  private unbindLifecycleListeners() {
+    if (!this.lifecycleBound || typeof window === 'undefined') return;
+    this.lifecycleBound = false;
+    document.removeEventListener('visibilitychange', this.handleVisibilityOrPageshow);
+    window.removeEventListener('pageshow', this.handleVisibilityOrPageshow);
+    window.removeEventListener('online', this.handleNetworkOnline);
   }
 
   setOnDataEvent(cb?: (event: RoomLiveEvent) => void) {
@@ -760,12 +815,14 @@ export class LiveKitVoiceController {
         const shouldAutoRecover =
           !this.isTerminalDisconnectReason(reason) &&
           this.lastConnectParams !== null &&
-          this.autoReconnectAttempts < 3;
+          this.autoReconnectAttempts < 5;
 
         if (shouldAutoRecover && this.lastConnectParams) {
           const attempt = this.autoReconnectAttempts;
           this.autoReconnectAttempts += 1;
           const retryParams = this.lastConnectParams;
+          const jitter = Math.floor(Math.random() * 400);
+          const delayMs = Math.min(8000, 1200 * (attempt + 1) + jitter);
           this.emit({
             status: 'reconnecting',
             remoteAudioCount: 0,
@@ -780,7 +837,7 @@ export class LiveKitVoiceController {
             if (!this.disposed) {
               void this.connect(retryParams);
             }
-          }, 1500 * (attempt + 1));
+          }, delayMs);
           return;
         }
 
@@ -1075,6 +1132,7 @@ export class LiveKitVoiceController {
     this.disposed = true;
     this.connectSeq += 1;
     this.clearReconnectTimer();
+    this.unbindLifecycleListeners();
     const activeBeforeAwait = this.room;
     if (activeBeforeAwait) {
       this.room = null;

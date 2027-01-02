@@ -16,9 +16,9 @@ export default defineConfig(() => {
         includeAssets: ['apple-touch-icon.png', 'icon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
           id: '/',
-          name: 'FFF KSA',
-          short_name: 'FFF KSA',
-          description: 'منصة FFF KSA الفاخرة للغرف الصوتية والمجتمع والهدايا ونظام VIP',
+          name: 'FFF',
+          short_name: 'FFF',
+          description: 'منصة FFF الفاخرة للغرف الصوتية والمجتمع والهدايا ونظام VIP',
           theme_color: '#0A0A0F',
           background_color: '#0A0A0F',
           display: 'standalone',
@@ -76,6 +76,20 @@ export default defineConfig(() => {
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/(lh3\.googleusercontent\.com|firebasestorage\.googleapis\.com|i\.ytimg\.com)\/.*/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'fff-media-cache',
+                expiration: {
+                  maxEntries: 120,
+                  maxAgeSeconds: 60 * 60 * 24 * 7,
                 },
                 cacheableResponse: {
                   statuses: [0, 200],

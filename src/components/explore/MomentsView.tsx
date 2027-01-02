@@ -48,6 +48,7 @@ import {
   X,
 } from 'lucide-react';
 import { OperationType, db, handleFirestoreError } from '../../firebase';
+import { getCachedValue, setCachedValue } from '../../services/clientCache';
 import { processChatImageFile } from '../../services/avatarImageService';
 import {
   addMomentComment,
@@ -232,7 +233,9 @@ export const MomentsView: React.FC<{
   const [feedSearchOpen, setFeedSearchOpen] = useState(false);
   const [feedSearch, setFeedSearch] = useState('');
 
-  const [liveMoments, setLiveMoments] = useState<MomentPost[]>([]);
+  const [liveMoments, setLiveMoments] = useState<MomentPost[]>(() => {
+    return getCachedValue<MomentPost[]>('moments_feed_v1', { allowStale: true }) ?? [];
+  });
   const [olderMoments, setOlderMoments] = useState<MomentPost[]>([]);
   const [hasMoreMoments, setHasMoreMoments] = useState(false);
   const [loadingMoreMoments, setLoadingMoreMoments] = useState(false);
@@ -249,7 +252,10 @@ export const MomentsView: React.FC<{
   const [burstHeartId, setBurstHeartId] = useState<{ id: string; nonce: number } | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [loadingMoments, setLoadingMoments] = useState(true);
+  const [loadingMoments, setLoadingMoments] = useState<boolean>(() => {
+    const cached = getCachedValue<MomentPost[]>('moments_feed_v1', { allowStale: true });
+    return !cached || cached.length === 0;
+  });
   const [lightboxMedia, setLightboxMedia] = useState<{ url: string; caption?: string } | null>(null);
   const [giftTarget, setGiftTarget] = useState<MomentPost | null>(null);
   const [reportTarget, setReportTarget] = useState<MomentPost | null>(null);
@@ -384,7 +390,9 @@ export const MomentsView: React.FC<{
     const unsub = onSnapshot(
       q,
       (snap) => {
-        setLiveMoments(snap.docs.map((d) => ({ ...(d.data() as Omit<MomentPost, 'id'>), id: d.id })));
+        const fresh = snap.docs.map((d) => ({ ...(d.data() as Omit<MomentPost, 'id'>), id: d.id }));
+        setLiveMoments(fresh);
+        setCachedValue('moments_feed_v1', fresh, 2 * 60 * 1000);
         setLikeDeltas({});
         if (!momentsCursorRef.current && snap.docs.length > 0) {
           momentsCursorRef.current = snap.docs[snap.docs.length - 1];

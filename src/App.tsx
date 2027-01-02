@@ -63,7 +63,11 @@ import {
   useToast,
 } from './components/ui/LuxUI';
 import { GlobalTapFeedback } from './components/ui/GlobalTapFeedback';
-import { OfflineIndicator, PWAInstallButton } from './components/ui/PWAInstallButton';
+import { OfflineIndicator, PWAInstallBanner, PWAInstallButton } from './components/ui/PWAInstallButton';
+import {
+  AccountSuspendedScreen,
+  ActiveWarningAlertOverlay,
+} from './components/safety/AccountSafetyOverlays';
 import { ThemeProvider } from './context/ThemeContext';
 
 const MessagesView = lazy(() =>
@@ -789,14 +793,14 @@ const AppContent: React.FC = () => {
           <div className="relative w-16 h-16 rounded-[20px] overflow-hidden ring-1 ring-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
             <img
               src="/pwa-192x192.png"
-              alt="FFF KSA"
+              alt="FFF"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
           </div>
         </div>
         <div className="space-y-1">
-          <p className="font-display text-lg font-black tracking-widest lux-gold-text">FFF KSA</p>
+          <p className="font-display text-lg font-black tracking-widest lux-gold-text">FFF</p>
           <p className="text-xs font-bold text-[#5C6070] dark:text-[#9A9CAE]">جاري تجهيز تجربتك الصوتية...</p>
         </div>
       </div>
@@ -813,7 +817,7 @@ const AppContent: React.FC = () => {
         <div className="relative w-16 h-16 rounded-[20px] overflow-hidden ring-1 ring-white/20 shadow-[0_12px_32px_rgba(0,0,0,0.45)] animate-pulse">
           <img
             src="/pwa-192x192.png"
-            alt="FFF KSA"
+            alt="FFF"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
@@ -829,14 +833,7 @@ const AppContent: React.FC = () => {
   }
 
   if (profile.isBanned) {
-    return (
-      <div className="min-h-screen bg-[#F5F3EE] dark:bg-[#08080D] flex items-center justify-center p-6 text-center">
-        <div className="lux-surface border-[#E5484D]/40 rounded-3xl p-8 max-w-md">
-          <h2 className="font-display text-2xl font-bold text-[#DC2626] dark:text-[#FF8C90] mb-2">الحساب موقوف</h2>
-          <p className="text-sm text-[#5C6070] dark:text-[#9A9CAE]">تم تعليق هذا الحساب لمخالفة شروط الاستخدام.</p>
-        </div>
-      </div>
-    );
+    return <AccountSuspendedScreen profile={profile} />;
   }
 
   const myVip = vipLevelFor(profile.vipPoints);
@@ -851,14 +848,14 @@ const AppContent: React.FC = () => {
             <div className="w-11 h-11 rounded-[14px] overflow-hidden ring-1 ring-black/10 dark:ring-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.3)] shrink-0">
               <img
                 src="/pwa-192x192.png"
-                alt="FFF KSA"
+                alt="FFF"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             </div>
             <div>
               <span className="font-display text-2xl font-black tracking-widest lux-gold-text block leading-none">
-                FFF KSA
+                FFF
               </span>
               <span className="text-[11px] font-semibold text-[#5C6070] dark:text-[#8E90A4]">
                 المدينة الصوتية والألعاب
@@ -952,6 +949,8 @@ const AppContent: React.FC = () => {
 
       {/* Main Content Area: mount-once visited tab cache eliminates re-mount lag & preserves listeners */}
       <div className="flex-1 min-w-0">
+        <ActiveWarningAlertOverlay profile={profile} />
+        {!activeRoom && <PWAInstallBanner />}
         {visitedTabs.includes('explore') && (
           <div className={tab === 'explore' ? 'lux-page-enter' : 'hidden'} aria-hidden={tab !== 'explore'}>
             <ExploreView
@@ -1312,14 +1311,20 @@ const SidebarItem: React.FC<{
     type="button"
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    className={`w-full min-h-[46px] px-4 rounded-2xl flex items-center justify-between font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]/70 transition-all duration-150 cursor-pointer ${
+    className={`w-full min-h-[46px] px-4 rounded-2xl flex items-center justify-between font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]/70 active:scale-[0.97] transition-all duration-200 ease-out cursor-pointer ${
       active
         ? 'bg-gradient-to-l from-[#0D9488]/16 via-[#F5B82E]/[0.08] to-transparent dark:from-[#2DD4BF]/18 dark:via-[#F5B82E]/[0.08] dark:to-transparent text-[#0F766E] dark:text-[#5EEAD4] border border-[#0D9488]/30 dark:border-[#2DD4BF]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(94,234,212,0.18)]'
         : 'text-[#5C6070] hover:text-[#15161D] hover:bg-black/[0.04] dark:text-[#9A9CAE] dark:hover:text-white dark:hover:bg-white/[0.05] border border-transparent'
     }`}
   >
     <div className="flex items-center gap-3">
-      <span className={active ? 'text-[#0D9488] dark:text-[#2DD4BF]' : ''}>{icon}</span>
+      <span
+        className={`transition-transform duration-200 ease-out ${
+          active ? 'text-[#0D9488] dark:text-[#2DD4BF] scale-110' : ''
+        }`}
+      >
+        {icon}
+      </span>
       <span>{label}</span>
     </div>
     {badge !== undefined && badge > 0 && (
@@ -1341,17 +1346,17 @@ const BottomTabBtn: React.FC<{
     type="button"
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    className={`relative min-w-[44px] min-h-[48px] h-full flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:text-[#0D9488] dark:focus-visible:text-[#2DD4BF] active:scale-[0.96] transition-all cursor-pointer ${
+    className={`relative min-w-[44px] min-h-[48px] h-full flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:text-[#0D9488] dark:focus-visible:text-[#2DD4BF] active:scale-[0.92] transition-all duration-200 ease-out cursor-pointer ${
       active
         ? 'text-[#0D9488] dark:text-[#2DD4BF]'
         : 'text-[#6E7282] hover:text-[#15161D] dark:text-[#8E90A4] dark:hover:text-[#E4E4F0]'
     }`}
   >
     <div
-      className={`relative px-3 py-1 rounded-2xl transition-colors duration-200 ${
+      className={`relative px-3 py-1 rounded-2xl transition-all duration-200 ease-out ${
         active
-          ? 'ios-icon-pop bg-[#0D9488]/10 dark:bg-gradient-to-tr dark:from-[#2DD4BF]/16 dark:to-[#F5B82E]/12'
-          : ''
+          ? 'ios-icon-pop scale-105 bg-[#0D9488]/10 dark:bg-gradient-to-tr dark:from-[#2DD4BF]/16 dark:to-[#F5B82E]/12'
+          : 'scale-100'
       }`}
     >
       {icon}

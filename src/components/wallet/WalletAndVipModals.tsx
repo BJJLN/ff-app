@@ -598,7 +598,7 @@ export const WalletModal: React.FC<{
   const handleCopyLedgerSummary = async () => {
     if (filteredTx.length === 0) return;
     const lines = [
-      `كشف محفظة FFF KSA — ${profile.displayName} (ID: ${formatPublicId(profile.publicId)})`,
+      `كشف محفظة FFF — ${profile.displayName} (ID: ${formatPublicId(profile.publicId)})`,
       `الرصيد الحالي: ${formatNum(wallet?.balance ?? 0)} عملة`,
       `العمليات المعروضة: ${filteredTx.length} | الوارد: +${formatNum(txStats.incoming)} | المنصرف: -${formatNum(txStats.outgoing)} | الصافي: ${txStats.net >= 0 ? `+${formatNum(txStats.net)}` : formatNum(txStats.net)}`,
       '---',
@@ -1134,7 +1134,7 @@ export const WalletModal: React.FC<{
           <div className="rounded-3xl bg-gradient-to-br from-[#1C1810] via-[#16161B] to-[#12161B] border border-[#F5B82E]/35 p-5 space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-xs font-extrabold text-[#F5DE9A]">حزمة عملات FFF KSA</p>
+                <p className="text-xs font-extrabold text-[#F5DE9A]">حزمة عملات FFF</p>
                 <p className="font-display text-3xl font-black text-white tabular-nums">
                   {formatNum(selectedPack.coins)} عملة
                 </p>
@@ -1211,7 +1211,7 @@ export const WalletModal: React.FC<{
         <div className="bg-[#16161B] border border-white/[0.07] rounded-3xl p-5 space-y-3.5 text-sm text-[#D4D4DC] leading-relaxed">
           <div className="flex items-center gap-2 text-white font-extrabold">
             <ShieldCheck className="w-5 h-5 text-[#2DD4BF] shrink-0" />
-            <span>حماية وشفافية محفظة FFF KSA</span>
+            <span>حماية وشفافية محفظة FFF</span>
           </div>
           <p>· تخضع جميع الأرصدة والمعاملات والهدايا ومشتريات المتجر لمعاملات ذرّية وقواعد أمان تمنع التلاعب أو التكرار.</p>
           <p>· يتم توجيه طلبات الشحن والاشتراكات عبر مسارات الخادم بمفاتيح منع التكرار، وحالياً لا يتم تنفيذ أي خصم أو إضافة رصيد شحن حتى اكتمال ربط بوابة الدفع الرسمية.</p>
@@ -1246,7 +1246,7 @@ export const WalletModal: React.FC<{
                   <p className="text-xs text-[#F5B82E] font-bold truncate">
                     {activeSub
                       ? `اشتراك ${activeSub.name} نشط · متبقي ${activeSubDaysRemaining} يوم`
-                      : `معرّف الحساب ${formatPublicId(profile.publicId)} · عملة FFF KSA`}
+                      : `معرّف الحساب ${formatPublicId(profile.publicId)} · عملة FFF`}
                   </p>
                 </div>
                 <span className="w-14 h-14 rounded-2xl lux-gold-gradient flex items-center justify-center shrink-0 shadow-[0_8px_24px_rgba(245,184,46,0.28)]">
@@ -2055,7 +2055,7 @@ export const VipModal: React.FC<{
             <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2">
               <div>
                 <h4 className="text-sm font-black text-[#F5DE9A]">
-                  اللوحة الشاملة لشارات FFF KSA
+                  اللوحة الشاملة لشارات FFF
                 </h4>
                 <p className="text-[11px] text-[#9A9AA6] mt-0.5">
                   20 شارة مستقلة من V4 حتى الأوبسيديان الملكي V23 للمقارنة المباشرة
@@ -2392,7 +2392,7 @@ export const VipModal: React.FC<{
                         className="font-bold text-[11px]"
                       />
                     </div>
-                    <p className="text-[11px] text-[#E4E4EA]">أهلاً بالجميع في FFF KSA Room!</p>
+                    <p className="text-[11px] text-[#E4E4EA]">أهلاً بالجميع في FFF Room!</p>
                   </div>
                 </div>
 

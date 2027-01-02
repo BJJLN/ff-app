@@ -413,7 +413,7 @@ export const RoomSeatTile: React.FC<{
             ? `${occupant.displayName} — مقعد ${seatIdx + 1}`
             : `مقعد ${seatIdx + 1}`
         }
-        className="flex w-14 shrink-0 cursor-pointer flex-col items-center gap-1 rounded-xl py-0.5 transition-transform hover:bg-white/[0.04] active:scale-[0.93]"
+        className="group flex w-14 shrink-0 cursor-pointer flex-col items-center gap-1 rounded-xl py-0.5 transition-all duration-200 ease-out hover:bg-white/[0.05] active:scale-[0.92]"
       >
         <div className="relative" data-seat-avatar={seatIdx}>
           {seatReaction && (
@@ -505,7 +505,7 @@ export const RoomSeatTile: React.FC<{
             </div>
           ) : (
             <div
-              className={`flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-dashed transition-colors ${
+              className={`flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-dashed transition-all duration-200 ease-out group-hover:scale-105 group-active:scale-90 ${
                 isLocked
                   ? 'border-[#F0516B]/45 bg-[#F0516B]/[0.06] text-[#F0516B]'
                   : isSeatMuted
@@ -514,7 +514,7 @@ export const RoomSeatTile: React.FC<{
                       ? 'border-[#F5B82E]/60 bg-[#F5B82E]/[0.06] text-[#F6E3A1]'
                       : reservedKind === 'vip'
                         ? 'border-[#C084FC]/60 bg-[#C084FC]/[0.07] text-[#E9D5FF]'
-                        : 'border-white/[0.22] bg-white/[0.02] text-white/45'
+                        : 'border-white/[0.22] bg-white/[0.02] text-white/45 group-hover:border-[#2DD4BF]/60 group-hover:bg-[#2DD4BF]/[0.06] group-hover:text-[#5EEAD4]'
               }`}
             >
               {isLocked ? (
@@ -562,7 +562,7 @@ export const RoomSeatTile: React.FC<{
           ? `${occupant.displayName} — مقعد ${seatIdx + 1}`
           : `مقعد ${seatIdx + 1}`
       }
-      className="group flex w-full min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl px-0.5 py-0.5 transition-transform active:scale-[0.93] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      className="group flex w-full min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl px-0.5 py-0.5 transition-all duration-200 ease-out active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]/55"
     >
       <div className="relative" data-seat-avatar={seatIdx}>
         {seatReaction && (
@@ -647,6 +647,7 @@ export const RoomSeatTile: React.FC<{
                     <img
                       src={occupant.avatarUrl}
                       alt={occupant.displayName}
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover"
                     />
@@ -678,7 +679,7 @@ export const RoomSeatTile: React.FC<{
           </div>
         ) : (
           <div
-            className={`flex items-center justify-center rounded-full border-[1.5px] border-dashed transition-colors ${
+            className={`flex items-center justify-center rounded-full border-[1.5px] border-dashed transition-all duration-200 ease-out group-hover:scale-[1.05] group-active:scale-90 ${
               compact
                 ? 'h-[42px] w-[42px] sm:h-[56px] sm:w-[56px] lg:h-[64px] lg:w-[64px]'
                 : 'h-[54px] w-[54px] sm:h-[62px] sm:w-[62px] lg:h-[66px] lg:w-[66px] [@media(max-height:700px)]:h-[46px] [@media(max-height:700px)]:w-[46px]'
@@ -688,10 +689,10 @@ export const RoomSeatTile: React.FC<{
                 : isSeatMuted
                   ? 'border-white/25 bg-white/[0.02] text-white/45'
                   : reservedKind === 'host'
-                    ? 'border-[#F5B82E]/65 bg-[#F5B82E]/[0.07] text-[#F6E3A1]'
+                    ? 'border-[#F5B82E]/65 bg-[#F5B82E]/[0.07] text-[#F6E3A1] group-hover:border-[#F5B82E]/90'
                     : reservedKind === 'vip'
-                      ? 'border-[#C084FC]/65 bg-[#C084FC]/[0.08] text-[#E9D5FF]'
-                      : 'border-[#6E6E75] bg-transparent text-white/85 group-hover:border-white/75 group-hover:bg-white/[0.03] group-hover:text-white'
+                      ? 'border-[#C084FC]/65 bg-[#C084FC]/[0.08] text-[#E9D5FF] group-hover:border-[#C084FC]/90'
+                      : 'border-[#6E6E75] bg-transparent text-white/85 group-hover:border-[#2DD4BF]/65 group-hover:bg-[#2DD4BF]/[0.06] group-hover:text-[#5EEAD4]'
             }`}
           >
             {isLocked ? (
@@ -706,11 +707,11 @@ export const RoomSeatTile: React.FC<{
               </span>
             ) : (
               <Plus
-                className={
+                className={`transition-transform duration-200 ease-out group-hover:rotate-90 group-hover:scale-110 ${
                   compact
                     ? 'h-4 w-4 stroke-[1.5] sm:h-5 sm:w-5'
                     : 'h-[18px] w-[18px] stroke-[1.5] sm:h-5 sm:w-5 [@media(max-height:700px)]:h-4 [@media(max-height:700px)]:w-4'
-                }
+                }`}
               />
             )}
           </div>

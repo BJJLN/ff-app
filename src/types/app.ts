@@ -2204,7 +2204,7 @@ export function formatTimeAgo(ts: unknown): string {
 }
 
 // ============================================================
-// Relationships & Keepsakes System (FFF KSA)
+// Relationships & Keepsakes System (FFF)
 // ============================================================
 
 export type RelationType =

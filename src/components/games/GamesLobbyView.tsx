@@ -163,7 +163,7 @@ export const GamesLobbyView: React.FC<{
               </div>
               <div className="min-w-0">
                 <h1 className="font-display text-lg md:text-2xl font-black tracking-wider lux-gold-text leading-none">
-                  FFF KSA
+                  FFF
                 </h1>
                 <p className="text-[11px] text-[#5C6070] dark:text-[#9A9CAE] hidden sm:block mt-0.5">
                   ساحة الغرف الصوتية والحفلات المباشرة
@@ -217,7 +217,7 @@ export const GamesLobbyView: React.FC<{
         <section className="relative rounded-3xl overflow-hidden border border-[#F5B82E]/30 min-h-[188px] flex flex-col justify-between shadow-[0_16px_40px_rgba(0,0,0,0.35)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]">
           <img
             src={partyImg}
-            alt="ساحة حفلات FFF KSA الصوتية"
+            alt="ساحة حفلات FFF الصوتية"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover"
           />

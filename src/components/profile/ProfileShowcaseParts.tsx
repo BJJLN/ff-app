@@ -1148,8 +1148,8 @@ export const ProfileHonorsMedalRow: React.FC<{
     {
       id: 'social_gift',
       variant: 'gift',
-      label: 'وسام نجم FFF KSA',
-      desc: 'وسام الحضور والتفاعل الرسمي لأعضاء مجتمع FFF KSA',
+      label: 'وسام نجم FFF',
+      desc: 'وسام الحضور والتفاعل الرسمي لأعضاء مجتمع FFF',
       active: true,
     },
   ];

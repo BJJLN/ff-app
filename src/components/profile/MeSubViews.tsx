@@ -122,7 +122,7 @@ export const HELP_FAQ_ITEMS = [
   },
   {
     q: 'هل بياناتي وحسابي في أمان؟',
-    a: 'يعتمد FFF KSA على مصادقة آمنة وقواعد وصول صارمة لحماية حسابك ومحفظتك، ولا يظهر بريدك الإلكتروني أو رقم جوالك للمستخدمين الآخرين.',
+    a: 'يعتمد FFF على مصادقة آمنة وقواعد وصول صارمة لحماية حسابك ومحفظتك، ولا يظهر بريدك الإلكتروني أو رقم جوالك للمستخدمين الآخرين.',
   },
   {
     q: 'كيف أختبر سرعة الاتصال أو أمسح الذاكرة المؤقتة؟',
@@ -134,7 +134,7 @@ export const ABOUT_DOCS: { id: string; title: string; body: string }[] = [
   {
     id: 'terms',
     title: 'شروط الخدمة',
-    body: 'باستخدامك لتطبيق FFF KSA فإنك توافق على الالتزام بالاحترام المتبادل في الغرف الصوتية واللحظات، وعدم استخدام المنصة لأي محتوى مسيء أو تجاري غير مصرح به.',
+    body: 'باستخدامك لتطبيق FFF فإنك توافق على الالتزام بالاحترام المتبادل في الغرف الصوتية واللحظات، وعدم استخدام المنصة لأي محتوى مسيء أو تجاري غير مصرح به.',
   },
   {
     id: 'privacy',
@@ -144,12 +144,12 @@ export const ABOUT_DOCS: { id: string; title: string; body: string }[] = [
   {
     id: 'community',
     title: 'إرشادات المجتمع',
-    body: 'نعمل على إبقاء مجتمع FFF KSA آمناً وراقياً للجميع. يُمنع التحرش أو التشهير أو خطاب الكراهية، وتؤدي المخالفات إلى الكتم أو الطرد أو إيقاف الحساب.',
+    body: 'نعمل على إبقاء مجتمع FFF آمناً وراقياً للجميع. يُمنع التحرش أو التشهير أو خطاب الكراهية، وتؤدي المخالفات إلى الكتم أو الطرد أو إيقاف الحساب.',
   },
   {
     id: 'child_safety',
     title: 'سلامة الأطفال',
-    body: 'تطبيق FFF KSA مخصص للبالغين والشباب وفق الضوابط النظامية، ويتم التعامل بحزم مع أي بلاغ يتعلق بسلامة القاصرين وحجب الحسابات المخالفة فوراً.',
+    body: 'تطبيق FFF مخصص للبالغين والشباب وفق الضوابط النظامية، ويتم التعامل بحزم مع أي بلاغ يتعلق بسلامة القاصرين وحجب الحسابات المخالفة فوراً.',
   },
   {
     id: 'virtual_goods',
@@ -1874,7 +1874,7 @@ export const AboutSubView: React.FC<{
       open={open}
       onClose={activeDoc ? () => setActiveDoc(null) : onClose}
       title={activeDoc ? activeDoc.title : 'حول التطبيق'}
-      subtitle={activeDoc ? 'الوثائق القانونية والسياسات' : 'FFF KSA · الإصدار 1.2'}
+      subtitle={activeDoc ? 'الوثائق القانونية والسياسات' : 'FFF · الإصدار 1.2'}
     >
       {activeDoc ? (
         <div className="bg-[#16161B] border border-white/[0.07] rounded-3xl p-5 sm:p-6 space-y-4">
@@ -1896,7 +1896,7 @@ export const AboutSubView: React.FC<{
             <div className="w-16 h-16 rounded-2xl lux-gold-gradient mx-auto flex items-center justify-center shadow-[0_0_24px_rgba(245,184,46,0.3)] mb-3">
               <Crown className="w-8 h-8 text-black" />
             </div>
-            <p className="font-display text-2xl font-black text-white">FFF KSA</p>
+            <p className="font-display text-2xl font-black text-white">FFF</p>
             <p className="text-xs font-bold text-[#8E8E9B] mt-1 tabular-nums">
               الإصدار 1.2 (884) · منصة الدردشة الصوتية والحفلات المباشرة
             </p>
@@ -1936,7 +1936,7 @@ export const InviteShareSheet: React.FC<{
   const { showToast } = useToast();
   const formattedId = formatPublicId(publicId);
   const inviteUrl = getPublicAppUrl();
-  const inviteShareText = `انضم إلي في منصة FFF KSA للدردشة الصوتية والحفلات المباشرة!\nرقم المعرّف (ID): ${formattedId}\nرابط الانضمام: ${inviteUrl}`;
+  const inviteShareText = `انضم إلي في منصة FFF للدردشة الصوتية والحفلات المباشرة!\nرقم المعرّف (ID): ${formattedId}\nرابط الانضمام: ${inviteUrl}`;
 
   return (
     <BottomSheetModal
@@ -1955,7 +1955,7 @@ export const InviteShareSheet: React.FC<{
             {/* Scannable App QR Code representation */}
             <div className="w-full h-full bg-[#0A0A0F] rounded-xl p-2 flex flex-col items-center justify-center gap-1 text-center">
               <Crown className="w-6 h-6 text-[#F5B82E]" />
-              <span className="text-[10px] font-black text-white">FFF KSA QR</span>
+              <span className="text-[10px] font-black text-white">FFF QR</span>
               <span className="text-[8px] text-[#2DD4BF]">امسح بالكاميرا للدخول</span>
             </div>
           </div>
@@ -1986,7 +1986,7 @@ export const InviteShareSheet: React.FC<{
             onClick={async () => {
               if (navigator.share) {
                 try {
-                  await navigator.share({ title: 'FFF KSA', text: inviteShareText });
+                  await navigator.share({ title: 'FFF', text: inviteShareText });
                   return;
                 } catch {
                   // fallback to clipboard

@@ -129,6 +129,39 @@ import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 const GreddyCatRoomModal = lazy(() =>
   import('../games/GreddyCatRoomModal').then((m) => ({ default: m.GreddyCatRoomModal }))
 );
+const RoomEditAppearanceModal = lazy(() =>
+  import('./RoomEditAppearanceModal').then((m) => ({ default: m.RoomEditAppearanceModal }))
+);
+const RoomMemberProfileSheet = lazy(() =>
+  import('./RoomMemberProfileSheet').then((m) => ({ default: m.RoomMemberProfileSheet }))
+);
+const RoomSettingsModal = lazy(() =>
+  import('./RoomSettingsModal').then((m) => ({ default: m.RoomSettingsModal }))
+);
+const RelationDetailModal = lazy(() =>
+  import('../relations/RelationDetailModal').then((m) => ({ default: m.RelationDetailModal }))
+);
+const RoomInfoModal = lazy(() =>
+  import('./RoomToolsModals').then((m) => ({ default: m.RoomInfoModal }))
+);
+const RoomLuckyBagModal = lazy(() =>
+  import('./RoomToolsModals').then((m) => ({ default: m.RoomLuckyBagModal }))
+);
+const RoomMusicModal = lazy(() =>
+  import('./RoomToolsModals').then((m) => ({ default: m.RoomMusicModal }))
+);
+const RoomPkSetupModal = lazy(() =>
+  import('./RoomToolsModals').then((m) => ({ default: m.RoomPkSetupModal }))
+);
+const RoomReportModal = lazy(() =>
+  import('./RoomToolsModals').then((m) => ({ default: m.RoomReportModal }))
+);
+const RoomToolsSheet = lazy(() =>
+  import('./RoomToolsModals').then((m) => ({ default: m.RoomToolsSheet }))
+);
+const RoomVideoSetupModals = lazy(() =>
+  import('./RoomToolsModals').then((m) => ({ default: m.RoomVideoSetupModals }))
+);
 import {
   AppNotification,
   DEFAULT_ROOM_MOD_PERMISSIONS,
@@ -180,12 +213,14 @@ import {
   useToast,
 } from '../ui/LuxUI';
 import { useTheme } from '../../context/ThemeContext';
-import { addLocalAudioFiles, loadLocalTracks, removeLocalTrack } from '../../services/localMusicStore';
-import { RoomEditAppearanceModal } from './RoomEditAppearanceModal';
+import {
+  addLocalAudioFiles,
+  loadLocalTracks,
+  removeLocalTrack,
+  type RoomTrack,
+} from '../../services/localMusicStore';
 import { RoomSeatTile, RoomVipTag } from './RoomSeatTile';
-import { RoomMemberProfileSheet } from './RoomMemberProfileSheet';
-import { RelationDetailModal } from '../relations/RelationDetailModal';
-import { ROOM_BACKGROUNDS, RoomSettingsModal } from './RoomSettingsModal';
+import { ROOM_BACKGROUNDS } from './roomBackgrounds';
 import {
   DEFAULT_AMBIENCE,
   RoomAmbienceConfig,
@@ -203,18 +238,10 @@ import {
   resolveGiftVisual,
 } from './RoomStageEffectsOverlay';
 import {
-  RoomInfoModal,
-  RoomLuckyBagModal,
-  RoomMusicModal,
-  RoomPkSetupModal,
-  RoomReportModal,
-  RoomToolsSheet,
-  RoomTrack,
-  RoomVideoItem,
-  RoomVideoSetupModals,
+  type RoomVideoItem,
   extractYouTubeId,
   fmtSec,
-} from './RoomToolsModals';
+} from './roomToolsUtils';
 
 const DEMO = false;
 const SEAT_GRID_COLS = 4;
@@ -339,7 +366,6 @@ interface RoomChatInputBarProps {
   chatPerm: 'all' | 'members' | 'moderators';
   sendingChat: boolean;
   onSend: (rawText: string) => Promise<boolean>;
-  onFocusChange: (focused: boolean) => void;
   onScrollIntoViewIfNearBottom: () => void;
 }
 
@@ -351,7 +377,6 @@ const RoomChatInputBar = React.memo(
         chatPerm,
         sendingChat,
         onSend,
-        onFocusChange,
         onScrollIntoViewIfNearBottom,
       },
       ref
@@ -417,7 +442,6 @@ const RoomChatInputBar = React.memo(
                 window.clearTimeout(blurTimerRef.current);
                 blurTimerRef.current = null;
               }
-              onFocusChange(true);
               onScrollIntoViewIfNearBottom();
             }}
             onBlur={() => {
@@ -426,7 +450,6 @@ const RoomChatInputBar = React.memo(
               }
               blurTimerRef.current = window.setTimeout(() => {
                 blurTimerRef.current = null;
-                onFocusChange(false);
                 if (typeof window !== 'undefined' && window.innerWidth < 1024) {
                   window.scrollTo(0, 0);
                 }
@@ -613,11 +636,10 @@ export const VoiceRoomModal: React.FC<{
     }
   });
   const [ambienceDraft, setAmbienceDraft] = useState<RoomAmbienceConfig>(DEFAULT_AMBIENCE);
-  const [isChatFocused, setIsChatFocused] = useState(false);
-  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [visualViewportRect, setVisualViewportRect] = useState<{ top: number; height: number } | null>(null);
   const [isChatScrolledUp, setIsChatScrolledUp] = useState(false);
   const [unreadChatCount, setUnreadChatCount] = useState(0);
+  const [maxRenderedChat, setMaxRenderedChat] = useState(80);
   const [showSlowConnectingBanner, setShowSlowConnectingBanner] = useState(false);
   const [retryingVoice, setRetryingVoice] = useState(false);
   const [musicOpen, setMusicOpen] = useState(false);
@@ -1396,6 +1418,7 @@ export const VoiceRoomModal: React.FC<{
         const seen = new Set(prev.map((m) => m.id));
         return [...olderChunk.filter((m) => !seen.has(m.id)), ...prev];
       });
+      setMaxRenderedChat((prev) => prev + Math.max(40, olderChunk.length));
       oldestMsgCursorRef.current = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
       setHasMoreOlderMessages(snap.docs.length === 40);
     } catch {
@@ -1482,7 +1505,6 @@ export const VoiceRoomModal: React.FC<{
   // so the room modal never drifts off-screen or reveals the page underneath.
   useEffect(() => {
     if (minimized || typeof window === 'undefined') {
-      setIsKeyboardOpen(false);
       setVisualViewportRect(null);
       return;
     }
@@ -1495,7 +1517,6 @@ export const VoiceRoomModal: React.FC<{
     const applyViewportUpdate = () => {
       rafId = null;
       if (window.innerWidth >= 1024) {
-        setIsKeyboardOpen((prev) => (prev ? false : prev));
         setVisualViewportRect((prev) => (prev !== null ? null : prev));
         return;
       }
@@ -1506,7 +1527,6 @@ export const VoiceRoomModal: React.FC<{
       const nextHeight = Math.round(vv.height);
       const nextRect = open || nextTop > 0 ? { top: nextTop, height: nextHeight } : null;
 
-      setIsKeyboardOpen((prev) => (prev === open ? prev : open));
       setVisualViewportRect((prev) => {
         if (prev === nextRect) return prev;
         if (!prev && !nextRect) return prev;
@@ -2975,10 +2995,6 @@ export const VoiceRoomModal: React.FC<{
     }
   };
 
-  const handleChatFocusChange = useCallback((focused: boolean) => {
-    setIsChatFocused((prev) => (prev === focused ? prev : focused));
-  }, []);
-
   const handleChatFocusScroll = useCallback(() => {
     if (isChatNearBottomRef.current) {
       window.setTimeout(() => {
@@ -3037,7 +3053,7 @@ export const VoiceRoomModal: React.FC<{
   const handleShareRoom = async () => {
     emitFffEvent('share', { roomId: room.id, roomShortId });
     const roomUrl = getPublicRoomShareUrl(room.id);
-    const txt = `انضم لغرفتي الصوتية "${room.title}" في FFF KSA (ID: ${roomShortId})\n${roomUrl}`;
+    const txt = `انضم لغرفتي الصوتية "${room.title}" في FFF (ID: ${roomShortId})\n${roomUrl}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: room.title, text: txt, url: roomUrl });
@@ -4083,7 +4099,6 @@ export const VoiceRoomModal: React.FC<{
     }
   };
 
-  const isCompactTypingMode = (isKeyboardOpen || isChatFocused) && !videoMode;
   const showVoiceStatusBanner =
     lkState.status === 'reconnecting' ||
     lkState.status === 'error' ||
@@ -4134,15 +4149,16 @@ export const VoiceRoomModal: React.FC<{
             src={room.coverUrl}
             alt=""
             aria-hidden="true"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setStageCoverFailed(true)}
             className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${
-              isDark && voiceNightComfort ? 'opacity-20' : 'opacity-30'
+              isDark && voiceNightComfort ? 'opacity-20' : 'opacity-28'
             }`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(#141417d9,#050506eb_70%,#000000f5)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(12,13,18,0.88)_0%,rgba(6,6,10,0.92)_62%,rgba(3,3,6,0.97)_100%)]"
           />
         </>
       )}
@@ -4170,7 +4186,7 @@ export const VoiceRoomModal: React.FC<{
               setRoomExitSheetOpen(true);
             }}
             aria-label="رجوع وخيارات الغرفة"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/26 hover:bg-black/40 backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/42 hover:bg-black/56 lg:backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
           </button>
@@ -4180,7 +4196,7 @@ export const VoiceRoomModal: React.FC<{
             type="button"
             id="info"
             onClick={() => setRoomInfoOpen(true)}
-            className="group relative flex items-center gap-2.5 text-right bg-black/32 hover:bg-black/44 backdrop-blur-md border border-white/[0.16] hover:border-[#2DD4BF]/42 rounded-[16px] p-[4px] pl-3.5 min-w-0 flex-1 max-w-[238px] sm:max-w-[312px] ml-auto overflow-hidden transition-all duration-200 cursor-pointer shadow-[0_6px_22px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.16)] active:scale-[0.985]"
+            className="group relative flex items-center gap-2.5 text-right bg-black/46 hover:bg-black/58 lg:backdrop-blur-md border border-white/[0.16] hover:border-[#2DD4BF]/42 rounded-[16px] p-[4px] pl-3.5 min-w-0 flex-1 max-w-[238px] sm:max-w-[312px] ml-auto overflow-hidden transition-all duration-200 cursor-pointer shadow-[0_6px_22px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.16)] active:scale-[0.985]"
           >
             <span
               aria-hidden="true"
@@ -4251,7 +4267,7 @@ export const VoiceRoomModal: React.FC<{
                 type="button"
                 onClick={() => setSettingsOpen(true)}
                 aria-label="إعدادات الغرفة"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/26 hover:bg-black/40 backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white/90 hover:text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/42 hover:bg-black/56 lg:backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white/90 hover:text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
               >
                 <Settings className="w-[17px] h-[17px] sm:w-[19px] sm:h-[19px]" />
               </button>
@@ -4262,7 +4278,7 @@ export const VoiceRoomModal: React.FC<{
               onClick={openAmbiencePanel}
               aria-label="أجواء وإضاءة الغرفة وراحة العين"
               title="أجواء وإضاءة الغرفة وراحة العين"
-              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/26 hover:bg-black/40 backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white/90 hover:text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/42 hover:bg-black/56 lg:backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white/90 hover:text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
             >
               <SunMedium
                 className="w-[17px] h-[17px] sm:w-[19px] sm:h-[19px]"
@@ -4291,7 +4307,7 @@ export const VoiceRoomModal: React.FC<{
               type="button"
               onClick={onMinimize}
               aria-label="تصغير الغرفة"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/26 hover:bg-black/40 backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white/90 hover:text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/42 hover:bg-black/56 lg:backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white/90 hover:text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
             >
               <Minimize2 className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px]" />
             </button>
@@ -4300,7 +4316,7 @@ export const VoiceRoomModal: React.FC<{
               id="share"
               onClick={() => void handleShareRoom()}
               aria-label="مشاركة"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/26 hover:bg-black/40 backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/42 hover:bg-black/56 lg:backdrop-blur-md border border-white/[0.14] flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
             >
               <Share className="w-[17px] h-[17px] sm:w-[19px] sm:h-[19px]" />
             </button>
@@ -4371,7 +4387,7 @@ export const VoiceRoomModal: React.FC<{
               <button
                 type="button"
                 onClick={() => setRoomInfoOpen(true)}
-                className="relative overflow-hidden min-h-[26px] px-2.5 rounded-full bg-black/32 hover:bg-black/44 backdrop-blur-md border border-[#F5B82E]/36 hover:border-[#F5B82E]/60 text-[#FDE68A] text-[10.5px] sm:text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(253,230,138,0.2)] tabular-nums active:scale-95 transition-all cursor-pointer"
+                className="relative overflow-hidden min-h-[26px] px-2.5 rounded-full bg-black/46 hover:bg-black/58 lg:backdrop-blur-md border border-[#F5B82E]/36 hover:border-[#F5B82E]/60 text-[#FDE68A] text-[10.5px] sm:text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(253,230,138,0.2)] tabular-nums active:scale-95 transition-all cursor-pointer"
               >
                 <span
                   aria-hidden="true"
@@ -4381,20 +4397,6 @@ export const VoiceRoomModal: React.FC<{
                 <span>مستوى {roomLevel}</span>
               </button>
             </div>
-
-            {isCompactTypingMode && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsChatFocused(false);
-                  chatInputRef.current?.blur();
-                }}
-                className="lg:hidden min-h-[28px] px-3 rounded-full bg-white/[0.1] hover:bg-white/[0.18] text-white/95 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-all"
-              >
-                <span>إظهار المقاعد</span>
-                <Users className="w-3 h-3 text-white/80" />
-              </button>
-            )}
           </div>
 
           {/* Subtle Voice Connection Status Banner (only shown when weak/reconnecting/disconnected) */}
@@ -4435,11 +4437,7 @@ export const VoiceRoomModal: React.FC<{
             </div>
           )}
 
-          <div
-            className={`space-y-1 px-0.5 sm:px-1 transition-all duration-200 lg:block ${
-              isCompactTypingMode ? 'hidden lg:block' : 'block'
-            }`}
-          >
+          <div className="space-y-1 px-0.5 sm:px-1">
             {/* Browser Audio Autoplay Unlock Prompt */}
             {lkState.audioPlaybackBlocked && !speakerMuted && (
               <button
@@ -5377,10 +5375,10 @@ export const VoiceRoomModal: React.FC<{
                 )}
               </button>
 
-              {/* Left (RTL end): Online avatars with VIP tags + #people matte pill */}
+              {/* Left (RTL end): Off-mic listener avatars with VIP tags + #people matte pill */}
               <div className="flex items-center gap-2 min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  {members.slice(0, 3).map((m) => (
+                  {listeners.slice(0, 3).map((m) => (
                     <button
                       key={m.userId}
                       type="button"
@@ -5424,10 +5422,10 @@ export const VoiceRoomModal: React.FC<{
                     setListenersFilter('all');
                     setListenersOpen(true);
                   }}
-                  aria-label="المتواجدون في الغرفة"
+                  aria-label="المستمعون غير على المايك"
                   className="min-h-[34px] px-3 rounded-full bg-[#13131C]/85 hover:bg-[#1C1C28] border border-white/[0.1] text-white text-[12px] sm:text-[12.5px] font-bold inline-flex items-center gap-1.5 tabular-nums shrink-0 cursor-pointer active:scale-95 transition-all"
                 >
-                  <span>{members.length}</span>
+                  <span>{listeners.length}</span>
                   <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/90" />
                 </button>
               </div>
@@ -5439,7 +5437,7 @@ export const VoiceRoomModal: React.FC<{
         <div className="lg:col-span-5 flex flex-col flex-1 min-h-0 lg:my-2 lg:rounded-3xl lg:border lg:border-white/[0.07] lg:bg-[#09090D]/52 lg:backdrop-blur-md lg:overflow-hidden lg:shadow-[0_18px_46px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)]">
           {/* Pinned Important Message Banner above chat */}
           {activePinnedMessage && (
-            <div className="mx-3 mt-1.5 mb-1 rounded-[16px] bg-black/44 backdrop-blur-md px-3 py-2 flex items-start justify-between gap-2 shrink-0">
+            <div className="mx-3 mt-1.5 mb-1 rounded-[16px] bg-black/52 border border-[#F5B82E]/22 lg:backdrop-blur-md px-3 py-2 flex items-start justify-between gap-2 shrink-0 room-msg-enter">
               <button
                 type="button"
                 onClick={() => setPinnedExpanded((v) => !v)}
@@ -5477,29 +5475,39 @@ export const VoiceRoomModal: React.FC<{
               ref={chatContainerRef}
               onScroll={handleChatScroll}
               aria-live="polite"
-              className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain [contain:layout_style] px-3 pt-2 pb-2 flex flex-col gap-2 scroll-smooth [mask-image:linear-gradient(transparent_0%,#000_18px)]"
+              className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain [contain:layout_style] px-3 pt-2 pb-2 flex flex-col gap-2 [mask-image:linear-gradient(transparent_0%,#000_18px)]"
             >
             {/* Minimal circular info icon + matte translucent notice bubble pushed to bottom */}
             <div className="mt-auto mb-0.5 flex items-start gap-2.5 max-w-[92%]">
               <span
                 aria-hidden="true"
-                className="w-8 h-8 rounded-full bg-black/42 backdrop-blur-md text-white/95 flex items-center justify-center shrink-0 mt-0.5"
+                className="w-8 h-8 rounded-full bg-black/52 border border-white/[0.06] text-white/95 flex items-center justify-center shrink-0 mt-0.5"
               >
                 <Info className="w-[18px] h-[18px] stroke-[1.9]" />
               </span>
-              <p className="rounded-[16px] bg-black/44 backdrop-blur-md px-3.5 py-2 text-[13.5px] font-medium leading-[1.48] text-white/95 break-words min-w-0">
+              <p className="rounded-[16px] bg-black/52 border border-white/[0.06] px-3.5 py-2 text-[13.5px] font-medium leading-[1.48] text-white/95 break-words min-w-0">
                 {room.announcement?.trim()
                   ? room.announcement
                   : 'تعرض المحادثة الرسائل من لحظة انضمامك.'}
               </p>
             </div>
 
+            {visibleChatMessages.length > maxRenderedChat && (
+              <button
+                type="button"
+                onClick={() => setMaxRenderedChat((prev) => prev + 60)}
+                className="self-center px-3 py-0.5 rounded-full bg-black/42 hover:bg-black/56 text-[11px] font-bold text-[#FDE68A] transition-colors cursor-pointer"
+              >
+                عرض رسائل سابقة ({visibleChatMessages.length - maxRenderedChat})
+              </button>
+            )}
+
             {hasMoreOlderMessages && (
               <button
                 type="button"
                 disabled={loadingOlderMessages}
                 onClick={() => void handleLoadOlderRoomMessages()}
-                className="self-center px-3 py-0.5 rounded-full bg-black/30 hover:bg-black/45 text-[11px] font-bold text-[#5EEAD4] disabled:opacity-50 transition-colors cursor-pointer"
+                className="self-center px-3 py-0.5 rounded-full bg-black/40 hover:bg-black/54 text-[11px] font-bold text-[#5EEAD4] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {loadingOlderMessages ? 'جاري التحميل...' : 'عرض رسائل أقدم'}
               </button>
@@ -5522,7 +5530,7 @@ export const VoiceRoomModal: React.FC<{
 
               if (visibleChatMessages.length === 0 && chatFilter !== 'all') {
                 return (
-                  <div className="self-center my-2 rounded-2xl bg-black/32 border border-white/[0.08] px-3.5 py-2 flex flex-col items-center gap-1.5 text-center backdrop-blur-sm">
+                  <div className="self-center my-2 rounded-2xl bg-black/48 border border-white/[0.08] px-3.5 py-2 flex flex-col items-center gap-1.5 text-center">
                     <span className="text-[11px] font-semibold text-white/65">
                       {chatFilter === 'gifts'
                         ? 'لا توجد هدايا مرسلة في الدردشة بعد'
@@ -5541,10 +5549,15 @@ export const VoiceRoomModal: React.FC<{
                 );
               }
 
-              return visibleChatMessages.map(({ msg: m, systemCategory }, idx) => {
-                const prevEntry = idx > 0 ? visibleChatMessages[idx - 1] : null;
+              const renderedChatMessages =
+                visibleChatMessages.length > maxRenderedChat
+                  ? visibleChatMessages.slice(-maxRenderedChat)
+                  : visibleChatMessages;
+
+              return renderedChatMessages.map(({ msg: m, systemCategory }, idx) => {
+                const prevEntry = idx > 0 ? renderedChatMessages[idx - 1] : null;
                 const nextEntry =
-                  idx < visibleChatMessages.length - 1 ? visibleChatMessages[idx + 1] : null;
+                  idx < renderedChatMessages.length - 1 ? renderedChatMessages[idx + 1] : null;
                 const prev = prevEntry?.msg ?? null;
                 const next = nextEntry?.msg ?? null;
 
@@ -5627,11 +5640,11 @@ export const VoiceRoomModal: React.FC<{
                       } ${hasChatAfter ? 'mb-0.5' : ''}`}
                     >
                       <span
-                        className={`w-7 h-7 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center shrink-0 mt-0.5 ${sysIconColor}`}
+                        className={`w-7 h-7 rounded-full bg-black/50 border border-white/[0.05] flex items-center justify-center shrink-0 mt-0.5 ${sysIconColor}`}
                       >
                         {sysIcon}
                       </span>
-                      <span className="rounded-[15px] bg-black/40 backdrop-blur-md px-3 py-1.5 text-[12.5px] font-medium leading-[1.45] text-white/92 break-words min-w-0">
+                      <span className="rounded-[15px] bg-black/50 border border-white/[0.05] px-3 py-1.5 text-[12.5px] font-medium leading-[1.45] text-white/92 break-words min-w-0">
                         {m.text}
                       </span>
                     </div>
@@ -5758,14 +5771,14 @@ export const VoiceRoomModal: React.FC<{
                           }
                         : undefined
                     }
-                    className={`self-start max-w-[92%] text-right rounded-[16px] px-3 py-1.5 text-[13px] leading-[1.5] flex items-start gap-2 backdrop-blur-md transition-colors cursor-pointer room-msg-enter ${
+                    className={`self-start max-w-[92%] text-right rounded-[16px] px-3 py-1.5 text-[13px] leading-[1.5] flex items-start gap-2 transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out active:scale-[0.985] cursor-pointer room-msg-enter ${
                       sameSenderAsPrev ? '-mt-1' : ''
                     } ${
                       isSelected
-                        ? 'bg-black/62 ring-1 ring-white/25'
+                        ? 'scale-[1.015] bg-black/72 border border-[#2DD4BF]/40 ring-1 ring-[#2DD4BF]/35 shadow-[0_6px_18px_rgba(0,0,0,0.42)]'
                         : vipStyle
                           ? 'opacity-98'
-                          : 'bg-black/40 hover:bg-black/52'
+                          : 'bg-black/50 border border-white/[0.05] hover:bg-black/62 hover:border-white/[0.12]'
                     }`}
                   >
                     {/* Tiny inline avatar (or subtle spacer when grouped) */}
@@ -5902,7 +5915,7 @@ export const VoiceRoomModal: React.FC<{
 
           {/* Interactive Soundboard FX Tray */}
           {soundboardOpen && (
-            <div className="mx-2 mb-2 rounded-2xl border border-[#F5B82E]/25 bg-[#121118]/95 p-3 space-y-2.5 shadow-[0_14px_38px_rgba(0,0,0,0.65)] backdrop-blur-2xl shrink-0">
+            <div className="mx-2 mb-2 rounded-2xl border border-[#F5B82E]/25 bg-[#121118]/95 p-3 space-y-2.5 shadow-[0_14px_38px_rgba(0,0,0,0.65)] lg:backdrop-blur-2xl shrink-0 room-msg-enter">
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <div className="flex items-center gap-2 text-xs font-black text-[#F6E3A1]">
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#F5B82E]/15 border border-[#F5B82E]/30">
@@ -6038,7 +6051,7 @@ export const VoiceRoomModal: React.FC<{
             if (!activeMsg) return null;
             const liveTarget = memberByIdMap.get(activeMsg.senderId);
             return (
-              <div className="mx-2.5 mb-1.5 rounded-full bg-[#15141D]/92 border border-white/[0.12] px-2 py-1 flex items-center justify-between gap-1.5 shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.4)]">
+              <div className="mx-2.5 mb-1.5 rounded-full bg-[#15141D]/95 border border-[#2DD4BF]/25 px-2 py-1 flex items-center justify-between gap-1.5 shrink-0 shadow-[0_8px_22px_rgba(0,0,0,0.48)] room-msg-enter">
                 <div className="flex items-center gap-1 min-w-0">
                   <button
                     type="button"
@@ -6055,7 +6068,7 @@ export const VoiceRoomModal: React.FC<{
                       setSelectedChatMsgId(null);
                       window.setTimeout(() => chatInputRef.current?.focus(), 40);
                     }}
-                    className="min-h-[30px] px-2.5 rounded-full bg-[#2DD4BF]/18 hover:bg-[#2DD4BF]/28 text-[#5EEAD4] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                    className="min-h-[30px] px-2.5 rounded-full bg-[#2DD4BF]/18 hover:bg-[#2DD4BF]/30 active:scale-95 text-[#5EEAD4] text-[11px] font-bold flex items-center gap-1 transition-all duration-150 cursor-pointer shrink-0"
                   >
                     <CornerUpLeft className="w-3 h-3" />
                     <span>رد</span>
@@ -6067,7 +6080,7 @@ export const VoiceRoomModal: React.FC<{
                       setSelectedChatMsgId(null);
                       window.setTimeout(() => chatInputRef.current?.focus(), 40);
                     }}
-                    className="min-h-[30px] px-2.5 rounded-full bg-[#F5B82E]/16 hover:bg-[#F5B82E]/28 text-[#F6E3A1] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                    className="min-h-[30px] px-2.5 rounded-full bg-[#F5B82E]/16 hover:bg-[#F5B82E]/30 active:scale-95 text-[#F6E3A1] text-[11px] font-bold flex items-center gap-1 transition-all duration-150 cursor-pointer shrink-0"
                   >
                     <AtSign className="w-3 h-3" />
                     <span>منشن</span>
@@ -6079,7 +6092,7 @@ export const VoiceRoomModal: React.FC<{
                         setSelectedMember(liveTarget);
                         setSelectedChatMsgId(null);
                       }}
-                      className="min-h-[30px] px-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white/90 text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                      className="min-h-[30px] px-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-white/90 text-[11px] font-bold flex items-center gap-1 transition-all duration-150 cursor-pointer shrink-0"
                     >
                       <User className="w-3 h-3" />
                       <span>الملف</span>
@@ -6115,7 +6128,7 @@ export const VoiceRoomModal: React.FC<{
 
           {/* Active Reply Preview Chip */}
           {replyTarget && (
-            <div className="mx-2.5 mb-1.5 rounded-xl bg-[#0E1E1D]/92 border border-[#2DD4BF]/25 border-r-2 border-r-[#2DD4BF]/75 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 backdrop-blur-md">
+            <div className="mx-2.5 mb-1.5 rounded-xl bg-[#0E1E1D]/94 border border-[#2DD4BF]/30 border-r-2 border-r-[#2DD4BF]/80 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 lg:backdrop-blur-md room-msg-enter">
               <div className="flex items-center gap-1.5 min-w-0 flex-1 text-[11.5px]">
                 <CornerUpLeft className="w-3.5 h-3.5 text-[#5EEAD4] shrink-0" />
                 <span className="font-bold text-[#5EEAD4] shrink-0">
@@ -6186,7 +6199,6 @@ export const VoiceRoomModal: React.FC<{
               chatPerm={chatPerm}
               sendingChat={sendingChat}
               onSend={handleSendChat}
-              onFocusChange={handleChatFocusChange}
               onScrollIntoViewIfNearBottom={handleChatFocusScroll}
             />
 
@@ -6535,6 +6547,8 @@ export const VoiceRoomModal: React.FC<{
       </BottomSheetModal>
 
       {/* Modular Tools Sheet */}
+      {toolsOpen && (
+      <Suspense fallback={null}>
       <RoomToolsSheet
         open={toolsOpen}
         onClose={() => setToolsOpen(false)}
@@ -6635,6 +6649,8 @@ export const VoiceRoomModal: React.FC<{
         resyncingRoom={resyncingRoom}
         onLeaveRoom={() => void handleLeaveRoom()}
       />
+      </Suspense>
+      )}
 
       {greddyCatOpen && (
         <Suspense fallback={null}>
@@ -6664,6 +6680,8 @@ export const VoiceRoomModal: React.FC<{
         onReset={handleResetAmbience}
       />
 
+      {pkSetupOpen && (
+      <Suspense fallback={null}>
       <RoomPkSetupModal
         open={pkSetupOpen}
         onClose={() => setPkSetupOpen(false)}
@@ -6672,8 +6690,12 @@ export const VoiceRoomModal: React.FC<{
           showToast(`بدأ تحدي ${teamA} × ${teamB}!`, 'success');
         }}
       />
+      </Suspense>
+      )}
 
-      {/* Modular Music Player Sheet */}
+      {/* Modular Music Player Sheet (lazy-loaded on demand) */}
+      {musicOpen && (
+      <Suspense fallback={null}>
       <RoomMusicModal
         open={musicOpen}
         onClose={() => setMusicOpen(false)}
@@ -6837,8 +6859,12 @@ export const VoiceRoomModal: React.FC<{
             : undefined
         }
       />
+      </Suspense>
+      )}
 
-      {/* Real Wallet Lucky Bag Dropper */}
+      {/* Real Wallet Lucky Bag Dropper (lazy-loaded on demand) */}
+      {luckyBagModalOpen && (
+      <Suspense fallback={null}>
       <RoomLuckyBagModal
         open={luckyBagModalOpen}
         onClose={() => setLuckyBagModalOpen(false)}
@@ -6864,8 +6890,12 @@ export const VoiceRoomModal: React.FC<{
           }
         }}
       />
+      </Suspense>
+      )}
 
-      {/* Video Mode Modals */}
+      {/* Video Mode Modals (lazy-loaded on demand) */}
+      {(videoConfirmOpen || videoRemovedAlertOpen || addVideoOpen) && (
+      <Suspense fallback={null}>
       <RoomVideoSetupModals
         videoConfirmOpen={videoConfirmOpen}
         onCloseConfirm={() => setVideoConfirmOpen(false)}
@@ -6892,6 +6922,8 @@ export const VoiceRoomModal: React.FC<{
           showToast(`تم تشغيل ومزامنة: ${vid.title}`, 'success');
         }}
       />
+      </Suspense>
+      )}
 
       {/* Synced Poll Creator Modal */}
       <BottomSheetModal open={pollOpen} onClose={() => setPollOpen(false)} title="إنشاء تصويت مباشر">
@@ -6981,7 +7013,9 @@ export const VoiceRoomModal: React.FC<{
         </form>
       </BottomSheetModal>
 
-      {/* Occupied Seat Member Profile Sheet */}
+      {/* Occupied Seat Member Profile Sheet (lazy-loaded on demand) */}
+      {selectedMember && (
+      <Suspense fallback={null}>
       <RoomMemberProfileSheet
         member={selectedMember}
         currentUser={profile}
@@ -7057,6 +7091,8 @@ export const VoiceRoomModal: React.FC<{
           );
         }}
       />
+      </Suspense>
+      )}
 
       {/* Listeners & Raised Hands Sheet */}
       <BottomSheetModal
@@ -8222,7 +8258,9 @@ export const VoiceRoomModal: React.FC<{
         )}
       </BottomSheetModal>
 
-      {/* Room Info Sheet ("معلومات الغرفة") */}
+      {/* Room Info Sheet (lazy-loaded on demand) */}
+      {roomInfoOpen && (
+      <Suspense fallback={null}>
       <RoomInfoModal
         open={roomInfoOpen}
         onClose={() => setRoomInfoOpen(false)}
@@ -8241,8 +8279,12 @@ export const VoiceRoomModal: React.FC<{
         onOpenReport={() => setReportOpen(true)}
         onInvite={() => void handleShareRoom()}
       />
+      </Suspense>
+      )}
 
-      {/* Direct Room Appearance Edit Modal (Title, Logo, Cover) */}
+      {/* Direct Room Appearance Edit Modal (lazy-loaded on demand) */}
+      {editAppearanceOpen && (
+      <Suspense fallback={null}>
       <RoomEditAppearanceModal
         open={editAppearanceOpen}
         onClose={() => setEditAppearanceOpen(false)}
@@ -8265,8 +8307,12 @@ export const VoiceRoomModal: React.FC<{
           }
         }}
       />
+      </Suspense>
+      )}
 
-      {/* Video-Exact Full Room Settings Screen */}
+      {/* Video-Exact Full Room Settings Screen (lazy-loaded on demand) */}
+      {settingsOpen && (
+      <Suspense fallback={null}>
       <RoomSettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -8413,8 +8459,12 @@ export const VoiceRoomModal: React.FC<{
           showToast('تم مسح المحادثة للجميع.', 'success');
         }}
       />
+      </Suspense>
+      )}
 
-      {/* Room Report Modal */}
+      {/* Room Report Modal (lazy-loaded on demand) */}
+      {reportOpen && (
+      <Suspense fallback={null}>
       <RoomReportModal
         reportOpen={reportOpen}
         onCloseReport={() => setReportOpen(false)}
@@ -8424,12 +8474,18 @@ export const VoiceRoomModal: React.FC<{
           showToast('تم إرسال البلاغ للمراجعة بنجاح.', 'success');
         }}
       />
+      </Suspense>
+      )}
 
+      {detailRelationModal && (
+      <Suspense fallback={null}>
       <RelationDetailModal
         relationship={detailRelationModal}
         onClose={() => setDetailRelationModal(null)}
         me={profile}
       />
+      </Suspense>
+      )}
     </div>
   );
 };

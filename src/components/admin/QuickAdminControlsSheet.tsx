@@ -449,8 +449,8 @@ export const QuickAdminControlsSheet: React.FC<QuickAdminControlsSheetProps> = (
                               <Lock className="w-3 h-3 text-[#B47709] dark:text-amber-300 shrink-0" />
                             )}
                             {!rm.isActive && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/12 text-rose-700 dark:text-rose-300 border border-rose-500/25 shrink-0">
-                                معطلة
+                              <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 shrink-0">
+                                · معطلة
                               </span>
                             )}
                           </div>

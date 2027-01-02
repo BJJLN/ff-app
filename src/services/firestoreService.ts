@@ -387,7 +387,7 @@ export async function ensureUserInitialized(user: User): Promise<void> {
             publicIdStyle: defaultStyle,
             displayName,
             avatarUrl,
-            bio: 'أهلاً بكم في عالم FFF KSA الصوتي الفاخر',
+            bio: 'أهلاً بكم في عالم FFF الصوتي الفاخر',
             vipPoints: 0,
             activeFrameId: '',
             activeEntryEffectId: '',
@@ -434,7 +434,7 @@ export async function ensureUserInitialized(user: User): Promise<void> {
           const notifRef = doc(db, 'notifications', makeDocId('notif'));
           tx.set(notifRef, {
             userId: uid,
-            title: 'مرحباً بك في FFF KSA',
+            title: 'مرحباً بك في FFF',
             body: `تم تفعيل حسابك ومنحك 1,000 عملة ترحيبية ورقم ID الخاص بك هو ${formatPublicId(candidate)}.`,
             type: 'system',
             isRead: false,

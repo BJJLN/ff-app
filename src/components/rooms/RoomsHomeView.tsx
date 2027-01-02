@@ -17,6 +17,7 @@ import acousticBannerImg from '../../assets/images/rooms_acoustic_poetry_banner_
 import diwaniyaBannerImg from '../../assets/images/rooms_diwaniya_challenge_banner_1797281551724.jpg';
 import partyImg from '../../assets/images/toptop_party_stage_1796691410908.jpg';
 import { OperationType, auth, db, handleFirestoreError } from '../../firebase';
+import { getCachedValue, setCachedValue } from '../../services/clientCache';
 import {
   STARTER_ROOM_IDS,
   createVoiceRoom,
@@ -68,7 +69,7 @@ const BANNER_SLIDES: RoomBannerSlide[] = [
   {
     id: 'stage',
     kicker: 'سهرات مباشرة',
-    title: 'حفلات FFF KSA الصوتية',
+    title: 'حفلات FFF الصوتية',
     subtitle: 'غرف حية ومسابقات أسبوعية مع نخبة المضيفين',
     ctaLabel: 'انضم لأقوى Room',
     image: partyImg,
@@ -110,8 +111,13 @@ export const RoomsHomeView: React.FC<{
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [rooms, setRooms] = useState<VoiceRoom[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [rooms, setRooms] = useState<VoiceRoom[]>(() => {
+    return getCachedValue<VoiceRoom[]>('rooms_directory_v1', { allowStale: true }) ?? [];
+  });
+  const [loading, setLoading] = useState<boolean>(() => {
+    const cached = getCachedValue<VoiceRoom[]>('rooms_directory_v1', { allowStale: true });
+    return !cached || cached.length === 0;
+  });
   const [error, setError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const [bannerIndex, setBannerIndex] = useState(0);
@@ -201,6 +207,7 @@ export const RoomsHomeView: React.FC<{
             return tsMillis(b.createdAt) - tsMillis(a.createdAt);
           });
         setRooms(list);
+        setCachedValue('rooms_directory_v1', list, 2 * 60 * 1000);
         setLoading(false);
       },
       (err) => {

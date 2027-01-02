@@ -17,37 +17,28 @@ import {
 } from 'firebase/firestore';
 import {
   AlertTriangle,
-  Ban,
   CheckCircle2,
-  ChevronDown,
-  Clock,
-  Coins,
   Copy,
   Crown,
-  FileText,
+  ExternalLink,
   Flag,
-  Gem,
   History,
+  KeyRound,
   Lock,
   Megaphone,
-  MoreHorizontal,
   Pin,
   Power,
   PowerOff,
   Radio,
-  Search,
+  RefreshCw,
   Shield,
-  ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Trash2,
-  UserCheck,
   Users,
-  KeyRound,
   X,
   XCircle,
 } from 'lucide-react';
-import { OperationType, db, handleFirestoreError } from '../../firebase';
+import { OperationType, db } from '../../firebase';
 import {
   STARTER_ROOM_IDS,
   adminDeleteRoom,
@@ -64,9 +55,6 @@ import {
   subscribePublicIdSettings,
   subscribeSecurityConfig,
 } from '../../services/firestoreService';
-import { QuickAdminControlsSheet, QuickAdminMode } from './QuickAdminControlsSheet';
-import { AdminSecurityTab } from './AdminSecurityTab';
-import { IssueWarningSheet } from './IssueWarningSheet';
 import {
   AdminAuditLog,
   DEFAULT_PUBLIC_ID_LENGTH,
@@ -76,7 +64,6 @@ import {
   PublicIdLength,
   PublicIdSettings,
   PublicIdStyleId,
-  STAFF_BADGE_CATALOG,
   SecurityConfig,
   StaffBadgeId,
   UserProfile,
@@ -98,38 +85,45 @@ import {
   vipLevelFor,
 } from '../../types/app';
 import {
-  BottomSheetModal,
   ConfirmDialogModal,
-  GoldAvatar,
   GoldButton,
   PublicIdBadge,
   SecondaryButton,
-  StaffProfileBanner,
-  VipBadge,
-  VipUsername,
   useToast,
 } from '../ui/LuxUI';
+import { QuickAdminControlsSheet, QuickAdminMode } from './QuickAdminControlsSheet';
+import { AdminSecurityTab } from './AdminSecurityTab';
+import { IssueWarningSheet } from './IssueWarningSheet';
+import { AdminOverviewTab } from './AdminOverviewTab';
+import { AdminMemberEditorModal } from './AdminMemberEditorModal';
+import {
+  ADMIN_NAV_GROUPS,
+  ADMIN_PAGE_SIZE,
+  AdminDashboardMember,
+  AdminDashboardStats,
+  AdminEmptyState,
+  AdminFilterBar,
+  AdminMemberStatus,
+  AdminSearchInput,
+  AdminSkeletonRows,
+  ConfirmState,
+  FLAT_ADMIN_TABS,
+  LogFilterId,
+  MemberFilterId,
+  REASON_LABELS,
+  REPORT_STATUS_META,
+  ROLE_META,
+  ReportFilterId,
+  RoomFilterId,
+  TabId,
+  memberFilters,
+  numberFormat,
+  safeReportFirestoreError,
+  statusLabels,
+  statusTextClass,
+} from './adminShared';
 
-export type AdminMemberStatus = 'online' | 'offline' | 'suspended';
-
-export interface AdminDashboardMember {
-  id: string;
-  name: string;
-  points: number;
-  vipLevel: number;
-  status: AdminMemberStatus;
-  avatarUrl?: string;
-  publicId: number;
-  role: UserProfile['role'];
-  userProfile: UserProfile;
-}
-
-export interface AdminDashboardStats {
-  members: number;
-  vip: number;
-  reports: number;
-  activeRooms: number;
-}
+export type { AdminDashboardMember, AdminDashboardStats, AdminMemberStatus };
 
 export interface AdminPanelModalProps {
   open: boolean;
@@ -138,134 +132,13 @@ export interface AdminPanelModalProps {
   onOpenUserProfile?: (userId: string) => void;
 }
 
-type TabId = 'members' | 'reports' | 'rooms' | 'security' | 'log';
-type MemberFilterId = 'all' | 'online' | 'offline' | 'vip' | 'suspended';
-type ReportFilterId = 'pending' | 'all' | 'closed';
-type RoomFilterId = 'all' | 'active' | 'featured' | 'inactive';
-type LogFilterId = 'all' | 'economy' | 'moderation' | 'security' | 'content';
-
-type ConfirmState =
-  | {
-      kind: 'delete_room';
-      room: VoiceRoom;
-    }
-  | {
-      kind: 'toggle_ban';
-      user: UserProfile;
-      nextBan: boolean;
-    }
-  | {
-      kind: 'change_role';
-      user: UserProfile;
-      nextRole: UserProfile['role'];
-    }
-  | {
-      kind: 'update_public_id';
-      user: UserProfile;
-      nextPublicId: number;
-      nextStyle: PublicIdStyleId;
-    }
-  | {
-      kind: 'disable_all_rooms';
-    }
-  | {
-      kind: 'enable_all_rooms';
-    };
-
-const numberFormat = new Intl.NumberFormat('ar-SA');
-const ADMIN_PAGE_SIZE = 40;
-
-const adminTabs = [
-  { id: 'members', label: 'الأعضاء', icon: Users },
-  { id: 'reports', label: 'البلاغات', icon: Flag },
-  { id: 'rooms', label: 'الغرف', icon: Radio },
-  { id: 'security', label: 'الأمان', icon: ShieldAlert },
-  { id: 'log', label: 'السجل', icon: FileText },
-] as const;
-
-const memberFilters = [
-  { id: 'all', label: 'الكل' },
-  { id: 'online', label: 'متصل' },
-  { id: 'offline', label: 'غير متصل' },
-  { id: 'vip', label: 'VIP' },
-  { id: 'suspended', label: 'موقوف' },
-] as const;
-
-const statusLabels: Record<AdminMemberStatus, string> = {
-  online: 'متصل',
-  offline: 'غير متصل',
-  suspended: 'موقوف',
-};
-
-const REASON_LABELS: Record<UserReport['reason'], string> = {
-  spam: 'إزعاج / سبام',
-  harassment: 'تحرش أو إساءة',
-  hate: 'خطاب كراهية',
-  sexual: 'محتوى غير لائق',
-  violence: 'عنف أو تهديد',
-  underage: 'قاصر',
-  other: 'أخرى',
-};
-
-const REPORT_STATUS_META: Record<
-  UserReport['status'],
-  { label: string; badgeClass: string }
-> = {
-  open: {
-    label: 'مفتوح',
-    badgeClass: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
-  },
-  reviewing: {
-    label: 'قيد المراجعة',
-    badgeClass: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
-  },
-  resolved: {
-    label: 'تم الحل',
-    badgeClass: 'border-teal-500/40 bg-teal-500/15 text-teal-300',
-  },
-  dismissed: {
-    label: 'مرفوض',
-    badgeClass: 'border-white/10 bg-white/[0.06] text-white/50',
-  },
-};
-
-const ROLE_META: Record<
-  UserProfile['role'],
-  { label: string; badgeClass: string }
-> = {
-  admin: {
-    label: 'أدمن',
-    badgeClass: 'border-amber-400/40 bg-amber-400/15 text-amber-300',
-  },
-  moderator: {
-    label: 'مشرف',
-    badgeClass: 'border-teal-400/40 bg-teal-400/15 text-teal-300',
-  },
-  member: {
-    label: 'عضو',
-    badgeClass: 'border-white/10 bg-white/[0.06] text-white/50',
-  },
-};
-
-function safeReportFirestoreError(
-  err: unknown,
-  op: OperationType,
-  path: string
-): void {
-  try {
-    handleFirestoreError(err, op, path);
-  } catch {
-    // Logged without crashing listener thread
-  }
-}
-
 export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   open,
   onClose,
   actor,
   onOpenUserProfile,
 }) => {
-  const [activeTab, setActiveTab] = useState<TabId>('members');
+  const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [memberFilter, setMemberFilter] = useState<MemberFilterId>('all');
   const [memberSearch, setMemberSearch] = useState('');
 
@@ -300,6 +173,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
   const [kpiCounts, setKpiCounts] = useState<AdminDashboardStats | null>(null);
   const [statsRefreshTick, setStatsRefreshTick] = useState(0);
+  const [refreshingStats, setRefreshingStats] = useState(false);
 
   const [extraUsersMap, setExtraUsersMap] = useState<Record<string, UserProfile>>({});
   const requestedProfileIdsRef = useRef<Set<string>>(new Set());
@@ -313,7 +187,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     logs: true,
   });
 
-  // Additional tab search & filters
+  // Tab search & filters
   const [reportFilter, setReportFilter] = useState<ReportFilterId>('pending');
   const [reportSearch, setReportSearch] = useState('');
   const [roomFilter, setRoomFilter] = useState<RoomFilterId>('all');
@@ -427,10 +301,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
   useEffect(() => {
     if (!open) return;
-    const unsub = subscribeSecurityConfig((cfg) => {
-      setSecurityConfig(cfg);
-    });
-    return () => unsub();
+    return subscribeSecurityConfig((cfg) => setSecurityConfig(cfg));
   }, [open]);
 
   // Global publicId settings listener + reset paginated state on close
@@ -460,10 +331,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     });
   }, [open]);
 
-  // Lightweight KPI count aggregation (avoids downloading 450 docs just for header counts)
+  // Lightweight KPI count aggregation
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    setRefreshingStats(true);
     void Promise.allSettled([
       getCountFromServer(collection(db, 'profiles')),
       getCountFromServer(
@@ -484,13 +356,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         activeRooms:
           roomsRes.status === 'fulfilled' ? roomsRes.value.data().count : prev?.activeRooms ?? 0,
       }));
+      setRefreshingStats(false);
     });
     return () => {
       cancelled = true;
     };
   }, [open, statsRefreshTick]);
 
-  // Active-tab-only Firestore listener (limit 40 per tab + startAfter pagination)
+  // Active-tab-only Firestore listeners (limit 40 + startAfter pagination)
   useEffect(() => {
     if (!open) return;
 
@@ -554,26 +427,28 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       );
     }
 
-    setLoadingState((prev) => ({ ...prev, logs: true }));
-    return onSnapshot(
-      query(collection(db, 'adminLogs'), orderBy('createdAt', 'desc'), limit(ADMIN_PAGE_SIZE)),
-      (snap) => {
-        const list = snap.docs.map((d) => ({ ...(d.data() as Omit<AdminAuditLog, 'id'>), id: d.id }));
-        setLiveLogs(list);
-        if (!logsPaginatedRef.current) {
-          logsCursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
-          setHasMoreLogs(snap.docs.length === ADMIN_PAGE_SIZE);
+    if (activeTab === 'log') {
+      setLoadingState((prev) => ({ ...prev, logs: true }));
+      return onSnapshot(
+        query(collection(db, 'adminLogs'), orderBy('createdAt', 'desc'), limit(ADMIN_PAGE_SIZE)),
+        (snap) => {
+          const list = snap.docs.map((d) => ({ ...(d.data() as Omit<AdminAuditLog, 'id'>), id: d.id }));
+          setLiveLogs(list);
+          if (!logsPaginatedRef.current) {
+            logsCursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
+            setHasMoreLogs(snap.docs.length === ADMIN_PAGE_SIZE);
+          }
+          setLoadingState((prev) => ({ ...prev, logs: false }));
+        },
+        (err) => {
+          safeReportFirestoreError(err, OperationType.LIST, 'adminLogs');
+          setLoadingState((prev) => ({ ...prev, logs: false }));
         }
-        setLoadingState((prev) => ({ ...prev, logs: false }));
-      },
-      (err) => {
-        safeReportFirestoreError(err, OperationType.LIST, 'adminLogs');
-        setLoadingState((prev) => ({ ...prev, logs: false }));
-      }
-    );
+      );
+    }
   }, [open, activeTab]);
 
-  // Targeted server-side publicId lookup when searching by numeric ID on Members tab
+  // Targeted server-side publicId lookup when searching numeric IDs on Members tab
   useEffect(() => {
     if (!open || activeTab !== 'members') return;
     const raw = normalizeAsciiDigits(memberSearch.trim()).replace(/^id\s*:?\s*/i, '');
@@ -584,9 +459,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     const targetNum = Number(raw);
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      void getDocs(
-        query(collection(db, 'profiles'), where('publicId', '==', targetNum), limit(5))
-      )
+      void getDocs(query(collection(db, 'profiles'), where('publicId', '==', targetNum), limit(5)))
         .then((snap) => {
           if (cancelled) return;
           setSearchedUsers(snap.docs.map((d) => ({ ...(d.data() as UserProfile), id: d.id })));
@@ -614,8 +487,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         )
       );
       usersPaginatedRef.current = true;
-      const next = snap.docs.map((d) => ({ ...(d.data() as UserProfile), id: d.id }));
-      setOlderUsers((prev) => [...prev, ...next]);
+      setOlderUsers((prev) => [
+        ...prev,
+        ...snap.docs.map((d) => ({ ...(d.data() as UserProfile), id: d.id })),
+      ]);
       usersCursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
       setHasMoreUsers(snap.docs.length === ADMIN_PAGE_SIZE);
     } catch {
@@ -638,8 +513,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         )
       );
       reportsPaginatedRef.current = true;
-      const next = snap.docs.map((d) => ({ ...(d.data() as Omit<UserReport, 'id'>), id: d.id }));
-      setOlderReports((prev) => [...prev, ...next]);
+      setOlderReports((prev) => [
+        ...prev,
+        ...snap.docs.map((d) => ({ ...(d.data() as Omit<UserReport, 'id'>), id: d.id })),
+      ]);
       reportsCursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
       setHasMoreReports(snap.docs.length === ADMIN_PAGE_SIZE);
     } catch {
@@ -662,8 +539,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         )
       );
       roomsPaginatedRef.current = true;
-      const next = snap.docs.map((d) => ({ ...(d.data() as Omit<VoiceRoom, 'id'>), id: d.id }));
-      setOlderRooms((prev) => [...prev, ...next]);
+      setOlderRooms((prev) => [
+        ...prev,
+        ...snap.docs.map((d) => ({ ...(d.data() as Omit<VoiceRoom, 'id'>), id: d.id })),
+      ]);
       roomsCursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
       setHasMoreRooms(snap.docs.length === ADMIN_PAGE_SIZE);
     } catch {
@@ -686,8 +565,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         )
       );
       logsPaginatedRef.current = true;
-      const next = snap.docs.map((d) => ({ ...(d.data() as Omit<AdminAuditLog, 'id'>), id: d.id }));
-      setOlderLogs((prev) => [...prev, ...next]);
+      setOlderLogs((prev) => [
+        ...prev,
+        ...snap.docs.map((d) => ({ ...(d.data() as Omit<AdminAuditLog, 'id'>), id: d.id })),
+      ]);
       logsCursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
       setHasMoreLogs(snap.docs.length === ADMIN_PAGE_SIZE);
     } catch {
@@ -711,7 +592,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
   // Fetch missing reporter / target profiles
   useEffect(() => {
-    if (!open || reports.length === 0 || loadingState.users) return;
+    if (!open || reports.length === 0) return;
 
     const missingIds = new Set<string>();
     for (const rep of reports) {
@@ -732,9 +613,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       idsToFetch.map(async (uid) => {
         try {
           const snap = await getDoc(doc(db, 'profiles', uid));
-          if (snap.exists()) {
-            return { ...(snap.data() as UserProfile), id: snap.id };
-          }
+          if (snap.exists()) return { ...(snap.data() as UserProfile), id: snap.id };
         } catch {
           // non-blocking
         }
@@ -754,9 +633,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, reports, usersById, loadingState.users]);
+  }, [open, reports, usersById]);
 
-  // Sync editing user only when Firestore delivers a newer snapshot with changed fields
+  // Sync editing user when Firestore updates
   useEffect(() => {
     if (!editingUser) {
       lastSyncedUserRef.current = null;
@@ -766,13 +645,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     if (!latest || latest === lastSyncedUserRef.current) return;
     const prev = lastSyncedUserRef.current;
     lastSyncedUserRef.current = latest;
-    if (latest !== editingUser) {
-      setEditingUser(latest);
-    }
+    if (latest !== editingUser) setEditingUser(latest);
     if (!prev || prev.id !== latest.id) return;
-    if (latest.role !== prev.role) {
-      setSelectedRole(latest.role);
-    }
+    if (latest.role !== prev.role) setSelectedRole(latest.role);
     if ((latest.staffBadgeId || 'none') !== (prev.staffBadgeId || 'none')) {
       setSelectedStaffBadgeId(latest.staffBadgeId || 'none');
     }
@@ -782,11 +657,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     if (latest.publicId !== prev.publicId) {
       setCustomPublicIdInput(String(latest.publicId || ''));
       const len = String(latest.publicId || '').length;
-      if (PUBLIC_ID_LENGTH_OPTIONS.includes(len as PublicIdLength)) {
-        setSelectedPublicIdLength(len as PublicIdLength);
-      } else {
-        setSelectedPublicIdLength('custom');
-      }
+      setSelectedPublicIdLength(
+        PUBLIC_ID_LENGTH_OPTIONS.includes(len as PublicIdLength)
+          ? (len as PublicIdLength)
+          : 'custom'
+      );
       setPublicIdServerError('');
     }
     if (resolvePublicIdStyle(latest.publicIdStyle).id !== resolvePublicIdStyle(prev.publicIdStyle).id) {
@@ -794,16 +669,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     }
   }, [usersById, editingUser]);
 
-  // Determine status for member
-  const getMemberStatus = (u: UserProfile): AdminMemberStatus => {
-    if (u.isBanned) return 'suspended';
-    if (u.id === actor.id) return 'online';
-    const updatedMs = tsMillis(u.updatedAt);
-    if (updatedMs > 0 && Date.now() - updatedMs < 30 * 60 * 1000) return 'online';
-    return 'offline';
-  };
+  const getMemberStatus = useCallback(
+    (u: UserProfile): AdminMemberStatus => {
+      if (u.isBanned) return 'suspended';
+      if (u.id === actor.id) return 'online';
+      const updatedMs = tsMillis(u.updatedAt);
+      if (updatedMs > 0 && Date.now() - updatedMs < 30 * 60 * 1000) return 'online';
+      return 'offline';
+    },
+    [actor.id]
+  );
 
-  // Convert UserProfile to AdminDashboardMember
   const dashboardMembers = useMemo<AdminDashboardMember[]>(() => {
     return users.map((u) => ({
       id: u.id,
@@ -816,7 +692,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       role: u.role,
       userProfile: u,
     }));
-  }, [users, actor.id]);
+  }, [users, getMemberStatus]);
 
   const memberCounts = useMemo(
     () => ({
@@ -831,20 +707,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
   const visibleMembers = useMemo(() => {
     const q = memberSearch.trim().toLowerCase();
-
     return dashboardMembers.filter((m) => {
       const matchesSearch =
         !q ||
         m.name.toLowerCase().includes(q) ||
         matchesPublicIdQuery(m.publicId, q) ||
         m.id.toLowerCase().includes(q);
-
       const matchesFilter =
         memberFilter === 'all' ||
         (memberFilter === 'vip' && m.vipLevel > 0) ||
         (memberFilter === 'suspended' && m.status === 'suspended') ||
         m.status === memberFilter;
-
       return matchesSearch && matchesFilter;
     });
   }, [dashboardMembers, memberSearch, memberFilter]);
@@ -957,17 +830,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     });
   }, [logs, logFilter, logSearch]);
 
-  // Overall statistics matching AdminDashboardStats (server-aggregated when available)
-  const stats: AdminDashboardStats = useMemo(() => {
-    return {
-      members: kpiCounts?.members ?? users.length,
-      vip: kpiCounts?.vip ?? memberCounts.vip,
-      reports: kpiCounts?.reports ?? reportCounts.pending,
-      activeRooms: kpiCounts?.activeRooms ?? roomCounts.active,
-    };
-  }, [kpiCounts, users.length, memberCounts.vip, reportCounts.pending, roomCounts.active]);
+  const stats: AdminDashboardStats = useMemo(() => ({
+    members: kpiCounts?.members ?? users.length,
+    vip: kpiCounts?.vip ?? memberCounts.vip,
+    reports: kpiCounts?.reports ?? reportCounts.pending,
+    activeRooms: kpiCounts?.activeRooms ?? roomCounts.active,
+  }), [kpiCounts, users.length, memberCounts.vip, reportCounts.pending, roomCounts.active]);
 
-  // User editor actions
+  // Editor actions
   const openEditorForUser = useCallback((u: UserProfile) => {
     const lvl = vipLevelFor(u.vipPoints || 0);
     lastSyncedUserRef.current = u;
@@ -1032,9 +902,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     try {
       const presetPts =
         selectedVipLevel === 0 ? 0 : VIP_LEVELS[selectedVipLevel - 1].totalPoints;
-      const useCustom =
-        parsedCustomPoints !== null && parsedCustomPoints !== presetPts;
-
+      const useCustom = parsedCustomPoints !== null && parsedCustomPoints !== presetPts;
       const { newLevel } = await adminSetUserVip({
         actor,
         target: editingUser,
@@ -1042,10 +910,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         customPoints: useCustom ? parsedCustomPoints : undefined,
       });
       setStatsRefreshTick((t) => t + 1);
-      showToast(
-        `تم تحديث مستوى ${editingUser.displayName} إلى VIP ${newLevel}`,
-        'success'
-      );
+      showToast(`تم تحديث مستوى ${editingUser.displayName} إلى VIP ${newLevel}`, 'success');
     } catch {
       showToast('تعذر حفظ مستوى VIP، تحقق من الصلاحيات.', 'error');
     } finally {
@@ -1083,11 +948,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         defaultStyle: draftDefaultStyle,
       });
       showToast(
-        `تم حفظ إعدادات الأرقام الجديدة (${draftDefaultLength} أرقام) — تُطبق على الحسابات الجديدة فقط.`,
+        `تم حفظ إعدادات المعرفات الجديدة (${draftDefaultLength} أرقام) بنجاح.`,
         'success'
       );
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'تعذر حفظ إعدادات أرقام الحسابات.', 'error');
+      showToast(err instanceof Error ? err.message : 'تعذر حفظ إعدادات المعرفات.', 'error');
     } finally {
       setSavingIdSettings(false);
     }
@@ -1129,8 +994,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       setSelectedPublicIdStyle(updated.publicIdStyle);
       showToast(
         updated.publicId !== targetUser.publicId
-          ? `تم تحديث رقم الحساب للعضو ${targetUser.displayName} إلى ${updated.publicId} بنجاح`
-          : `تم تحديث نمط شارة الـ ID للعضو ${targetUser.displayName} بنجاح`,
+          ? `تم تحديث رقم الحساب إلى ${updated.publicId} بنجاح`
+          : `تم تحديث نمط الشارة بنجاح`,
         'success'
       );
     } catch (err) {
@@ -1168,7 +1033,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         nextStyle: selectedPublicIdStyle,
       });
     } catch {
-      // toast & inline error already shown
+      // already notified
     }
   };
 
@@ -1229,7 +1094,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     if (!editingUser || !staffBadgeChanged) return;
     setBusyKey('staffBadge');
     try {
-      const nextTitle = selectedStaffBadgeId === 'none' ? '' : customStaffBadgeTitle.trim().slice(0, 32);
+      const nextTitle =
+        selectedStaffBadgeId === 'none' ? '' : customStaffBadgeTitle.trim().slice(0, 32);
       await adminSetUserStaffBadge({
         actor,
         target: editingUser,
@@ -1256,8 +1122,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       const resolved = resolveStaffBadge(selectedStaffBadgeId, nextTitle);
       showToast(
         resolved
-          ? `تم منح ${editingUser.displayName} البنر الرسمي: ${resolved.displayTitle}`
-          : `تمت إزالة البنر الإداري عن ${editingUser.displayName}`,
+          ? `تم منح البنر الرسمي: ${resolved.displayTitle}`
+          : `تمت إزالة البنر الإداري`,
         'success'
       );
     } catch (err) {
@@ -1351,7 +1217,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             : 'تم رفض البلاغ';
       showToast(msg, newStatus === 'dismissed' ? 'gold' : 'success');
     } catch {
-      showToast('تعذر تحديث حالة البلاغ، حاول مرة أخرى.', 'error');
+      showToast('تعذر تحديث حالة البلاغ.', 'error');
     } finally {
       setBusyReportId(null);
     }
@@ -1373,7 +1239,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         'success'
       );
     } catch {
-      showToast('تعذر تحديث حالة تمييز الغرفة.', 'error');
+      showToast('تعذر تحديث حالة التمييز.', 'error');
     } finally {
       setBusyRoomId(null);
     }
@@ -1422,10 +1288,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           nextStyle: confirmState.nextStyle,
         });
       } else if (confirmState.kind === 'disable_all_rooms') {
-        const { updatedCount } = await adminSetAllRoomsActive({
-          actor,
-          isActive: false,
-        });
+        const { updatedCount } = await adminSetAllRoomsActive({ actor, isActive: false });
         setStatsRefreshTick((t) => t + 1);
         showToast(
           updatedCount > 0
@@ -1434,10 +1297,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           'gold'
         );
       } else if (confirmState.kind === 'enable_all_rooms') {
-        const { updatedCount } = await adminSetAllRoomsActive({
-          actor,
-          isActive: true,
-        });
+        const { updatedCount } = await adminSetAllRoomsActive({ actor, isActive: true });
         setStatsRefreshTick((t) => t + 1);
         showToast(
           updatedCount > 0
@@ -1450,9 +1310,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     } catch (err) {
       if (confirmState.kind !== 'update_public_id') {
         showToast(
-          err instanceof Error
-            ? err.message
-            : 'تعذر إتمام الإجراء، تحقق من الصلاحيات وحاول مجدداً.',
+          err instanceof Error ? err.message : 'تعذر إتمام الإجراء، تحقق من الصلاحيات.',
           'error'
         );
       }
@@ -1469,9 +1327,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       return {
         title: 'تأكيد حذف الغرفة',
         message: isStarter
-          ? `الغرفة "${confirmState.room.title}" من الغرف الرئيسية للمنصة (المالك: ${confirmState.room.ownerName}). سيتم حذف الغرفة نهائياً وتسجيل الإجراء في السجل.`
-          : `هل تريد حذف غرفة "${confirmState.room.title}" للمالك ${confirmState.room.ownerName} نهائياً؟ هذا الإجراء لا يمكن التراجع عنه.`,
-        confirmLabel: 'حذف الغرفة نهائياً',
+          ? `الغرفة "${confirmState.room.title}" من الغرف الرئيسية للمنصة. سيتم حذفها نهائياً وتسجيل الإجراء.`
+          : `هل تريد حذف غرفة "${confirmState.room.title}" للمالك ${confirmState.room.ownerName} نهائياً؟`,
+        confirmLabel: 'حذف الغرفة',
         tone: 'danger' as const,
       };
     }
@@ -1479,167 +1337,60 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       return confirmState.nextBan
         ? {
             title: 'تأكيد إيقاف الحساب',
-            message: `سيتم تعليق حساب "${confirmState.user.displayName}" (ID ${formatPublicId(confirmState.user.publicId)}) ومنعه من استخدام التطبيق حتى يتم فك الإيقاف.`,
+            message: `سيتم تعليق حساب "${confirmState.user.displayName}" (ID ${formatPublicId(confirmState.user.publicId)}) ومنعه من استخدام التطبيق.`,
             confirmLabel: 'إيقاف الحساب',
             tone: 'danger' as const,
           }
         : {
             title: 'تأكيد فك الإيقاف',
-            message: `هل تريد إعادة تفعيل حساب "${confirmState.user.displayName}" (ID ${formatPublicId(confirmState.user.publicId)})؟`,
+            message: `هل تريد إعادة تفعيل حساب "${confirmState.user.displayName}"؟`,
             confirmLabel: 'إعادة التفعيل',
             tone: 'teal' as const,
           };
     }
     if (confirmState.kind === 'update_public_id') {
       return {
-        title: 'تأكيد استبدال رقم الحساب (publicId)',
-        message: `سيتم استبدال رقم "${confirmState.user.displayName}" من ${formatPublicId(confirmState.user.publicId)} إلى ${confirmState.nextPublicId} مع الإبقاء على Firebase UID والعلاقات والمحادثات دون تغيير. هل تريد المتابعة؟`,
+        title: 'تأكيد استبدال رقم الحساب',
+        message: `سيتم تغيير رقم "${confirmState.user.displayName}" من ${formatPublicId(confirmState.user.publicId)} إلى ${confirmState.nextPublicId} مع بقاء جميع العلاقات والمحادثات ثابتة.`,
         confirmLabel: 'تأكيد الاستبدال',
         tone: 'gold' as const,
       };
     }
     if (confirmState.kind === 'disable_all_rooms') {
       return {
-        title: 'تأكيد تعطيل جميع الغرف النشطة',
-        message: `سيتم تعطيل جميع الغرف النشطة مؤقتاً (${numberFormat.format(stats.activeRooms)} غرفة) وإخفاؤها عن الأعضاء حتى تعيد تفعيلها.`,
+        title: 'تعطيل جميع الغرف النشطة',
+        message: `سيتم تعطيل ${numberFormat.format(stats.activeRooms)} غرفة نشطة مؤقتاً حتى تعيد تفعيلها.`,
         confirmLabel: 'تعطيل الجميع',
         tone: 'danger' as const,
       };
     }
     if (confirmState.kind === 'enable_all_rooms') {
       return {
-        title: 'تأكيد إعادة تفعيل الغرف المتوقفة',
-        message: 'سيتم إعادة تنشيط جميع الغرف المتوقفة وإظهارها مجدداً لجميع الأعضاء.',
+        title: 'إعادة تفعيل الغرف المتوقفة',
+        message: 'سيتم إعادة تنشيط جميع الغرف المتوقفة وإظهارها مجدداً للأعضاء.',
         confirmLabel: 'تفعيل الجميع',
         tone: 'teal' as const,
       };
     }
     return {
-      title: 'تأكيد تغيير الصلاحية الإدارية',
-      message: `هل تريد تغيير رتبة "${confirmState.user.displayName}" (ID ${formatPublicId(confirmState.user.publicId)}) إلى "${ROLE_META[confirmState.nextRole].label}"؟ سيتم إشعار العضو وتوثيق العملية في السجل.`,
+      title: 'تأكيد تغيير الصلاحية',
+      message: `هل تريد تغيير رتبة "${confirmState.user.displayName}" إلى "${ROLE_META[confirmState.nextRole].label}"؟`,
       confirmLabel: 'تأكيد التغيير',
       tone: 'gold' as const,
     };
   }, [confirmState, stats.activeRooms]);
 
-  const renderedMembersList = useMemo(() => {
-    return visibleMembers.map((m) => {
-      const roleMeta = ROLE_META[m.role] || ROLE_META.member;
+  const currentTabMeta =
+    FLAT_ADMIN_TABS.find((t) => t.id === activeTab) || FLAT_ADMIN_TABS[0];
 
-      return (
-        <article
-          key={m.id}
-          className="group flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.09] bg-gradient-to-l from-white/[0.045] to-white/[0.018] p-3 transition hover:border-white/20 hover:bg-white/[0.055] sm:flex-nowrap sm:px-4"
-        >
-          {/* Avatar & Info Button */}
-          <button
-            type="button"
-            onClick={() => openEditorForUser(m.userProfile)}
-            className="flex min-w-0 flex-1 items-center gap-3 text-right cursor-pointer"
-          >
-            <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full border border-white/25 bg-white/[0.08] text-sm font-bold text-white/75">
-              {m.avatarUrl ? (
-                <img
-                  src={m.avatarUrl}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                m.name.slice(0, 1)
-              )}
-            </span>
-
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="truncate text-sm font-bold text-white/90">
-                  {m.name}
-                </span>
-                {m.vipLevel > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.07] px-2 py-0.5 text-[10px] text-white/75">
-                    <Crown className="h-3 w-3 text-amber-300" />
-                    VIP {numberFormat.format(m.vipLevel)}
-                  </span>
-                )}
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${roleMeta.badgeClass}`}
-                >
-                  {roleMeta.label}
-                </span>
-                {m.userProfile.staffBadgeId && m.userProfile.staffBadgeId !== 'none' && (
-                  <StaffProfileBanner
-                    badgeId={m.userProfile.staffBadgeId}
-                    customTitle={m.userProfile.staffBadgeTitle}
-                    variant="pill"
-                  />
-                )}
-              </span>
-              <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-white/40">
-                <PublicIdBadge
-                  publicId={m.publicId}
-                  styleId={m.userProfile.publicIdStyle}
-                  size="xs"
-                />
-                <span>{numberFormat.format(m.points)} نقطة</span>
-              </span>
-            </span>
-          </button>
-
-          {/* Status Indicator */}
-          <span
-            className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 text-[11px] ${
-              m.status === 'online'
-                ? 'border-white/20 bg-white/[0.07] text-white/80'
-                : m.status === 'suspended'
-                  ? 'border-rose-500/30 bg-rose-500/15 text-rose-300'
-                  : 'border-white/[0.09] bg-white/[0.025] text-white/45'
-            }`}
-          >
-            {m.status === 'suspended' ? (
-              <Ban className="h-3.5 w-3.5" />
-            ) : (
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  m.status === 'online' ? 'bg-emerald-400' : 'bg-white/25'
-                }`}
-              />
-            )}
-            {statusLabels[m.status]}
-          </span>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openEditorForUser(m.userProfile)}
-              className="flex min-h-10 items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.035] px-3 text-xs font-semibold text-white/70 hover:border-white/25 hover:bg-white/[0.08] hover:text-white cursor-pointer transition"
-            >
-              <span>إجراءات</span>
-              <ChevronDown className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenUserProfile) {
-                  onOpenUserProfile(m.id);
-                } else {
-                  openEditorForUser(m.userProfile);
-                }
-              }}
-              aria-label={`المزيد عن ${m.name}`}
-              className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.10] bg-white/[0.025] text-white/55 hover:bg-white/[0.08] hover:text-white cursor-pointer transition"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          </div>
-        </article>
-      );
-    });
-  }, [visibleMembers, openEditorForUser, onOpenUserProfile]);
-
-  const hasOverlayOpen = Boolean(editingUser || quickSheetOpen || warningTarget || confirmState);
+  const handleCopyId = async (val: string | number) => {
+    try {
+      await navigator.clipboard.writeText(String(val));
+      showToast('تم نسخ المعرّف.', 'success');
+    } catch {
+      showToast('تعذر النسخ.', 'error');
+    }
+  };
 
   if (!open) return null;
 
@@ -1647,46 +1398,149 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="لوحة تحكم الإدارة"
+      aria-label="لوحة الإدارة"
       dir="rtl"
-      className="dark fixed inset-0 z-[60] overflow-y-auto bg-[#06060B] text-white"
+      className="dark fixed inset-0 z-[60] flex bg-[#09090E] text-[#F4F5F8] overflow-hidden"
       style={{ colorScheme: 'dark' }}
     >
-      <div
-        className={`mx-auto w-full max-w-6xl px-4 pb-12 pt-5 sm:px-6 lg:px-8 ${
-          hasOverlayOpen ? 'admin-pause-anims' : ''
-        }`}
-      >
-        {/* Luxury Obsidian Header */}
-        <header className="mb-6 flex items-center justify-between border-b border-[#2DD4BF]/20 pb-5">
-          <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl border border-[#2DD4BF]/30 bg-[#0D101B] text-[#5EEAD4] shadow-[0_0_18px_rgba(45,212,191,0.14)]">
-              <ShieldCheck className="h-5 w-5 text-white/90" />
+      {/* Desktop Executive Sidebar */}
+      <aside className="hidden lg:flex w-[252px] shrink-0 flex-col border-l border-white/[0.08] bg-[#0C0C13]">
+        <div className="h-16 px-5 flex items-center gap-3 border-b border-white/[0.07]">
+          <div className="grid h-9 w-9 place-items-center rounded-lg bg-[#2DD4BF]/12 text-[#2DD4BF] border border-[#2DD4BF]/25 shrink-0">
+            <ShieldCheck className="h-4.5 w-4.5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-white tracking-tight truncate">FFF</p>
+            <p className="text-[11px] text-[#8C8F9E] truncate">لوحة الإدارة</p>
+          </div>
+        </div>
+
+        <nav aria-label="أقسام الإدارة" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+          {ADMIN_NAV_GROUPS.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <p className="px-2.5 pb-1 text-[11px] font-semibold text-[#6B6E7D]">
+                {group.title}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const selected = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={selected ? 'page' : undefined}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full h-10 px-2.5 rounded-lg flex items-center justify-between gap-2 text-xs font-semibold transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-white/[0.09] text-white'
+                        : 'text-[#9A9CAE] hover:bg-white/[0.04] hover:text-[#E2E4EC]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          selected ? 'text-[#2DD4BF]' : 'text-[#6B6E7D]'
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.id === 'reports' && stats.reports > 0 && (
+                      <span className="text-[11px] font-bold text-rose-400 tabular-nums shrink-0">
+                        {numberFormat.format(stats.reports)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight sm:text-2xl text-white">
-                  لوحة تحكم الإدارة
-                </h1>
-                <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-white/70">
-                  ADMIN
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-white/40">
-                إدارة الأعضاء والغرف والبلاغات
+          ))}
+
+          {/* Quick Actions */}
+          <div className="pt-3 border-t border-white/[0.07] space-y-1">
+            <p className="px-2.5 pb-1 text-[11px] font-semibold text-[#6B6E7D]">
+              أوامر سريعة
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuickSheetMode('broadcast');
+                setQuickSheetOpen(true);
+              }}
+              className="w-full h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-xs font-semibold text-[#F5B82E] hover:bg-[#F5B82E]/10 transition-colors cursor-pointer"
+            >
+              <Megaphone className="h-4 w-4 shrink-0" />
+              <span className="truncate">إرسال إشعار عام</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setQuickSheetMode('rooms');
+                setQuickSheetOpen(true);
+              }}
+              className="w-full h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-xs font-semibold text-[#C8CAD6] hover:bg-white/[0.05] transition-colors cursor-pointer"
+            >
+              <PowerOff className="h-4 w-4 text-rose-400 shrink-0" />
+              <span className="truncate">إدارة الغرف السريعة</span>
+            </button>
+          </div>
+        </nav>
+
+        {/* Actor Footer */}
+        <div className="p-3 border-t border-white/[0.07] flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-full overflow-hidden bg-white/[0.08] grid place-items-center text-xs font-bold text-white shrink-0">
+            {actor.avatarUrl ? (
+              <img
+                src={actor.avatarUrl}
+                alt=""
+                className="h-full w-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              (actor.displayName || 'م').slice(0, 1)
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-white truncate">{actor.displayName}</p>
+            <p className="text-[11px] text-[#6B6E7D] truncate">
+              {(ROLE_META[actor.role] || ROLE_META.member).label}
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {/* Compact Single-Row Top Bar */}
+        <header className="h-16 shrink-0 px-4 sm:px-6 border-b border-white/[0.08] bg-[#09090E]/95 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="lg:hidden grid h-8 w-8 place-items-center rounded-lg bg-[#2DD4BF]/12 text-[#2DD4BF] border border-[#2DD4BF]/25 shrink-0">
+              <ShieldCheck className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-bold text-white truncate">
+                {currentTabMeta.label}
+              </h1>
+              <p className="text-[11px] text-[#8C8F9E] truncate hidden sm:block">
+                {currentTabMeta.subtitle}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden text-xs tracking-[0.3em] text-white/35 sm:block font-medium">
-              FFF KSA
-            </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setStatsRefreshTick((t) => t + 1)}
+              aria-label="تحديث الإحصائيات"
+              title="تحديث الإحصائيات"
+              className="h-9 w-9 rounded-lg border border-white/[0.1] bg-[#111118] hover:bg-white/[0.07] text-[#9A9CAE] hover:text-white grid place-items-center cursor-pointer transition-colors"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshingStats ? 'animate-spin text-[#2DD4BF]' : ''}`} />
+            </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="إغلاق لوحة الإدارة"
-              className="flex items-center gap-1.5 h-10 px-3.5 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-white/75 hover:text-white transition cursor-pointer active:scale-95 text-xs font-bold"
+              className="h-9 px-3 rounded-lg border border-white/[0.1] bg-[#111118] hover:bg-white/[0.08] text-[#E2E4EC] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
             >
               <X className="h-4 w-4" />
               <span className="hidden sm:inline">إغلاق</span>
@@ -1694,1590 +1548,908 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           </div>
         </header>
 
-        {/* 4 Luxury Stat Cards */}
-        <section
-          aria-label="إحصائيات الإدارة"
-          className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
-        >
-          {[
-            {
-              label: 'الأعضاء',
-              value: stats.members,
-              icon: Users,
-              tab: 'members' as TabId,
-              filter: 'all' as MemberFilterId,
-            },
-            {
-              label: 'VIP',
-              value: stats.vip,
-              icon: Gem,
-              tab: 'members' as TabId,
-              filter: 'vip' as MemberFilterId,
-            },
-            {
-              label: 'البلاغات المفتوحة',
-              value: stats.reports,
-              icon: Flag,
-              tab: 'reports' as TabId,
-              filter: null,
-            },
-            {
-              label: 'الغرف النشطة',
-              value: stats.activeRooms,
-              icon: Radio,
-              tab: 'rooms' as TabId,
-              filter: null,
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            const isSelected = activeTab === item.tab;
-
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => {
-                  setActiveTab(item.tab);
-                  if (item.filter) setMemberFilter(item.filter);
-                }}
-                className={`rounded-2xl border text-right p-4 shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-all cursor-pointer active:scale-[0.98] ${
-                  isSelected
-                    ? 'border-white/25 bg-gradient-to-br from-white/[0.09] to-white/[0.03]'
-                    : 'border-white/[0.10] bg-gradient-to-br from-white/[0.065] to-white/[0.02] hover:border-white/20'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-white/55">{item.label}</span>
-                  <Icon className="h-[18px] w-[18px] text-white/60" />
-                </div>
-                <p className="mt-4 text-2xl font-bold tabular-nums text-white">
-                  {numberFormat.format(item.value)}
-                </p>
-              </button>
-            );
-          })}
-        </section>
-
-        {/* Quick Admin Action Bar */}
-        <section
-          aria-label="أدوات التحكم الإدارية السريعة"
-          className="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setQuickSheetMode('broadcast');
-              setQuickSheetOpen(true);
-            }}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-gradient-to-l from-amber-500/[0.12] via-white/[0.03] to-transparent hover:border-amber-400/55 px-4 py-3 text-right transition cursor-pointer active:scale-[0.99]"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="w-10 h-10 rounded-xl bg-amber-400/18 border border-amber-400/35 text-amber-300 grid place-items-center shrink-0">
-                <Megaphone className="w-5 h-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-extrabold text-white truncate">
-                  إرسال إشعار عام للجميع
-                </p>
-                <p className="text-[11px] text-white/50 truncate">
-                  بث فوري لجميع الأعضاء أو أعضاء VIP
-                </p>
-              </div>
-            </div>
-            <span className="text-[11px] font-bold text-amber-300 shrink-0 px-2.5 py-1 rounded-full bg-amber-400/12 border border-amber-400/25">
-              بث سريع
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setQuickSheetMode('rooms');
-              setQuickSheetOpen(true);
-            }}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-gradient-to-l from-rose-500/[0.12] via-white/[0.03] to-transparent hover:border-rose-500/55 px-4 py-3 text-right transition cursor-pointer active:scale-[0.99]"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="w-10 h-10 rounded-xl bg-rose-500/18 border border-rose-500/35 text-rose-300 grid place-items-center shrink-0">
-                <PowerOff className="w-5 h-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-extrabold text-white truncate">
-                  تعطيل الغرف السريع
-                </p>
-                <p className="text-[11px] text-white/50 truncate tabular-nums">
-                  {numberFormat.format(stats.activeRooms)} غرفة نشطة الآن
-                </p>
-              </div>
-            </div>
-            <span className="text-[11px] font-bold text-rose-300 shrink-0 px-2.5 py-1 rounded-full bg-rose-500/12 border border-rose-500/25">
-              تحكم فوري
-            </span>
-          </button>
-        </section>
-
-        {/* Navigation Tabs */}
-        <nav
-          aria-label="أقسام الإدارة"
-          className="mb-5 grid grid-cols-5 rounded-2xl border border-white/[0.10] bg-white/[0.025] p-1 gap-0.5"
-        >
-          {adminTabs.map((tab) => {
+        {/* Mobile Horizontal Tab Strip */}
+        <div className="lg:hidden shrink-0 border-b border-white/[0.07] bg-[#0C0C13] px-3 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {FLAT_ADMIN_TABS.map((tab) => {
             const Icon = tab.icon;
             const selected = activeTab === tab.id;
-
             return (
               <button
                 key={tab.id}
                 type="button"
                 aria-current={selected ? 'page' : undefined}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-xs font-semibold transition cursor-pointer ${
+                className={`h-9 shrink-0 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                   selected
-                    ? 'border border-white/20 bg-white/[0.10] text-white shadow-inner'
-                    : 'text-white/45 hover:bg-white/[0.04] hover:text-white/80'
+                    ? 'bg-white/[0.11] text-white'
+                    : 'text-[#8C8F9E] hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{tab.label}</span>
+                <Icon className={`h-3.5 w-3.5 ${selected ? 'text-[#2DD4BF]' : ''}`} />
+                <span>{tab.label}</span>
                 {tab.id === 'reports' && stats.reports > 0 && (
-                  <span className="rounded-full bg-rose-500/80 px-1.5 py-0.2 text-[10px] font-black text-white tabular-nums">
-                    {stats.reports}
+                  <span className="text-[11px] font-bold text-rose-400 tabular-nums">
+                    {numberFormat.format(stats.reports)}
                   </span>
                 )}
               </button>
             );
           })}
-        </nav>
+        </div>
 
-        {/* TAB 1: MEMBERS */}
-        {activeTab === 'members' && (
-          <section className="space-y-4">
-            {/* Global publicId Configuration Card (New Accounts Only) */}
-            <div className="rounded-2xl border border-white/[0.10] bg-gradient-to-br from-white/[0.045] to-white/[0.015] p-4 space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="space-y-0.5">
-                  <h3 className="text-xs font-extrabold text-teal-300 flex items-center gap-1.5">
-                    <KeyRound className="w-4 h-4 text-teal-400" />
-                    <span>إعدادات أرقام الحسابات الجديدة (publicId)</span>
-                  </h3>
-                  <p className="text-[11px] text-white/45">
-                    يُطبّق طول الرقم والنمط الافتراضي على الحسابات الجديدة فقط دون تغيير الحسابات الحالية.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B0B0F] px-3 py-1.5">
-                  <span className="text-[10px] text-white/45">معاينة:</span>
-                  <PublicIdBadge
-                    publicId={
-                      draftDefaultLength === 3
-                        ? 842
-                        : draftDefaultLength === 4
-                          ? 8429
-                          : draftDefaultLength === 5
-                            ? 84291
-                            : draftDefaultLength === 6
-                              ? 842915
-                              : draftDefaultLength === 8
-                                ? 84291537
-                                : 8429153720
-                    }
-                    styleId={draftDefaultStyle}
-                    size="xs"
+        {/* Scrollable Workspace Viewport */}
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+          <div className="mx-auto w-full max-w-[1200px]">
+            {/* TAB: OVERVIEW */}
+            {activeTab === 'overview' && (
+              <AdminOverviewTab
+                stats={stats}
+                usersById={usersById}
+                onNavigateTab={(tab, filter) => {
+                  setActiveTab(tab);
+                  if (filter) setMemberFilter(filter);
+                }}
+                onOpenQuickBroadcast={() => {
+                  setQuickSheetMode('broadcast');
+                  setQuickSheetOpen(true);
+                }}
+                onOpenQuickRooms={() => {
+                  setQuickSheetMode('rooms');
+                  setQuickSheetOpen(true);
+                }}
+                onResolveReport={(rep, status) => void handleUpdateReport(rep, status)}
+              />
+            )}
+
+            {/* TAB: MEMBERS */}
+            {activeTab === 'members' && (
+              <div className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center gap-3">
+                  <AdminSearchInput
+                    value={memberSearch}
+                    onChange={setMemberSearch}
+                    placeholder="ابحث بالاسم أو رقم الحساب..."
+                  />
+                  <AdminFilterBar
+                    ariaLabel="تصفية الأعضاء"
+                    activeId={memberFilter}
+                    onSelect={setMemberFilter}
+                    items={memberFilters.map((f) => ({
+                      id: f.id,
+                      label: f.label,
+                      count: memberCounts[f.id],
+                    }))}
                   />
                 </div>
-              </div>
 
-              <div className="grid gap-3 sm:grid-cols-12 sm:items-end">
-                <div className="sm:col-span-5 space-y-1.5">
-                  <span className="block text-[11px] font-bold text-white/60">
-                    عدد أرقام الحسابات الجديدة
+                <div className="flex items-center justify-between text-xs text-[#8C8F9E]">
+                  <span className="tabular-nums">
+                    عرض {numberFormat.format(visibleMembers.length)} من أصل{' '}
+                    {numberFormat.format(stats.members)} عضو
                   </span>
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                    {PUBLIC_ID_LENGTH_OPTIONS.map((len) => {
-                      const active = draftDefaultLength === len;
-                      return (
-                        <button
-                          key={len}
-                          type="button"
-                          onClick={() => setDraftDefaultLength(len)}
-                          className={`min-h-[38px] rounded-xl border text-[11px] font-extrabold tabular-nums transition cursor-pointer ${
-                            active
-                              ? 'border-teal-400 bg-teal-500/20 text-teal-300'
-                              : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:text-white'
-                          }`}
-                        >
-                          {len} أرقام
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="text-[#2DD4BF] hover:text-[#5EEAD4] font-semibold cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    <span>إعدادات المعرفات الجديدة</span>
+                  </button>
                 </div>
 
-                <div className="sm:col-span-5 space-y-1.5">
-                  <span className="block text-[11px] font-bold text-white/60">
-                    النمط الافتراضي للشارة
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PUBLIC_ID_STYLES.map((st) => {
-                      const active = draftDefaultStyle === st.id;
-                      return (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => setDraftDefaultStyle(st.id)}
-                          className={`min-h-[38px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
-                            active
-                              ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
-                              : 'border-white/[0.08] bg-white/[0.03] text-white/65 hover:text-white'
-                          }`}
-                        >
-                          <span
-                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                              st.id === 'monochrome' ? 'border border-white/60' : ''
-                            }`}
-                            style={
-                              st.id === 'monochrome'
-                                ? { background: 'linear-gradient(135deg, #FFFFFF 50%, #09090B 50%)' }
-                                : { backgroundColor: st.previewSwatch }
-                            }
-                          />
-                          <span>{st.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <GoldButton
-                    size="sm"
-                    className="w-full"
-                    disabled={
-                      savingIdSettings ||
-                      (draftDefaultLength === publicIdSettings.defaultLength &&
-                        draftDefaultStyle === publicIdSettings.defaultStyle)
+                {loadingState.users ? (
+                  <AdminSkeletonRows count={7} heightClass="h-16" />
+                ) : visibleMembers.length === 0 ? (
+                  <AdminEmptyState
+                    icon={Users}
+                    title="لا يوجد أعضاء مطابقون"
+                    description="جرّب البحث برقم حساب مختلف أو تغيير الفلتر المحدد."
+                    action={
+                      memberSearch || memberFilter !== 'all'
+                        ? {
+                            label: 'إعادة ضبط البحث',
+                            onClick: () => {
+                              setMemberSearch('');
+                              setMemberFilter('all');
+                            },
+                          }
+                        : undefined
                     }
-                    onClick={() => void handleSaveGlobalIdSettings()}
-                  >
-                    {savingIdSettings ? 'جاري الحفظ...' : 'حفظ الإعداد'}
-                  </GoldButton>
-                </div>
-              </div>
-            </div>
-
-            {/* Search & Action Bar */}
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <label className="relative flex-1">
-                <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-                <input
-                  value={memberSearch}
-                  onChange={(event) => setMemberSearch(event.target.value)}
-                  placeholder="ابحث بالاسم أو رقم الحساب (publicId)..."
-                  className="h-12 w-full rounded-2xl border border-white/[0.10] bg-white/[0.035] pr-11 pl-11 text-sm text-white outline-none placeholder:text-white/30 focus:border-white/30 focus:bg-white/[0.055]"
-                />
-                {memberSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setMemberSearch('')}
-                    aria-label="مسح البحث"
-                    className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-xl text-white/45 hover:bg-white/[0.07] hover:text-white cursor-pointer"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </label>
-            </div>
-
-            {/* Filter Pills */}
-            <div
-              aria-label="تصفية الأعضاء"
-              className="flex gap-2 overflow-x-auto pb-1 no-scrollbar"
-            >
-              {memberFilters.map((filter) => {
-                const selected = memberFilter === filter.id;
-                const count = memberCounts[filter.id];
-
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setMemberFilter(filter.id)}
-                    className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition cursor-pointer ${
-                      selected
-                        ? 'border-white/35 bg-white/[0.12] text-white'
-                        : 'border-white/[0.09] bg-white/[0.025] text-white/50 hover:border-white/20 hover:text-white/80'
-                    }`}
-                  >
-                    <span>{filter.label}</span>
-                    <span className="tabular-nums text-white/40">
-                      {numberFormat.format(count)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Members List Header */}
-            <div className="flex items-center justify-between pt-1">
-              <h2 className="text-sm font-bold text-white/85">قائمة الأعضاء</h2>
-              <span className="text-xs text-white/40">
-                {numberFormat.format(visibleMembers.length)} عضو
-              </span>
-            </div>
-
-            {/* Members List Content */}
-            {loadingState.users ? (
-              <div className="space-y-2.5">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <div
-                    key={i}
-                    className="h-20 rounded-2xl border border-white/[0.08] bg-white/[0.03] animate-pulse"
                   />
-                ))}
-              </div>
-            ) : visibleMembers.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/15 px-4 py-12 text-center">
-                <Users className="mx-auto h-7 w-7 text-white/30" />
-                <p className="mt-3 text-sm font-semibold text-white/70">
-                  ما لقينا أعضاء
-                </p>
-                <p className="mt-1 text-xs text-white/35">
-                  جرّب تغيير البحث أو الفلتر.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {renderedMembersList}
-                {hasMoreUsers && (
-                  <div className="pt-2 flex justify-center">
-                    <SecondaryButton
-                      size="sm"
-                      disabled={loadingMoreUsers}
-                      onClick={() => void handleLoadMoreUsers()}
-                    >
-                      {loadingMoreUsers ? 'جاري التحميل...' : 'تحميل المزيد من الأعضاء'}
-                    </SecondaryButton>
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* TAB 2: REPORTS */}
-        {activeTab === 'reports' && (
-          <section className="space-y-4">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-              <input
-                value={reportSearch}
-                onChange={(event) => setReportSearch(event.target.value)}
-                placeholder="ابحث في البلاغات بالسبب أو اسم العضو..."
-                className="h-12 w-full rounded-2xl border border-white/[0.10] bg-white/[0.035] pr-11 pl-11 text-sm text-white outline-none placeholder:text-white/30 focus:border-white/30 focus:bg-white/[0.055]"
-              />
-              {reportSearch && (
-                <button
-                  type="button"
-                  onClick={() => setReportSearch('')}
-                  aria-label="مسح البحث"
-                  className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-xl text-white/45 hover:bg-white/[0.07] hover:text-white cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Filter Pills */}
-            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-              {[
-                { id: 'pending' as ReportFilterId, label: 'المفتوحة والمراجعة', count: reportCounts.pending },
-                { id: 'all' as ReportFilterId, label: 'الكل', count: reportCounts.all },
-                { id: 'closed' as ReportFilterId, label: 'المحلولة والمرفوضة', count: reportCounts.closed },
-              ].map((f) => {
-                const selected = reportFilter === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setReportFilter(f.id)}
-                    className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition cursor-pointer ${
-                      selected
-                        ? 'border-white/35 bg-white/[0.12] text-white'
-                        : 'border-white/[0.09] bg-white/[0.025] text-white/50 hover:border-white/20 hover:text-white/80'
-                    }`}
-                  >
-                    <span>{f.label}</span>
-                    <span className="tabular-nums text-white/40">
-                      {numberFormat.format(f.count)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Reports List */}
-            {loadingState.reports ? (
-              <div className="space-y-2.5">
-                {[1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className="h-28 rounded-2xl border border-white/[0.08] bg-white/[0.03] animate-pulse"
-                  />
-                ))}
-              </div>
-            ) : filteredReports.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/15 px-4 py-12 text-center">
-                <Flag className="mx-auto h-7 w-7 text-white/30" />
-                <p className="mt-3 text-sm font-semibold text-white/70">
-                  لا توجد بلاغات
-                </p>
-                <p className="mt-1 text-xs text-white/35">
-                  لا توجد بلاغات تطابق الفلتر أو البحث المختار.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {filteredReports.map((rep) => {
-                  const reporter = usersById[rep.reporterId];
-                  const targetUser = rep.targetUserId ? usersById[rep.targetUserId] : null;
-                  const linkedRoom = rep.roomId ? roomsById[rep.roomId] : undefined;
-                  const statusMeta = REPORT_STATUS_META[rep.status] || REPORT_STATUS_META.open;
-                  const isBusy = busyReportId === rep.id;
-
-                  return (
-                    <article
-                      key={rep.id}
-                      className="rounded-2xl border border-white/[0.09] bg-gradient-to-l from-white/[0.045] to-white/[0.018] p-4 transition hover:border-white/20 hover:bg-white/[0.055] space-y-3"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="space-y-1.5 min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-bold text-white">
-                              {REASON_LABELS[rep.reason] || rep.reason}
-                            </span>
-                            <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusMeta.badgeClass}`}
-                            >
-                              {statusMeta.label}
-                            </span>
-                            <span className="text-[11px] text-white/40 tabular-nums">
-                              {formatTimeAgo(rep.createdAt)}
-                            </span>
-                          </div>
-                          <p className="text-xs text-white/75 leading-relaxed">
-                            {rep.details || 'بدون تفاصيل إضافية'}
-                          </p>
-                          <div className="flex items-center gap-2 flex-wrap text-[11px] text-white/40">
-                            <span>
-                              المبلِّغ: {reporter ? `${reporter.displayName} (${formatPublicId(reporter.publicId)})` : rep.reporterId}
-                            </span>
-                            {rep.targetUserId && (
-                              <>
-                                <span>·</span>
-                                <span>
-                                  ضد:{' '}
-                                  {targetUser
-                                    ? `${targetUser.displayName} (${formatPublicId(targetUser.publicId)})`
-                                    : rep.targetUserId}
-                                </span>
-                              </>
-                            )}
-                            {rep.roomId && (
-                              <>
-                                <span>·</span>
-                                <span>
-                                  الغرفة: {linkedRoom ? linkedRoom.title : rep.roomId}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 flex-wrap pt-2.5 border-t border-white/[0.06]">
-                        {targetUser && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => openEditorForUser(targetUser)}
-                              className="h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-white/[0.08] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition"
-                            >
-                              <Shield className="w-3.5 h-3.5 text-amber-300" />
-                              <span>إدارة الحساب</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                setWarningTarget({
-                                  user: targetUser,
-                                  initialCategory:
-                                    rep.reason === 'underage' ? 'other' : rep.reason,
-                                  initialReason:
-                                    rep.details?.trim() ||
-                                    `بلاغ: ${REASON_LABELS[rep.reason] || rep.reason}`,
-                                })
-                              }
-                              className="h-9 px-3 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition"
-                            >
-                              <AlertTriangle className="w-3.5 h-3.5" />
-                              <span>إصدار إنذار</span>
-                            </button>
-                          </>
-                        )}
-
-                        {linkedRoom && (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => {
-                              setActiveTab('rooms');
-                              setRoomFilter('all');
-                              setRoomSearch(linkedRoom.title);
-                            }}
-                            className="h-9 px-3 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition"
-                          >
-                            <Radio className="w-3.5 h-3.5" />
-                            <span>عرض الغرفة</span>
-                          </button>
-                        )}
-
-                        {rep.status === 'open' && (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => void handleUpdateReport(rep, 'reviewing')}
-                            className="h-9 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition"
-                          >
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>قيد المراجعة</span>
-                          </button>
-                        )}
-
-                        {rep.status !== 'resolved' && (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => void handleUpdateReport(rep, 'resolved')}
-                            className="h-9 px-3 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 text-teal-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{isBusy ? 'جاري التحديث...' : 'تم الحل'}</span>
-                          </button>
-                        )}
-
-                        {rep.status !== 'dismissed' && (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => void handleUpdateReport(rep, 'dismissed')}
-                            className="h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-white/[0.08] text-white/50 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition"
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span>رفض</span>
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-                {hasMoreReports && (
-                  <div className="pt-2 flex justify-center">
-                    <SecondaryButton
-                      size="sm"
-                      disabled={loadingMoreReports}
-                      onClick={() => void handleLoadMoreReports()}
-                    >
-                      {loadingMoreReports ? 'جاري التحميل...' : 'تحميل المزيد من البلاغات'}
-                    </SecondaryButton>
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* TAB 3: ROOMS */}
-        {activeTab === 'rooms' && (
-          <section className="space-y-4">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-              <input
-                value={roomSearch}
-                onChange={(event) => setRoomSearch(event.target.value)}
-                placeholder="ابحث باسم الغرفة أو رقم الـ ID أو المالك..."
-                className="h-12 w-full rounded-2xl border border-white/[0.10] bg-white/[0.035] pr-11 pl-11 text-sm text-white outline-none placeholder:text-white/30 focus:border-white/30 focus:bg-white/[0.055]"
-              />
-              {roomSearch && (
-                <button
-                  type="button"
-                  onClick={() => setRoomSearch('')}
-                  aria-label="مسح البحث"
-                  className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-xl text-white/45 hover:bg-white/[0.07] hover:text-white cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Filter Pills + Quick Bulk Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-                {[
-                  { id: 'all' as RoomFilterId, label: 'الكل', count: roomCounts.all },
-                  { id: 'active' as RoomFilterId, label: 'النشطة', count: roomCounts.active },
-                  { id: 'featured' as RoomFilterId, label: 'المميزة', count: roomCounts.featured },
-                  { id: 'inactive' as RoomFilterId, label: 'المتوقفة', count: roomCounts.inactive },
-                ].map((f) => {
-                  const selected = roomFilter === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setRoomFilter(f.id)}
-                      className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition cursor-pointer ${
-                        selected
-                          ? 'border-white/35 bg-white/[0.12] text-white'
-                          : 'border-white/[0.09] bg-white/[0.025] text-white/50 hover:border-white/20 hover:text-white/80'
-                      }`}
-                    >
-                      <span>{f.label}</span>
-                      <span className="tabular-nums text-white/40">
-                        {numberFormat.format(f.count)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-2">
-                {stats.activeRooms > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmState({ kind: 'disable_all_rooms' })}
-                    className="min-h-10 px-3.5 rounded-xl border border-rose-500/35 bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition"
-                  >
-                    <PowerOff className="w-3.5 h-3.5" />
-                    <span>تعطيل جميع النشطة</span>
-                  </button>
-                )}
-                {roomCounts.inactive > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmState({ kind: 'enable_all_rooms' })}
-                    className="min-h-10 px-3.5 rounded-xl border border-teal-500/35 bg-teal-500/12 hover:bg-teal-500/20 text-teal-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition"
-                  >
-                    <Power className="w-3.5 h-3.5" />
-                    <span>تفعيل المتوقفة</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Rooms List */}
-            {loadingState.rooms ? (
-              <div className="space-y-2.5">
-                {[1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className="h-20 rounded-2xl border border-white/[0.08] bg-white/[0.03] animate-pulse"
-                  />
-                ))}
-              </div>
-            ) : filteredRooms.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/15 px-4 py-12 text-center">
-                <Radio className="mx-auto h-7 w-7 text-white/30" />
-                <p className="mt-3 text-sm font-semibold text-white/70">
-                  لا توجد غرف
-                </p>
-                <p className="mt-1 text-xs text-white/35">
-                  لا توجد غرف تطابق البحث أو الفلتر المختار.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {filteredRooms.map((rm) => {
-                  const isStarter = STARTER_ROOM_IDS.includes(rm.id);
-                  const isBusy = busyRoomId === rm.id;
-
-                  return (
-                    <article
-                      key={rm.id}
-                      className="rounded-2xl border border-white/[0.09] bg-gradient-to-l from-white/[0.045] to-white/[0.018] p-3.5 sm:px-4 flex items-center justify-between gap-3 transition hover:border-white/20 hover:bg-white/[0.055]"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-sm text-white truncate">
-                            {rm.title}
-                          </span>
-                          {rm.isPrivate && (
-                            <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                          )}
-                          {isStarter && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-sky-400/35 bg-sky-400/15 text-sky-300">
-                              رئيسية
-                            </span>
-                          )}
-                          {rm.isFeatured && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400/35 bg-amber-400/15 text-amber-300">
-                              مميزة
-                            </span>
-                          )}
-                          {!rm.isActive && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-500/35 bg-rose-500/15 text-rose-300">
-                              متوقفة
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-white/40 mt-1 tabular-nums truncate">
-                          ID {formatShortRoomId(rm.id)} · المالك: {rm.ownerName} · الأعضاء: {numberFormat.format(rm.memberCount || 0)} · {rm.category}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          title={rm.isFeatured ? 'إلغاء التمييز' : 'تمييز الغرفة'}
-                          aria-label={rm.isFeatured ? 'إلغاء التمييز' : 'تمييز الغرفة'}
-                          onClick={() => void handleToggleRoomFeature(rm)}
-                          className={`w-10 h-10 rounded-xl border flex items-center justify-center cursor-pointer transition disabled:opacity-50 ${
-                            rm.isFeatured
-                              ? 'bg-amber-400/20 border-amber-400/50 text-amber-300'
-                              : 'bg-white/[0.04] border-white/[0.08] text-white/50 hover:text-white hover:bg-white/[0.08]'
-                          }`}
-                        >
-                          <Pin className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          title={rm.isActive ? 'تعطيل الغرفة' : 'تنشيط الغرفة'}
-                          aria-label={rm.isActive ? 'تعطيل الغرفة' : 'تنشيط الغرفة'}
-                          onClick={() => void handleToggleRoomActive(rm)}
-                          className={`h-10 px-2.5 sm:px-3 rounded-xl border inline-flex items-center justify-center gap-1.5 text-[11px] font-extrabold cursor-pointer transition disabled:opacity-50 ${
-                            rm.isActive
-                              ? 'bg-rose-500/12 border-rose-500/35 text-rose-300 hover:bg-rose-500/22'
-                              : 'bg-teal-500/15 border-teal-500/40 text-teal-300 hover:bg-teal-500/25'
-                          }`}
-                        >
-                          {rm.isActive ? (
-                            <PowerOff className="w-3.5 h-3.5" />
-                          ) : (
-                            <Power className="w-3.5 h-3.5" />
-                          )}
-                          <span className="hidden sm:inline">
-                            {rm.isActive ? 'تعطيل' : 'تفعيل'}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          title="حذف الغرفة"
-                          aria-label="حذف الغرفة"
-                          onClick={() => setConfirmState({ kind: 'delete_room', room: rm })}
-                          className="w-10 h-10 rounded-xl bg-rose-500/12 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25 flex items-center justify-center cursor-pointer transition disabled:opacity-50"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-                {hasMoreRooms && (
-                  <div className="pt-2 flex justify-center">
-                    <SecondaryButton
-                      size="sm"
-                      disabled={loadingMoreRooms}
-                      onClick={() => void handleLoadMoreRooms()}
-                    >
-                      {loadingMoreRooms ? 'جاري التحميل...' : 'تحميل المزيد من الغرف'}
-                    </SecondaryButton>
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* TAB 4: SECURITY & PERMISSIONS */}
-        {activeTab === 'security' && (
-          <AdminSecurityTab
-            actor={actor}
-            securityConfig={securityConfig}
-            usersById={usersById}
-          />
-        )}
-
-        {/* TAB 5: AUDIT LOGS */}
-        {activeTab === 'log' && (
-          <section className="space-y-4">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-              <input
-                value={logSearch}
-                onChange={(event) => setLogSearch(event.target.value)}
-                placeholder="ابحث في السجل بالعملية أو اسم العضو أو المنفّذ..."
-                className="h-12 w-full rounded-2xl border border-white/[0.10] bg-white/[0.035] pr-11 pl-11 text-sm text-white outline-none placeholder:text-white/30 focus:border-white/30 focus:bg-white/[0.055]"
-              />
-              {logSearch && (
-                <button
-                  type="button"
-                  onClick={() => setLogSearch('')}
-                  aria-label="مسح البحث"
-                  className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-xl text-white/45 hover:bg-white/[0.07] hover:text-white cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Filter Pills & Summary Copy */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-                {[
-                  { id: 'all' as LogFilterId, label: 'الكل' },
-                  { id: 'economy' as LogFilterId, label: 'VIP والعملات' },
-                  { id: 'moderation' as LogFilterId, label: 'الرتب والحظر' },
-                  { id: 'security' as LogFilterId, label: 'الأمان والإنذارات' },
-                  { id: 'content' as LogFilterId, label: 'البلاغات والغرف' },
-                ].map((f) => {
-                  const selected = logFilter === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setLogFilter(f.id)}
-                      className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition cursor-pointer ${
-                        selected
-                          ? f.id === 'security'
-                            ? 'border-rose-500/45 bg-rose-500/18 text-rose-200'
-                            : 'border-white/35 bg-white/[0.12] text-white'
-                          : 'border-white/[0.09] bg-white/[0.025] text-white/50 hover:border-white/20 hover:text-white/80'
-                      }`}
-                    >
-                      <span>{f.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {filteredLogs.length > 0 && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const summary = filteredLogs
-                      .slice(0, 50)
-                      .map(
-                        (lg) =>
-                          `[${formatTimeAgo(lg.createdAt)}] ${lg.action} · ${lg.targetName} — ${lg.details} (بواسطة: ${lg.actorName})`
-                      )
-                      .join('\n');
-                    try {
-                      await navigator.clipboard.writeText(summary);
-                      showToast('تم نسخ ملخص السجل إلى الحافظة.', 'success');
-                    } catch {
-                      showToast('تعذر النسخ التلقائي للسجل.', 'error');
-                    }
-                  }}
-                  className="min-h-[38px] px-3 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-bold text-white/80 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  <Copy className="w-3.5 h-3.5 text-teal-400" />
-                  <span>نسخ ملخص السجل</span>
-                </button>
-              )}
-            </div>
-
-            {/* Logs List */}
-            {loadingState.logs ? (
-              <div className="space-y-2.5">
-                {[1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className="h-20 rounded-2xl border border-white/[0.08] bg-white/[0.03] animate-pulse"
-                  />
-                ))}
-              </div>
-            ) : filteredLogs.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/15 px-4 py-12 text-center">
-                <History className="mx-auto h-7 w-7 text-white/30" />
-                <p className="mt-3 text-sm font-semibold text-white/70">
-                  سجل الإجراءات الإدارية فارغ
-                </p>
-                <p className="mt-1 text-xs text-white/35">
-                  لا توجد قيود مطابقة للبحث أو الفلتر المختار.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {filteredLogs.map((lg) => (
-                  <article
-                    key={lg.id}
-                    className="rounded-2xl border border-white/[0.09] bg-gradient-to-l from-white/[0.045] to-white/[0.018] p-3.5 sm:px-4 space-y-1.5 transition hover:border-white/20"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-amber-300 truncate">
-                        {lg.action} · {lg.targetName}
-                      </span>
-                      <span className="text-[11px] text-white/40 tabular-nums shrink-0">
-                        {formatTimeAgo(lg.createdAt)}
-                      </span>
+                ) : (
+                  <div className="rounded-xl border border-white/[0.08] bg-[#111118] overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-right text-xs">
+                        <thead className="border-b border-white/[0.07] text-[11px] font-semibold text-[#8C8F9E] bg-[#0F0F16]">
+                          <tr>
+                            <th className="py-3 px-4 font-semibold">العضو</th>
+                            <th className="py-3 px-3 font-semibold hidden sm:table-cell">المعرّف</th>
+                            <th className="py-3 px-3 font-semibold hidden md:table-cell">VIP / النقاط</th>
+                            <th className="py-3 px-3 font-semibold hidden lg:table-cell">الرتبة</th>
+                            <th className="py-3 px-3 font-semibold">الحالة</th>
+                            <th className="py-3 px-4 font-semibold text-left">إجراءات</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.05]">
+                          {visibleMembers.map((m) => {
+                            const roleMeta = ROLE_META[m.role] || ROLE_META.member;
+                            return (
+                              <tr
+                                key={m.id}
+                                className="hover:bg-white/[0.03] transition-colors"
+                              >
+                                <td className="py-3 px-4">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditorForUser(m.userProfile)}
+                                    className="flex items-center gap-3 text-right min-w-0 cursor-pointer group"
+                                  >
+                                    <span className="h-9 w-9 rounded-full overflow-hidden bg-white/[0.08] border border-white/[0.12] grid place-items-center text-xs font-bold text-white/80 shrink-0">
+                                      {m.avatarUrl ? (
+                                        <img
+                                          src={m.avatarUrl}
+                                          alt=""
+                                          loading="lazy"
+                                          decoding="async"
+                                          className="h-full w-full object-cover"
+                                          referrerPolicy="no-referrer"
+                                        />
+                                      ) : (
+                                        m.name.slice(0, 1)
+                                      )}
+                                    </span>
+                                    <span className="min-w-0">
+                                      <span className="block font-bold text-white group-hover:text-[#2DD4BF] transition-colors truncate max-w-[160px] sm:max-w-[220px]">
+                                        {m.name}
+                                      </span>
+                                      <span className="sm:hidden block text-[11px] text-[#8C8F9E] tabular-nums">
+                                        ID {formatPublicId(m.publicId)} · {roleMeta.label}
+                                      </span>
+                                    </span>
+                                  </button>
+                                </td>
+                                <td className="py-3 px-3 hidden sm:table-cell whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleCopyId(m.publicId)}
+                                    title="نسخ المعرّف"
+                                    className="inline-flex items-center gap-1.5 text-[#C8CAD6] hover:text-white font-mono tabular-nums cursor-pointer"
+                                  >
+                                    <span>{formatPublicId(m.publicId)}</span>
+                                    <Copy className="h-3 w-3 text-[#6B6E7D]" />
+                                  </button>
+                                </td>
+                                <td className="py-3 px-3 hidden md:table-cell whitespace-nowrap tabular-nums">
+                                  {m.vipLevel > 0 ? (
+                                    <span className="inline-flex items-center gap-1 font-bold text-[#F5B82E]">
+                                      <Crown className="h-3.5 w-3.5" />
+                                      VIP {numberFormat.format(m.vipLevel)}
+                                    </span>
+                                  ) : (
+                                    <span className="text-[#6B6E7D]">VIP 0</span>
+                                  )}
+                                  <span className="block text-[10px] text-[#6B6E7D]">
+                                    {numberFormat.format(m.points)} نقطة
+                                  </span>
+                                </td>
+                                <td className="py-3 px-3 hidden lg:table-cell whitespace-nowrap">
+                                  <span className={`font-semibold ${roleMeta.textClass}`}>
+                                    {roleMeta.label}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-3 whitespace-nowrap">
+                                  <span className={`font-semibold ${statusTextClass[m.status]}`}>
+                                    {statusLabels[m.status]}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-left whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => openEditorForUser(m.userProfile)}
+                                      className="h-8 px-3 rounded-md border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] text-xs font-semibold text-white cursor-pointer transition-colors"
+                                    >
+                                      إدارة
+                                    </button>
+                                    {onOpenUserProfile && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onOpenUserProfile(m.id)}
+                                        aria-label={`عرض ملف ${m.name}`}
+                                        className="h-8 w-8 rounded-md border border-white/[0.08] hover:bg-white/[0.08] text-[#8C8F9E] hover:text-white grid place-items-center cursor-pointer transition-colors"
+                                      >
+                                        <ExternalLink className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
-                    <p className="text-xs text-white/80 leading-relaxed">{lg.details}</p>
-                    <p className="text-[11px] text-white/40">بواسطة: {lg.actorName}</p>
-                  </article>
-                ))}
-                {hasMoreLogs && (
-                  <div className="pt-2 flex justify-center">
-                    <SecondaryButton
-                      size="sm"
-                      disabled={loadingMoreLogs}
-                      onClick={() => void handleLoadMoreLogs()}
-                    >
-                      {loadingMoreLogs ? 'جاري التحميل...' : 'تحميل المزيد من السجل'}
-                    </SecondaryButton>
+                    {hasMoreUsers && (
+                      <div className="py-3 border-t border-white/[0.06] flex justify-center">
+                        <SecondaryButton
+                          size="sm"
+                          disabled={loadingMoreUsers}
+                          onClick={() => void handleLoadMoreUsers()}
+                        >
+                          {loadingMoreUsers ? 'جاري التحميل...' : 'تحميل المزيد'}
+                        </SecondaryButton>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
-          </section>
-        )}
+
+            {/* TAB: REPORTS */}
+            {activeTab === 'reports' && (
+              <div className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center gap-3">
+                  <AdminSearchInput
+                    value={reportSearch}
+                    onChange={setReportSearch}
+                    placeholder="ابحث بالسبب أو اسم العضو أو التفاصيل..."
+                  />
+                  <AdminFilterBar
+                    ariaLabel="تصفية البلاغات"
+                    activeId={reportFilter}
+                    onSelect={setReportFilter}
+                    items={[
+                      { id: 'pending', label: 'المعلقة', count: reportCounts.pending },
+                      { id: 'all', label: 'الكل', count: reportCounts.all },
+                      { id: 'closed', label: 'المغلقة', count: reportCounts.closed },
+                    ]}
+                  />
+                </div>
+
+                {loadingState.reports ? (
+                  <AdminSkeletonRows count={5} heightClass="h-20" />
+                ) : filteredReports.length === 0 ? (
+                  <AdminEmptyState
+                    icon={Flag}
+                    title="لا توجد بلاغات مطابقة"
+                    description="لم يتم العثور على بلاغات تطابق الفلتر أو عبارة البحث."
+                  />
+                ) : (
+                  <div className="divide-y divide-white/[0.07] rounded-xl border border-white/[0.08] bg-[#111118] overflow-hidden">
+                    {filteredReports.map((rep) => {
+                      const reporter = usersById[rep.reporterId];
+                      const targetUser = rep.targetUserId ? usersById[rep.targetUserId] : null;
+                      const linkedRoom = rep.roomId ? roomsById[rep.roomId] : undefined;
+                      const statusMeta = REPORT_STATUS_META[rep.status] || REPORT_STATUS_META.open;
+                      const isBusy = busyReportId === rep.id;
+
+                      return (
+                        <article
+                          key={rep.id}
+                          className="p-4 sm:px-5 space-y-3 hover:bg-white/[0.02] transition-colors"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                              <span className="font-bold text-white text-sm">
+                                {REASON_LABELS[rep.reason] || rep.reason}
+                              </span>
+                              <span className="text-[#6B6E7D]">·</span>
+                              <span className={`font-semibold ${statusMeta.textClass}`}>
+                                {statusMeta.label}
+                              </span>
+                              <span className="text-[#6B6E7D]">·</span>
+                              <span className="text-[#6B6E7D] tabular-nums">
+                                {formatTimeAgo(rep.createdAt)}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#C8CAD6] leading-relaxed">
+                              {rep.details || 'بدون تفاصيل إضافية'}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#8C8F9E]">
+                              <span>
+                                المبلِّغ:{' '}
+                                {reporter
+                                  ? `${reporter.displayName} (${formatPublicId(reporter.publicId)})`
+                                  : rep.reporterId.slice(0, 10)}
+                              </span>
+                              {rep.targetUserId && (
+                                <>
+                                  <span>·</span>
+                                  <span>
+                                    ضد:{' '}
+                                    {targetUser
+                                      ? `${targetUser.displayName} (${formatPublicId(targetUser.publicId)})`
+                                      : rep.targetUserId.slice(0, 10)}
+                                  </span>
+                                </>
+                              )}
+                              {rep.roomId && (
+                                <>
+                                  <span>·</span>
+                                  <span>الغرفة: {linkedRoom ? linkedRoom.title : rep.roomId}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            {targetUser && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => openEditorForUser(targetUser)}
+                                  className="h-8 px-3 rounded-md border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.09] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                                >
+                                  <Shield className="h-3.5 w-3.5 text-[#F5B82E]" />
+                                  <span>إدارة العضو</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    setWarningTarget({
+                                      user: targetUser,
+                                      initialCategory:
+                                        rep.reason === 'underage' ? 'other' : rep.reason,
+                                      initialReason:
+                                        rep.details?.trim() ||
+                                        `بلاغ: ${REASON_LABELS[rep.reason] || rep.reason}`,
+                                    })
+                                  }
+                                  className="h-8 px-3 rounded-md border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                                >
+                                  <AlertTriangle className="h-3.5 w-3.5" />
+                                  <span>إصدار إنذار</span>
+                                </button>
+                              </>
+                            )}
+
+                            {linkedRoom && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setActiveTab('rooms');
+                                  setRoomFilter('all');
+                                  setRoomSearch(linkedRoom.title);
+                                }}
+                                className="h-8 px-3 rounded-md border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 hover:bg-[#2DD4BF]/20 text-[#2DD4BF] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                              >
+                                <Radio className="h-3.5 w-3.5" />
+                                <span>عرض الغرفة</span>
+                              </button>
+                            )}
+
+                            {rep.status === 'open' && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleUpdateReport(rep, 'reviewing')}
+                                className="h-8 px-3 rounded-md border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 text-xs font-semibold cursor-pointer disabled:opacity-50 transition-colors"
+                              >
+                                قيد المراجعة
+                              </button>
+                            )}
+
+                            {rep.status !== 'resolved' && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleUpdateReport(rep, 'resolved')}
+                                className="h-8 px-3 rounded-md border border-[#2DD4BF]/35 bg-[#2DD4BF]/12 hover:bg-[#2DD4BF]/22 text-[#5EEAD4] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <span>{isBusy ? 'جاري...' : 'تم الحل'}</span>
+                              </button>
+                            )}
+
+                            {rep.status !== 'dismissed' && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleUpdateReport(rep, 'dismissed')}
+                                className="h-8 px-3 rounded-md border border-white/[0.09] hover:bg-white/[0.07] text-[#8C8F9E] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                              >
+                                <XCircle className="h-3.5 w-3.5" />
+                                <span>رفض</span>
+                              </button>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                    {hasMoreReports && (
+                      <div className="py-3 flex justify-center">
+                        <SecondaryButton
+                          size="sm"
+                          disabled={loadingMoreReports}
+                          onClick={() => void handleLoadMoreReports()}
+                        >
+                          {loadingMoreReports ? 'جاري التحميل...' : 'تحميل المزيد'}
+                        </SecondaryButton>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB: ROOMS */}
+            {activeTab === 'rooms' && (
+              <div className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center gap-3">
+                  <AdminSearchInput
+                    value={roomSearch}
+                    onChange={setRoomSearch}
+                    placeholder="ابحث باسم الغرفة أو المالك أو المعرّف..."
+                  />
+                  <AdminFilterBar
+                    ariaLabel="تصفية الغرف"
+                    activeId={roomFilter}
+                    onSelect={setRoomFilter}
+                    items={[
+                      { id: 'all', label: 'الكل', count: roomCounts.all },
+                      { id: 'active', label: 'النشطة', count: roomCounts.active },
+                      { id: 'featured', label: 'المميزة', count: roomCounts.featured },
+                      { id: 'inactive', label: 'المتوقفة', count: roomCounts.inactive },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[#8C8F9E] tabular-nums">
+                    {numberFormat.format(filteredRooms.length)} غرفة معروضة
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {stats.activeRooms > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmState({ kind: 'disable_all_rooms' })}
+                        className="h-9 px-3 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <PowerOff className="h-3.5 w-3.5" />
+                        <span>تعطيل النشطة</span>
+                      </button>
+                    )}
+                    {roomCounts.inactive > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmState({ kind: 'enable_all_rooms' })}
+                        className="h-9 px-3 rounded-lg border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 hover:bg-[#2DD4BF]/20 text-[#2DD4BF] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <Power className="h-3.5 w-3.5" />
+                        <span>تفعيل المتوقفة</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {loadingState.rooms ? (
+                  <AdminSkeletonRows count={6} heightClass="h-16" />
+                ) : filteredRooms.length === 0 ? (
+                  <AdminEmptyState
+                    icon={Radio}
+                    title="لا توجد غرف مطابقة"
+                    description="جرّب تغيير البحث أو الفلتر المحدد."
+                  />
+                ) : (
+                  <div className="rounded-xl border border-white/[0.08] bg-[#111118] overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-right text-xs">
+                        <thead className="border-b border-white/[0.07] text-[11px] font-semibold text-[#8C8F9E] bg-[#0F0F16]">
+                          <tr>
+                            <th className="py-3 px-4 font-semibold">الغرفة</th>
+                            <th className="py-3 px-3 font-semibold hidden md:table-cell">المالك</th>
+                            <th className="py-3 px-3 font-semibold hidden sm:table-cell">المتواجدون</th>
+                            <th className="py-3 px-3 font-semibold">الحالة</th>
+                            <th className="py-3 px-4 font-semibold text-left">التحكم</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.05]">
+                          {filteredRooms.map((rm) => {
+                            const isStarter = STARTER_ROOM_IDS.includes(rm.id);
+                            const isBusy = busyRoomId === rm.id;
+                            return (
+                              <tr key={rm.id} className="hover:bg-white/[0.025] transition-colors">
+                                <td className="py-3 px-4">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="font-bold text-white truncate max-w-[180px] sm:max-w-[260px]">
+                                      {rm.title}
+                                    </span>
+                                    {rm.isPrivate && (
+                                      <Lock className="h-3.5 w-3.5 text-[#F5B82E] shrink-0" />
+                                    )}
+                                  </div>
+                                  <p className="mt-0.5 text-[11px] text-[#6B6E7D] tabular-nums truncate">
+                                    #{formatShortRoomId(rm.id)} · {rm.category}
+                                    {isStarter ? ' · رئيسية' : ''}
+                                    {rm.isFeatured ? ' · مميزة' : ''}
+                                  </p>
+                                </td>
+                                <td className="py-3 px-3 hidden md:table-cell text-[#C8CAD6] whitespace-nowrap">
+                                  {rm.ownerName}
+                                </td>
+                                <td className="py-3 px-3 hidden sm:table-cell font-bold text-white tabular-nums whitespace-nowrap">
+                                  {numberFormat.format(rm.memberCount || 0)}
+                                </td>
+                                <td className="py-3 px-3 whitespace-nowrap">
+                                  <span
+                                    className={`font-semibold ${
+                                      rm.isActive ? 'text-emerald-400' : 'text-rose-400'
+                                    }`}
+                                  >
+                                    {rm.isActive ? 'نشطة' : 'متوقفة'}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-left whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      title={rm.isFeatured ? 'إلغاء التمييز' : 'تمييز الغرفة'}
+                                      aria-label={rm.isFeatured ? 'إلغاء التمييز' : 'تمييز الغرفة'}
+                                      onClick={() => void handleToggleRoomFeature(rm)}
+                                      className={`h-8 w-8 rounded-md border grid place-items-center cursor-pointer transition-colors disabled:opacity-50 ${
+                                        rm.isFeatured
+                                          ? 'border-[#F5B82E]/50 bg-[#F5B82E]/15 text-[#F5B82E]'
+                                          : 'border-white/[0.09] text-[#8C8F9E] hover:text-white hover:bg-white/[0.07]'
+                                      }`}
+                                    >
+                                      <Pin className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => void handleToggleRoomActive(rm)}
+                                      className={`h-8 px-2.5 rounded-md border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50 ${
+                                        rm.isActive
+                                          ? 'border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'
+                                          : 'border-[#2DD4BF]/35 bg-[#2DD4BF]/12 text-[#2DD4BF] hover:bg-[#2DD4BF]/22'
+                                      }`}
+                                    >
+                                      {rm.isActive ? (
+                                        <PowerOff className="h-3 w-3" />
+                                      ) : (
+                                        <Power className="h-3 w-3" />
+                                      )}
+                                      <span className="hidden sm:inline">
+                                        {rm.isActive ? 'تعطيل' : 'تفعيل'}
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      title="حذف الغرفة"
+                                      aria-label="حذف الغرفة"
+                                      onClick={() => setConfirmState({ kind: 'delete_room', room: rm })}
+                                      className="h-8 w-8 rounded-md border border-rose-500/30 text-rose-400 hover:bg-rose-500/15 grid place-items-center cursor-pointer transition-colors disabled:opacity-50"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                    {hasMoreRooms && (
+                      <div className="py-3 border-t border-white/[0.06] flex justify-center">
+                        <SecondaryButton
+                          size="sm"
+                          disabled={loadingMoreRooms}
+                          onClick={() => void handleLoadMoreRooms()}
+                        >
+                          {loadingMoreRooms ? 'جاري التحميل...' : 'تحميل المزيد'}
+                        </SecondaryButton>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB: SECURITY */}
+            {activeTab === 'security' && (
+              <AdminSecurityTab
+                actor={actor}
+                securityConfig={securityConfig}
+                usersById={usersById}
+              />
+            )}
+
+            {/* TAB: AUDIT LOG */}
+            {activeTab === 'log' && (
+              <div className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center gap-3">
+                  <AdminSearchInput
+                    value={logSearch}
+                    onChange={setLogSearch}
+                    placeholder="ابحث بالعملية أو اسم العضو أو المنفّذ..."
+                  />
+                  <AdminFilterBar
+                    ariaLabel="تصفية السجل"
+                    activeId={logFilter}
+                    onSelect={setLogFilter}
+                    items={[
+                      { id: 'all', label: 'الكل' },
+                      { id: 'economy', label: 'VIP والعملات' },
+                      { id: 'moderation', label: 'الرتب والحظر' },
+                      { id: 'security', label: 'الأمان والإنذارات' },
+                      { id: 'content', label: 'البلاغات والغرف' },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#8C8F9E] tabular-nums">
+                    {numberFormat.format(filteredLogs.length)} عملية مسجلة
+                  </span>
+                  {filteredLogs.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const summary = filteredLogs
+                          .slice(0, 50)
+                          .map(
+                            (lg) =>
+                              `[${formatTimeAgo(lg.createdAt)}] ${lg.action} · ${lg.targetName} — ${lg.details} (بواسطة: ${lg.actorName})`
+                          )
+                          .join('\n');
+                        try {
+                          await navigator.clipboard.writeText(summary);
+                          showToast('تم نسخ ملخص السجل إلى الحافظة.', 'success');
+                        } catch {
+                          showToast('تعذر النسخ التلقائي للسجل.', 'error');
+                        }
+                      }}
+                      className="h-8 px-3 rounded-md border border-white/[0.1] bg-[#111118] hover:bg-white/[0.07] text-xs font-semibold text-[#E2E4EC] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Copy className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                      <span>نسخ الملخص</span>
+                    </button>
+                  )}
+                </div>
+
+                {loadingState.logs ? (
+                  <AdminSkeletonRows count={6} heightClass="h-14" />
+                ) : filteredLogs.length === 0 ? (
+                  <AdminEmptyState
+                    icon={History}
+                    title="سجل الإجراءات فارغ"
+                    description="لا توجد عمليات مطابقة للبحث أو الفلتر المحدد."
+                  />
+                ) : (
+                  <div className="rounded-xl border border-white/[0.08] bg-[#111118] overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-right text-xs">
+                        <thead className="border-b border-white/[0.07] text-[11px] font-semibold text-[#8C8F9E] bg-[#0F0F16]">
+                          <tr>
+                            <th className="py-3 px-4 font-semibold">الإجراء</th>
+                            <th className="py-3 px-3 font-semibold">الهدف</th>
+                            <th className="py-3 px-3 font-semibold hidden md:table-cell">التفاصيل</th>
+                            <th className="py-3 px-3 font-semibold hidden sm:table-cell">المنفّذ</th>
+                            <th className="py-3 px-4 font-semibold text-left">الوقت</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.05]">
+                          {filteredLogs.map((lg) => (
+                            <tr key={lg.id} className="hover:bg-white/[0.025] transition-colors">
+                              <td className="py-3 px-4 font-semibold text-[#F5B82E] whitespace-nowrap">
+                                {lg.action}
+                              </td>
+                              <td className="py-3 px-3 font-medium text-white whitespace-nowrap">
+                                {lg.targetName}
+                              </td>
+                              <td className="py-3 px-3 text-[#9A9CAE] max-w-sm hidden md:table-cell">
+                                {lg.details}
+                              </td>
+                              <td className="py-3 px-3 text-[#8C8F9E] whitespace-nowrap hidden sm:table-cell">
+                                {lg.actorName}
+                              </td>
+                              <td className="py-3 px-4 text-[#6B6E7D] tabular-nums whitespace-nowrap text-left">
+                                {formatTimeAgo(lg.createdAt)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {hasMoreLogs && (
+                      <div className="py-3 border-t border-white/[0.06] flex justify-center">
+                        <SecondaryButton
+                          size="sm"
+                          disabled={loadingMoreLogs}
+                          onClick={() => void handleLoadMoreLogs()}
+                        >
+                          {loadingMoreLogs ? 'جاري التحميل...' : 'تحميل المزيد'}
+                        </SecondaryButton>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB: GLOBAL ID SETTINGS */}
+            {activeTab === 'settings' && (
+              <section className="max-w-3xl rounded-xl border border-white/[0.08] bg-[#111118] overflow-hidden">
+                <div className="px-5 py-4 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                      <KeyRound className="h-4 w-4 text-[#2DD4BF]" />
+                      <span>إعدادات المعرفات للحسابات الجديدة</span>
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#8C8F9E]">
+                      تُطبَّق هذه الإعدادات تلقائياً على الحسابات الجديدة فقط دون المساس بالحسابات الحالية.
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-white/[0.09] bg-[#09090E] px-3 py-1.5 flex items-center gap-2">
+                    <span className="text-[11px] text-[#8C8F9E]">معاينة:</span>
+                    <PublicIdBadge
+                      publicId={
+                        draftDefaultLength === 3
+                          ? 842
+                          : draftDefaultLength === 4
+                            ? 8429
+                            : draftDefaultLength === 5
+                              ? 84291
+                              : draftDefaultLength === 6
+                                ? 842915
+                                : draftDefaultLength === 8
+                                  ? 84291537
+                                  : 8429153720
+                      }
+                      styleId={draftDefaultStyle}
+                      size="sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-6">
+                  <div className="space-y-2">
+                    <span className="block text-xs font-semibold text-[#C8CAD6]">
+                      عدد أرقام المعرّف الافتراضي
+                    </span>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                      {PUBLIC_ID_LENGTH_OPTIONS.map((len) => {
+                        const active = draftDefaultLength === len;
+                        return (
+                          <button
+                            key={len}
+                            type="button"
+                            onClick={() => setDraftDefaultLength(len)}
+                            className={`h-10 rounded-lg border text-xs font-bold tabular-nums transition-colors cursor-pointer ${
+                              active
+                                ? 'border-[#2DD4BF] bg-[#2DD4BF]/15 text-[#5EEAD4]'
+                                : 'border-white/[0.09] bg-[#09090E] text-[#9A9CAE] hover:text-white'
+                            }`}
+                          >
+                            {len} أرقام
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="block text-xs font-semibold text-[#C8CAD6]">
+                      نمط شارة المعرّف الافتراضي
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {PUBLIC_ID_STYLES.map((st) => {
+                        const active = draftDefaultStyle === st.id;
+                        return (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => setDraftDefaultStyle(st.id)}
+                            className={`h-10 px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                              active
+                                ? 'border-[#F5B82E]/75 bg-[#F5B82E]/12 text-[#FDE68A]'
+                                : 'border-white/[0.09] bg-[#09090E] text-[#9A9CAE] hover:text-white'
+                            }`}
+                          >
+                            <span
+                              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                                st.id === 'monochrome' ? 'border border-white/60' : ''
+                              }`}
+                              style={
+                                st.id === 'monochrome'
+                                  ? { background: 'linear-gradient(135deg, #FFFFFF 50%, #09090B 50%)' }
+                                  : { backgroundColor: st.previewSwatch }
+                              }
+                            />
+                            <span>{st.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/[0.07] flex justify-end">
+                    <GoldButton
+                      size="sm"
+                      disabled={
+                        savingIdSettings ||
+                        (draftDefaultLength === publicIdSettings.defaultLength &&
+                          draftDefaultStyle === publicIdSettings.defaultStyle)
+                      }
+                      onClick={() => void handleSaveGlobalIdSettings()}
+                    >
+                      {savingIdSettings ? 'جاري الحفظ...' : 'حفظ الإعدادات'}
+                    </GoldButton>
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
+        </main>
       </div>
 
-      {/* Member VIP & Permissions Editor Modal (Restyled in Charcoal & Luxury Black) */}
-      <BottomSheetModal
+      {/* Tabbed Member Editor Drawer */}
+      <AdminMemberEditorModal
         open={Boolean(editingUser)}
-        backdropBlur={false}
+        editingUser={editingUser}
+        actorId={actor.id}
         onClose={() => {
           if (!confirmState) setEditingUser(null);
         }}
-        title={editingUser ? `إدارة ${editingUser.displayName}` : 'إدارة العضو'}
-        footer={
-          <SecondaryButton
-            variant="neutral"
-            className="w-full"
-            onClick={() => setEditingUser(null)}
-          >
-            إغلاق
-          </SecondaryButton>
-        }
-      >
-        {editingUser && (
-          <div className="space-y-4 text-white">
-            {/* Live User Preview Card */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <GoldAvatar
-                  url={editingUser.avatarUrl}
-                  name={editingUser.displayName}
-                  size="md"
-                  frameId={editingUser.activeFrameId}
-                  vipLevel={selectedVipLevel}
-                />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <VipUsername
-                      name={editingUser.displayName}
-                      vipLevel={selectedVipLevel}
-                      className="font-extrabold text-sm text-white"
-                    />
-                    <VipBadge level={selectedVipLevel} size="sm" />
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                        (ROLE_META[editingUser.role] || ROLE_META.member).badgeClass
-                      }`}
-                    >
-                      {(ROLE_META[editingUser.role] || ROLE_META.member).label}
-                    </span>
-                    {editingUser.isBanned && (
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/40">
-                        موقوف
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-white/40 tabular-nums">
-                    <PublicIdBadge
-                      publicId={editingUser.publicId}
-                      styleId={editingUser.publicIdStyle}
-                      size="xs"
-                    />
-                    <span>
-                      VIP {vipLevelFor(editingUser.vipPoints || 0)} (
-                      {numberFormat.format(editingUser.vipPoints || 0)} نقطة)
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="text-left shrink-0">
-                {balanceStatus === 'loading' ? (
-                  <span className="text-[11px] text-white/40">جاري التحميل...</span>
-                ) : balanceStatus === 'missing' ? (
-                  <span className="text-[11px] text-white/40">محفظة غير مفعّلة</span>
-                ) : (
-                  <span className="text-xs font-extrabold text-amber-300 tabular-nums">
-                    {numberFormat.format(targetBalance ?? 0)} عملة
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Public ID Management Card */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-bold text-teal-300 flex items-center gap-1.5">
-                  <KeyRound className="w-4 h-4 text-teal-400" />
-                  <span>إدارة رقم الحساب الظاهر ومظهره (publicId)</span>
-                </h4>
-                <span
-                  className="text-[10px] text-white/40 font-mono truncate max-w-[180px]"
-                  title={`Firebase UID: ${editingUser.id}`}
-                >
-                  UID: {editingUser.id.slice(0, 10)}...
-                </span>
-              </div>
-              <p className="text-[11px] text-[#9A9AA6] leading-relaxed">
-                يمكنك اختيار طول للتوليد السريع (مثل 3 أرقام) أو كتابة أي رقم مخصص تريده مباشرة (من 1 إلى 10 أرقام). تبقى جميع العلاقات والمحادثات والغرف مرتبطة بـ Firebase UID الثابت.
-              </p>
-
-              {/* Digit Length Selector for Editing / Generating */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold text-white/60 ml-1">الطول / التخصيص:</span>
-                {PUBLIC_ID_LENGTH_OPTIONS.map((len) => {
-                  const active = selectedPublicIdLength === len;
-                  return (
-                    <button
-                      key={len}
-                      type="button"
-                      onClick={() => {
-                        setSelectedPublicIdLength(len);
-                        setPublicIdServerError('');
-                      }}
-                      className={`min-h-[34px] px-2.5 rounded-xl border text-[11px] font-extrabold tabular-nums transition cursor-pointer ${
-                        active
-                          ? 'border-teal-400 bg-teal-500/20 text-teal-300'
-                          : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:text-white'
-                      }`}
-                    >
-                      {len} أرقام
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedPublicIdLength('custom');
-                    setPublicIdServerError('');
-                  }}
-                  className={`min-h-[34px] px-2.5 rounded-xl border text-[11px] font-extrabold transition cursor-pointer ${
-                    selectedPublicIdLength === 'custom'
-                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                      : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:text-white'
-                  }`}
-                >
-                  تخصيص حر
-                </button>
-              </div>
-
-              {/* Number Input + Random Generator */}
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  dir="ltr"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={customPublicIdInput}
-                  onChange={(e) => {
-                    const normalized = normalizeAsciiDigits(e.target.value)
-                      .replace(/[^0-9]/g, '')
-                      .slice(0, 10);
-                    setCustomPublicIdInput(normalized);
-                    if (PUBLIC_ID_LENGTH_OPTIONS.includes(normalized.length as PublicIdLength)) {
-                      setSelectedPublicIdLength(normalized.length as PublicIdLength);
-                    } else if (normalized.length > 0) {
-                      setSelectedPublicIdLength('custom');
-                    }
-                    setPublicIdServerError('');
-                  }}
-                  placeholder={
-                    selectedPublicIdLength === 'custom'
-                      ? 'اكتب أي رقم مخصص (1 إلى 10 أرقام)...'
-                      : `أدخل رقماً مخصصاً أو ولّد ${selectedPublicIdLength} أرقام...`
-                  }
-                  className="flex-1 min-w-[160px] min-h-[42px] px-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold font-mono text-white tabular-nums text-right focus:outline-none focus:border-teal-400"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleGenerateRandomPublicId(selectedPublicIdLength)}
-                  className="min-h-[42px] px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-bold text-teal-300 cursor-pointer shrink-0 inline-flex items-center gap-1.5"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>
-                    {selectedPublicIdLength === 'custom'
-                      ? 'توليد رقم عشوائي'
-                      : `توليد ${selectedPublicIdLength} أرقام`}
-                  </span>
-                </button>
-              </div>
-
-              {/* Preset Style Selector */}
-              <div className="space-y-1.5">
-                <span className="block text-[11px] font-bold text-white/60">نمط الشارة (ألوان محددة مسبقاً):</span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  {PUBLIC_ID_STYLES.map((st) => {
-                    const active = selectedPublicIdStyle === st.id;
-                    return (
-                      <button
-                        key={st.id}
-                        type="button"
-                        onClick={() => setSelectedPublicIdStyle(st.id)}
-                        className={`min-h-[38px] px-2 rounded-xl border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                          active
-                            ? 'border-amber-400/75 bg-amber-400/15 text-amber-200'
-                            : 'border-white/[0.08] bg-white/[0.03] text-white/65 hover:text-white'
-                        }`}
-                      >
-                        <span
-                          className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                            st.id === 'monochrome' ? 'border border-white/60' : ''
-                          }`}
-                          style={
-                            st.id === 'monochrome'
-                              ? { background: 'linear-gradient(135deg, #FFFFFF 50%, #09090B 50%)' }
-                              : { backgroundColor: st.previewSwatch }
-                          }
-                        />
-                        <span>{st.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Live Instant Preview */}
-              <div className="rounded-xl border border-white/[0.08] bg-[#0B0B10] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-white/50">المعاينة الفورية:</span>
-                  <span className="text-[10px] font-bold text-teal-300/80 tabular-nums">
-                    ({(customPublicIdInput.trim() || String(editingUser.publicId)).length} أرقام)
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <VipUsername
-                    name={editingUser.displayName}
-                    vipLevel={selectedVipLevel}
-                    className="text-xs font-extrabold text-white"
-                  />
-                  <PublicIdBadge
-                    publicId={customPublicIdInput.trim() || editingUser.publicId}
-                    styleId={selectedPublicIdStyle}
-                    size="md"
-                  />
-                </div>
-              </div>
-
-              {/* Validation or Server Conflict Error */}
-              {(publicIdServerError ||
-                (publicIdValidation && !publicIdValidation.ok && customPublicIdInput.trim() !== '')) && (
-                <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-200 flex items-center gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                  <span>
-                    {publicIdServerError ||
-                      (publicIdValidation && !publicIdValidation.ok ? publicIdValidation.error : '')}
-                  </span>
-                </div>
-              )}
-
-              <div className="flex justify-end">
-                <GoldButton
-                  size="sm"
-                  disabled={
-                    busyKey === 'publicId' ||
-                    !publicIdChanged ||
-                    (publicIdValidation !== null && !publicIdValidation.ok)
-                  }
-                  onClick={() => void handleSavePublicId()}
-                >
-                  {busyKey === 'publicId' ? 'جاري الحفظ...' : 'حفظ الـ ID والنمط'}
-                </GoldButton>
-              </div>
-            </div>
-
-            {/* VIP Level Selector */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <Crown className="w-4 h-4 text-amber-400" />
-                  <span>تغيير مستوى الـ VIP</span>
-                </h4>
-                <span className="text-xs font-bold text-teal-300 tabular-nums">
-                  المختار: VIP {selectedVipLevel}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[220px] overflow-y-auto p-0.5 no-scrollbar">
-                <button
-                  type="button"
-                  onClick={() => handleSelectVipPreset(0)}
-                  className={`min-h-[44px] px-2 rounded-xl border flex items-center justify-center text-xs font-bold transition cursor-pointer ${
-                    selectedVipLevel === 0
-                      ? 'border-teal-400 bg-teal-500/20 text-teal-300'
-                      : 'border-white/[0.08] bg-white/[0.03] text-white/60 hover:text-white'
-                  }`}
-                >
-                  VIP 0
-                </button>
-                {VIP_LEVELS.map((v) => {
-                  const active = selectedVipLevel === v.level;
-                  return (
-                    <button
-                      key={v.level}
-                      type="button"
-                      onClick={() => handleSelectVipPreset(v.level)}
-                      className={`min-h-[44px] px-2 rounded-xl border flex items-center justify-center transition cursor-pointer ${
-                        active
-                          ? 'border-teal-400 bg-teal-500/20 scale-[1.02]'
-                          : 'border-white/[0.08] bg-white/[0.03] opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      <VipBadge level={v.level} size="sm" staticMode />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="number"
-                  dir="ltr"
-                  min={0}
-                  max={1000000000}
-                  value={customPointsInput}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setCustomPointsInput(raw);
-                    const n = Number(raw);
-                    if (Number.isFinite(n) && n >= 0) {
-                      setSelectedVipLevel(vipLevelFor(n));
-                    }
-                  }}
-                  placeholder="نقاط VIP مخصصة"
-                  className="flex-1 min-h-[42px] px-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-white tabular-nums text-right focus:outline-none focus:border-white/30"
-                />
-                <GoldButton
-                  size="sm"
-                  disabled={busyKey === 'vip' || !vipChanged}
-                  onClick={() => void handleSaveVip()}
-                >
-                  {busyKey === 'vip' ? 'جاري الحفظ...' : `حفظ VIP ${selectedVipLevel}`}
-                </GoldButton>
-              </div>
-            </div>
-
-            {/* Role / Rank Selector */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-teal-400" />
-                  <span>رتبة العضو في التطبيق</span>
-                </h4>
-                {editingUser.id === actor.id && (
-                  <span className="text-[10px] text-white/40">حسابك الحالي</span>
-                )}
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(['member', 'moderator', 'admin'] as const).map((r) => {
-                  const active = selectedRole === r;
-                  const selfDemoteLocked = editingUser.id === actor.id && r !== 'admin';
-                  return (
-                    <button
-                      key={r}
-                      type="button"
-                      disabled={busyKey === 'role' || selfDemoteLocked}
-                      onClick={() => handleRequestRoleChange(r)}
-                      className={`min-h-[42px] rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                        active
-                          ? 'border-teal-400 bg-teal-500/20 text-teal-300'
-                          : 'border-white/[0.08] bg-white/[0.03] text-white/50 hover:text-white'
-                      }`}
-                    >
-                      {ROLE_META[r].label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Official Staff / Admin Profile Banner Control */}
-            <div className="rounded-2xl border border-amber-400/25 bg-gradient-to-b from-amber-500/[0.06] to-white/[0.02] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-amber-400" />
-                  <span>البنر الإداري الرسمي على البروفايل</span>
-                </h4>
-                <span className="text-[10px] font-semibold text-white/45">
-                  يُمنح من الإدارة فقط
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedStaffBadgeId('none');
-                    setCustomStaffBadgeTitle('');
-                  }}
-                  className={`min-h-[38px] px-2.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
-                    selectedStaffBadgeId === 'none'
-                      ? 'border-white/45 bg-white/15 text-white'
-                      : 'border-white/[0.08] bg-white/[0.03] text-white/55 hover:text-white'
-                  }`}
-                >
-                  بدون بنر
-                </button>
-                {STAFF_BADGE_CATALOG.map((preset) => {
-                  const active = selectedStaffBadgeId === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => setSelectedStaffBadgeId(preset.id)}
-                      className={`min-h-[38px] px-2.5 rounded-xl border text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                        active
-                          ? 'scale-[1.02] text-white'
-                          : 'border-white/[0.08] bg-white/[0.03] text-white/70 hover:text-white'
-                      }`}
-                      style={
-                        active
-                          ? {
-                              borderColor: preset.accentHex,
-                              background: `${preset.secondaryHex}35`,
-                              boxShadow: `0 0 12px ${preset.accentHex}33`,
-                            }
-                          : undefined
-                      }
-                    >
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: preset.accentHex }}
-                      />
-                      <span className="truncate">{preset.title}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selectedStaffBadgeId !== 'none' && (() => {
-                const activePreset = STAFF_BADGE_CATALOG.find(
-                  (p) => p.id === selectedStaffBadgeId
-                );
-                return (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-[11px] font-bold text-white/60 mb-1">
-                        مسمى مخصص للبنر (اختياري — حتى 32 حرفاً)
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={32}
-                        value={customStaffBadgeTitle}
-                        onChange={(e) => setCustomStaffBadgeTitle(e.target.value)}
-                        placeholder={activePreset?.title || 'مثال: رئيس الرقابة العامة'}
-                        className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
-                      />
-                      {activePreset?.titlePresets && activePreset.titlePresets.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-2">
-                          {activePreset.titlePresets.map((presetLabel) => {
-                            const isSelected = customStaffBadgeTitle.trim() === presetLabel;
-                            return (
-                              <button
-                                key={presetLabel}
-                                type="button"
-                                onClick={() => setCustomStaffBadgeTitle(presetLabel)}
-                                className={`px-2.5 py-1 rounded-lg border text-[10.5px] font-bold transition cursor-pointer ${
-                                  isSelected
-                                    ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
-                                    : 'border-white/10 bg-white/[0.04] text-white/65 hover:text-white hover:border-white/25'
-                                }`}
-                              >
-                                {presetLabel}
-                              </button>
-                            );
-                          })}
-                          {customStaffBadgeTitle && (
-                            <button
-                              type="button"
-                              onClick={() => setCustomStaffBadgeTitle('')}
-                              className="px-2.5 py-1 rounded-lg border border-white/10 bg-white/[0.02] text-[10.5px] font-bold text-white/45 hover:text-white transition cursor-pointer"
-                            >
-                              الافتراضي
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10.5px] font-bold text-white/50">
-                          معاينة حية كما سيظهر للجميع:
-                        </span>
-                        <div className="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 gap-0.5">
-                          {(
-                            [
-                              { id: 'banner', label: 'بنر كامل' },
-                              { id: 'compact', label: 'مختصر' },
-                              { id: 'pill', label: 'شارة' },
-                            ] as const
-                          ).map((mode) => (
-                            <button
-                              key={mode.id}
-                              type="button"
-                              onClick={() => setStaffPreviewVariant(mode.id)}
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition cursor-pointer ${
-                                staffPreviewVariant === mode.id
-                                  ? 'bg-amber-400/20 text-amber-200'
-                                  : 'text-white/45 hover:text-white/80'
-                              }`}
-                            >
-                              {mode.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="rounded-xl border border-white/[0.06] bg-black/30 p-3 flex items-center justify-center">
-                        <StaffProfileBanner
-                          badgeId={selectedStaffBadgeId}
-                          customTitle={customStaffBadgeTitle}
-                          variant={staffPreviewVariant}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div className="flex justify-end">
-                <GoldButton
-                  size="sm"
-                  disabled={busyKey === 'staffBadge' || !staffBadgeChanged}
-                  onClick={() => void handleSaveStaffBadge()}
-                >
-                  {busyKey === 'staffBadge'
-                    ? 'جاري الحفظ...'
-                    : selectedStaffBadgeId === 'none'
-                      ? 'إزالة البنر'
-                      : 'حفظ البنر الإداري'}
-                </GoldButton>
-              </div>
-            </div>
-
-            {/* Coins Grant & Ban Toggle */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
-              <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Coins className="w-4 h-4 text-amber-400" />
-                <span>الرصيد والحالة الإدارية</span>
-              </h4>
-
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  disabled={busyKey === 'coins' || balanceStatus === 'missing'}
-                  onClick={() => void handleGrantCoins(10000)}
-                  className="min-h-[40px] rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-white/10 text-white text-xs font-bold tabular-nums cursor-pointer disabled:opacity-40 transition"
-                >
-                  +10,000
-                </button>
-                <button
-                  type="button"
-                  disabled={busyKey === 'coins' || balanceStatus === 'missing'}
-                  onClick={() => void handleGrantCoins(100000)}
-                  className="min-h-[40px] rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-white/10 text-white text-xs font-bold tabular-nums cursor-pointer disabled:opacity-40 transition"
-                >
-                  +100,000
-                </button>
-                <button
-                  type="button"
-                  disabled={busyKey === 'coins' || balanceStatus === 'missing'}
-                  onClick={() => void handleGrantCoins(1000000)}
-                  className="min-h-[40px] rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-white/10 text-white text-xs font-bold tabular-nums cursor-pointer disabled:opacity-40 transition"
-                >
-                  +1,000,000
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  dir="ltr"
-                  value={customCoinsDelta}
-                  onChange={(e) => setCustomCoinsDelta(e.target.value)}
-                  placeholder="مبلغ مخصص (+ أو -)"
-                  className="flex-1 min-h-[42px] px-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-white tabular-nums text-right focus:outline-none focus:border-white/30"
-                />
-                <SecondaryButton
-                  size="sm"
-                  disabled={busyKey === 'coins' || balanceStatus === 'missing'}
-                  onClick={() => {
-                    const val = Math.trunc(Number(customCoinsDelta));
-                    if (!Number.isFinite(val) || val === 0) {
-                      showToast('أدخل مبلغاً صحيحاً غير صفري.', 'error');
-                      return;
-                    }
-                    void handleGrantCoins(val);
-                  }}
-                >
-                  {busyKey === 'coins' ? 'جاري التنفيذ...' : 'تطبيق'}
-                </SecondaryButton>
-              </div>
-
-              {editingUser.id !== actor.id && (
-                <button
-                  type="button"
-                  disabled={busyKey === 'ban'}
-                  onClick={handleRequestBanToggle}
-                  className={`w-full min-h-[44px] rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition disabled:opacity-50 ${
-                    editingUser.isBanned
-                      ? 'border-teal-500/40 bg-teal-500/15 text-teal-300 hover:bg-teal-500/25'
-                      : 'border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25'
-                  }`}
-                >
-                  {editingUser.isBanned ? (
-                    <>
-                      <UserCheck className="w-4 h-4" />
-                      <span>إلغاء إيقاف الحساب</span>
-                    </>
-                  ) : (
-                    <>
-                      <Ban className="w-4 h-4" />
-                      <span>إيقاف وحظر الحساب</span>
-                    </>
-                  )}
-                </button>
-              )}
-              {editingUser.id !== actor.id && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setWarningTarget({
-                      user: editingUser,
-                      initialCategory: 'other',
-                    })
-                  }
-                  className="w-full min-h-[44px] rounded-xl border border-orange-500/40 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition"
-                >
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>إصدار إنذار متدرج للعضو</span>
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </BottomSheetModal>
+        onOpenUserProfile={onOpenUserProfile}
+        targetBalance={targetBalance}
+        balanceStatus={balanceStatus}
+        customCoinsDelta={customCoinsDelta}
+        setCustomCoinsDelta={setCustomCoinsDelta}
+        onGrantCoins={handleGrantCoins}
+        selectedVipLevel={selectedVipLevel}
+        customPointsInput={customPointsInput}
+        vipChanged={vipChanged}
+        onSelectVipPreset={handleSelectVipPreset}
+        onChangeCustomPoints={(raw) => {
+          setCustomPointsInput(raw);
+          const n = Number(raw);
+          if (Number.isFinite(n) && n >= 0) setSelectedVipLevel(vipLevelFor(n));
+        }}
+        onSaveVip={handleSaveVip}
+        customPublicIdInput={customPublicIdInput}
+        selectedPublicIdLength={selectedPublicIdLength}
+        selectedPublicIdStyle={selectedPublicIdStyle}
+        publicIdServerError={publicIdServerError}
+        publicIdValidation={publicIdValidation}
+        publicIdChanged={publicIdChanged}
+        onChangePublicIdInput={(normalized) => {
+          setCustomPublicIdInput(normalized);
+          if (PUBLIC_ID_LENGTH_OPTIONS.includes(normalized.length as PublicIdLength)) {
+            setSelectedPublicIdLength(normalized.length as PublicIdLength);
+          } else if (normalized.length > 0) {
+            setSelectedPublicIdLength('custom');
+          }
+          setPublicIdServerError('');
+        }}
+        onSelectPublicIdLength={(len) => {
+          setSelectedPublicIdLength(len);
+          setPublicIdServerError('');
+        }}
+        onSelectPublicIdStyle={setSelectedPublicIdStyle}
+        onGenerateRandomPublicId={handleGenerateRandomPublicId}
+        onSavePublicId={handleSavePublicId}
+        selectedRole={selectedRole}
+        onRequestRoleChange={handleRequestRoleChange}
+        selectedStaffBadgeId={selectedStaffBadgeId}
+        customStaffBadgeTitle={customStaffBadgeTitle}
+        staffPreviewVariant={staffPreviewVariant}
+        staffBadgeChanged={staffBadgeChanged}
+        onSelectStaffBadgeId={setSelectedStaffBadgeId}
+        onChangeCustomStaffBadgeTitle={setCustomStaffBadgeTitle}
+        onSelectStaffPreviewVariant={setStaffPreviewVariant}
+        onSaveStaffBadge={handleSaveStaffBadge}
+        busyKey={busyKey}
+        onRequestBanToggle={handleRequestBanToggle}
+        onOpenWarning={(payload) => setWarningTarget(payload)}
+        onInvalidCoinsToast={() => showToast('أدخل مبلغاً صحيحاً غير صفري.', 'error')}
+      />
 
       <IssueWarningSheet
         open={Boolean(warningTarget)}
@@ -3302,7 +2474,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         onChanged={() => setStatsRefreshTick((t) => t + 1)}
       />
 
-      {/* Safety Confirmation Modal for Destructive / Privileged Actions */}
       <ConfirmDialogModal
         open={Boolean(confirmState && confirmDialogConfig)}
         onClose={() => {
