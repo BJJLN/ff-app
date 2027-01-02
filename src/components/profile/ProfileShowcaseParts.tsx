@@ -2,7 +2,6 @@ import React, { useId, useState } from 'react';
 import {
   Camera,
   ChevronLeft,
-  Clock,
   Flame,
   Heart,
   MessageCircle,
@@ -282,18 +281,18 @@ export const ProfileStageBackdrop: React.FC<{
       {/* Top readability scrim + soft bottom depth vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,5,20,0.46)_0%,rgba(8,5,20,0.06)_44%,rgba(8,5,20,0.42)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,13,0.48)_0%,rgba(8,8,13,0.06)_44%,rgba(8,8,13,0.58)_100%)]"
       />
 
-      {/* Discreet bottom-left quick cover upload badge for self */}
+      {/* Discreet top-left quick cover upload trigger (keeps lower cover seam & CP strip completely clear) */}
       {onQuickCoverEdit && (
         <button
           type="button"
           onClick={onQuickCoverEdit}
           aria-label="تغيير صورة الغلاف"
-          className="absolute bottom-9 left-3.5 z-20 min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/18 text-[11px] font-extrabold text-white/92 active:scale-95 transition-all cursor-pointer"
+          className="absolute top-[calc(12px+env(safe-area-inset-top))] left-4 z-20 min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/48 hover:bg-black/68 backdrop-blur-md border border-white/15 text-[11px] font-bold text-white/92 active:scale-95 transition-all cursor-pointer"
         >
-          <Camera className="w-3.5 h-3.5 text-[#E9D5FF]" />
+          <Camera className="w-3.5 h-3.5 text-[#E8D5A8]" />
           <span>الغلاف</span>
         </button>
       )}
@@ -355,7 +354,7 @@ export const ProfileAvatarWithCpStrip: React.FC<{
             : 'CP';
 
   return (
-    <div className="relative z-10 -mt-[48px] flex items-end justify-start gap-0 min-w-0">
+    <div className="relative z-10 -mt-[50px] flex items-end justify-start gap-0 min-w-0">
       {/* Main Floating Avatar (RTL Right Side) */}
       <button
         type="button"
@@ -364,10 +363,10 @@ export const ProfileAvatarWithCpStrip: React.FC<{
         className="relative z-20 shrink-0 rounded-full cursor-pointer group active:scale-[0.97] transition-transform"
       >
         <div
-          className={`relative rounded-full p-[3px] shadow-[0_14px_30px_rgba(0,0,0,0.45)] ${
+          className={`relative rounded-full p-[3px] shadow-[0_14px_30px_rgba(0,0,0,0.52)] ${
             forceDark
-              ? 'bg-[#08080D] ring-[2px] ring-white/[0.14]'
-              : 'bg-white dark:bg-[#0D0D14] ring-[2px] ring-black/[0.05] dark:ring-white/[0.12]'
+              ? 'bg-[#08080D] ring-[1.5px] ring-white/[0.14]'
+              : 'bg-white dark:bg-[#0B0B10] ring-[1.5px] ring-black/[0.06] dark:ring-white/[0.14]'
           } ${ringBgClass}`}
         >
           <GoldAvatar
@@ -381,74 +380,63 @@ export const ProfileAvatarWithCpStrip: React.FC<{
         {online && (
           <span
             title="متصل الآن"
-            className={`absolute bottom-1 right-1 z-30 w-3.5 h-3.5 rounded-full bg-[#22C55E] border-[2.5px] shadow-[0_0_8px_rgba(34,197,94,0.7)] ${
-              forceDark ? 'border-[#08080D]' : 'border-white dark:border-[#0D0D14]'
+            className={`absolute bottom-1.5 right-1.5 z-30 w-3 h-3 rounded-full bg-[#22C55E] border-[2.5px] shadow-[0_2px_6px_rgba(0,0,0,0.55)] ${
+              forceDark ? 'border-[#08080D]' : 'border-white dark:border-[#0B0B10]'
             }`}
           />
         )}
       </button>
 
-      {/* Connected Luxury Cosmic CP / Partner Capsule Flowing Left of the Avatar */}
+      {/* Connected Sleek Obsidian CP / Partner Capsule Flowing Left of the Avatar */}
       {primaryRelation && relSpec && relKeepsake ? (
         <button
           type="button"
           onClick={() => onRelationClick?.(primaryRelation.rel)}
           aria-label={`علاقة ${relSpec.label} مع ${primaryRelation.partnerName}`}
-          className="group relative z-10 -mr-8 mb-3 h-[52px] sm:h-[56px] pr-11 pl-1.5 rounded-full flex items-center gap-2 overflow-visible cursor-pointer active:scale-[0.97] transition-all max-w-[268px]"
+          className="group relative z-10 -mr-7 mb-2.5 h-[46px] sm:h-[50px] pr-10 pl-1.5 rounded-full flex items-center gap-2 overflow-visible cursor-pointer active:scale-[0.97] transition-all max-w-[258px]"
           style={{
-            background: `linear-gradient(108deg, #0D1022 0%, ${hexToRgba(relSpec.accentHex, 0.24)} 48%, #151730 78%, #0C0F20 100%)`,
-            border: `1px solid ${hexToRgba(relSpec.accentHex, 0.42)}`,
-            boxShadow: `0 10px 26px rgba(0,0,0,0.48), 0 0 22px ${hexToRgba(relSpec.accentHex, 0.2)}, inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(0,0,0,0.35)`,
+            background: `linear-gradient(108deg, #0D0E14 0%, #151722 50%, #0E1018 100%)`,
+            border: `1px solid ${hexToRgba(relSpec.accentHex, 0.28)}`,
+            boxShadow: `0 10px 24px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.35)`,
           }}
         >
-          {/* Clipped Inner Velvet Starfield, Accent Glow & Subtle Hairline Bridge */}
+          {/* Clipped Inner Obsidian Sheen & Hairline Link */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-full overflow-hidden"
           >
-            {/* Base deep midnight sheen */}
             <span
               className="absolute inset-0"
               style={{
-                background: `radial-gradient(ellipse 68% 95% at 50% 50%, ${hexToRgba(relKeepsake.accentHex, 0.22)} 0%, transparent 72%), linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 45%, rgba(0,0,0,0.26) 100%)`,
+                background: `radial-gradient(ellipse 68% 95% at 50% 50%, ${hexToRgba(relKeepsake.accentHex, 0.14)} 0%, ${hexToRgba(relSpec.accentHex, 0.08)} 48%, transparent 76%), linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 45%, rgba(0,0,0,0.22) 100%)`,
               }}
             />
-            {/* Delicate starlight specks */}
             <span
-              className="absolute inset-0 opacity-75"
+              className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-px opacity-38"
               style={{
-                backgroundImage:
-                  'radial-gradient(circle at 18% 28%, rgba(255,255,255,0.85) 0.8px, transparent 1.5px), radial-gradient(circle at 46% 78%, rgba(255,255,255,0.65) 0.9px, transparent 1.6px), radial-gradient(circle at 72% 24%, rgba(255,255,255,0.75) 0.8px, transparent 1.5px), radial-gradient(circle at 86% 72%, rgba(255,255,255,0.6) 0.7px, transparent 1.4px)',
+                background: `linear-gradient(90deg, transparent 0%, ${hexToRgba(relSpec.accentHex, 0.5)} 30%, rgba(255,255,255,0.65) 50%, ${hexToRgba(relSpec.accentHex, 0.5)} 70%, transparent 100%)`,
               }}
             />
-            {/* Glowing energy thread linking the two avatars through the keepsake */}
             <span
-              className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-[1px] opacity-55"
+              className="absolute inset-y-0 right-0 w-9"
               style={{
-                background: `linear-gradient(90deg, ${hexToRgba(relSpec.accentHex, 0.7)} 0%, rgba(255,255,255,0.85) 50%, ${hexToRgba(relSpec.accentHex, 0.7)} 100%)`,
-              }}
-            />
-            {/* Soft shadow seam tucked behind main avatar for true 3D depth */}
-            <span
-              className="absolute inset-y-0 right-0 w-10"
-              style={{
-                background: 'linear-gradient(90deg, transparent 0%, rgba(5,6,14,0.65) 100%)',
+                background: 'linear-gradient(90deg, transparent 0%, rgba(7,8,12,0.72) 100%)',
               }}
             />
           </span>
 
-          {/* Ambient halo directly behind the seamless keepsake */}
+          {/* Restrained ambient halo directly behind the keepsake */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-[36px] top-1/2 -translate-y-1/2 w-[54px] h-[54px] rounded-full blur-[10px] opacity-75"
+            className="pointer-events-none absolute right-[32px] top-1/2 -translate-y-1/2 w-[46px] h-[46px] rounded-full blur-[9px] opacity-55"
             style={{
-              background: `radial-gradient(circle, ${hexToRgba(relKeepsake.accentHex, 0.72)} 0%, ${hexToRgba(relSpec.accentHex, 0.28)} 52%, transparent 78%)`,
+              background: `radial-gradient(circle, ${hexToRgba(relKeepsake.accentHex, 0.58)} 0%, ${hexToRgba(relSpec.accentHex, 0.18)} 56%, transparent 80%)`,
             }}
           />
 
-          {/* Seamless Floating Keepsake Jewel (direct stacking child for true screen blending) */}
+          {/* Seamless Floating Keepsake Jewel */}
           <div
-            className="relative z-10 flex items-center justify-center w-[46px] h-[46px] sm:w-[50px] sm:h-[50px] -my-2 shrink-0"
+            className="relative z-10 flex items-center justify-center w-[42px] h-[42px] sm:w-[46px] sm:h-[46px] -my-2 shrink-0"
             style={{ mixBlendMode: 'screen' }}
           >
             <KeepsakeArtwork
@@ -458,33 +446,29 @@ export const ProfileAvatarWithCpStrip: React.FC<{
               sparkleBackdrop={false}
               seamless
               floating
-              className="!w-[46px] !h-[46px] sm:!w-[50px] sm:!h-[50px]"
+              className="!w-[42px] !h-[42px] sm:!w-[46px] sm:!h-[46px]"
             />
           </div>
 
           {/* Partner Name + Quiet Level Meta */}
-          <div className="relative z-10 text-right leading-tight max-w-[70px] pl-0.5 shrink-0">
-            <span className="hidden sm:block text-[10.5px] font-black text-white truncate drop-shadow-sm">
+          <div className="relative z-10 text-right leading-tight max-w-[68px] pl-0.5 shrink-0">
+            <span className="hidden sm:block text-[10.5px] font-bold text-white/92 truncate">
               {primaryRelation.partnerName}
             </span>
-            <span
-              className="block text-[9.5px] font-black tabular-nums tracking-tight"
-              style={{ color: '#F1F5F9', textShadow: `0 0 8px ${hexToRgba(relSpec.accentHex, 0.85)}` }}
-            >
+            <span className="block text-[9.5px] font-extrabold tabular-nums tracking-tight text-[#E8D5A8]">
               Lv.{relLevel}
             </span>
           </div>
 
-          {/* Partner Portrait with Harmonized Gradient Ring & Sleek CP Tag */}
+          {/* Partner Portrait with Refined Hairline Ring & Obsidian CP Tag */}
           <div className="relative z-10 shrink-0">
             <div
-              className="w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-full p-[2px] shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
+              className="w-[36px] h-[36px] sm:w-[40px] sm:h-[40px] rounded-full p-[1.5px] shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
               style={{
-                background: relSpec.pillGradient,
-                boxShadow: `0 4px 14px rgba(0,0,0,0.5), 0 0 12px ${hexToRgba(relSpec.accentHex, 0.45)}`,
+                background: `linear-gradient(135deg, rgba(255,255,255,0.45) 0%, ${hexToRgba(relSpec.accentHex, 0.78)} 60%, rgba(255,255,255,0.2) 100%)`,
               }}
             >
-              <div className="w-full h-full rounded-full overflow-hidden bg-[#101322] flex items-center justify-center text-xs font-black text-white">
+              <div className="w-full h-full rounded-full overflow-hidden bg-[#10121B] flex items-center justify-center text-xs font-black text-white">
                 {primaryRelation.partnerAvatar ? (
                   <img
                     src={primaryRelation.partnerAvatar}
@@ -498,8 +482,8 @@ export const ProfileAvatarWithCpStrip: React.FC<{
               </div>
             </div>
             <span
-              className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-[0.5px] rounded-full text-white text-[8px] font-black tracking-widest border border-[#0C0F20] shadow-[0_2px_8px_rgba(0,0,0,0.6)] whitespace-nowrap leading-snug"
-              style={{ background: relSpec.pillGradient }}
+              className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-[0.5px] rounded-full bg-[#101119] text-[#F4F4F7] text-[7.5px] font-extrabold tracking-widest shadow-[0_2px_6px_rgba(0,0,0,0.65)] whitespace-nowrap leading-snug"
+              style={{ border: `1px solid ${hexToRgba(relSpec.accentHex, 0.55)}` }}
             >
               {shortTag}
             </span>
@@ -509,18 +493,15 @@ export const ProfileAvatarWithCpStrip: React.FC<{
         <button
           type="button"
           onClick={onAddRelationClick}
-          className={`group relative z-10 -mr-6 mb-3 h-[48px] pr-10 pl-3 rounded-full border border-[#818CF8]/45 hover:border-[#F472B6]/70 flex items-center gap-2.5 cursor-pointer active:scale-[0.97] transition-all shadow-[0_8px_20px_rgba(30,27,75,0.28)] ${
+          className={`group relative z-10 -mr-6 mb-2.5 h-[44px] pr-9 pl-3 rounded-full border flex items-center gap-2 cursor-pointer active:scale-[0.97] transition-all shadow-[0_8px_20px_rgba(0,0,0,0.26)] ${
             forceDark
-              ? 'bg-[linear-gradient(115deg,rgba(15,23,66,0.92)_0%,rgba(49,46,129,0.78)_60%,rgba(88,28,135,0.72)_100%)] text-[#E9D5FF]'
-              : 'bg-[linear-gradient(115deg,#EEF2FF_0%,#F5F3FF_60%,#FDF2F8_100%)] dark:bg-[linear-gradient(115deg,rgba(15,23,66,0.92)_0%,rgba(49,46,129,0.78)_60%,rgba(88,28,135,0.72)_100%)] text-[#4C1D95] dark:text-[#E9D5FF]'
+              ? 'bg-[#12131B]/95 border-white/[0.12] hover:border-white/[0.24] text-[#D8D8E2]'
+              : 'bg-[#F4F4F7] dark:bg-[#12131B]/95 border-black/[0.08] dark:border-white/[0.12] hover:border-black/[0.16] dark:hover:border-white/[0.24] text-[#2A2C36] dark:text-[#D8D8E2]'
           }`}
         >
-          <span className="text-[11px] font-black whitespace-nowrap">أضف شريك CP</span>
-          <span className="relative w-8 h-8 rounded-full border border-dashed border-[#F472B6]/75 bg-[#F472B6]/15 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <Heart className="w-3.5 h-3.5 text-[#F472B6] fill-[#F472B6]/45" />
-            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 rounded-full bg-[linear-gradient(90deg,#EC4899,#F43F5E)] text-[7.5px] font-black text-white leading-tight">
-              CP
-            </span>
+          <span className="text-[11px] font-bold whitespace-nowrap">أضف شريك CP</span>
+          <span className="relative w-7 h-7 rounded-full border border-dashed border-[#E8D5A8]/55 bg-[#E8D5A8]/[0.08] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <Heart className="w-3.5 h-3.5 text-[#E8D5A8]" />
           </span>
         </button>
       ) : null}
@@ -1100,73 +1081,179 @@ export const LevelCrestSvg: React.FC<{ displayLevel: number }> = ({ displayLevel
 };
 
 /**
- * Dual Side-by-Side Collector Crest Row:
- * - Bespoke VipBadge crest (with sleek obsidian entry pill for VIP 0).
- * - Bespoke winged architectural Lv crest matching the VIP visual language.
+ * Unified Architectural Prestige Showcase Card:
+ * Frames the bespoke VIP Crest & Account Level Crest side-by-side on a single
+ * smoked-obsidian pedestal, with optional integrated VIP progress footer below
+ * (eliminating duplicate VIP headings).
  */
 export const ProfileJewelBadgesRow: React.FC<{
   vipLevel: number;
   displayLevel: number;
   onVipClick?: () => void;
   onLevelClick?: () => void;
-}> = ({ vipLevel, displayLevel, onVipClick, onLevelClick }) => {
+  vipProgressPct?: number;
+  nextVipLevel?: number | null;
+  pointsRemaining?: number | null;
+  onProgressClick?: () => void;
+  forceDark?: boolean;
+}> = ({
+  vipLevel,
+  displayLevel,
+  onVipClick,
+  onLevelClick,
+  vipProgressPct,
+  nextVipLevel,
+  pointsRemaining,
+  onProgressClick,
+  forceDark = false,
+}) => {
   const vipTheme = getVipPillTheme(vipLevel);
+  const accent = getProfileVipAccent(vipLevel);
+  const showProgress = typeof vipProgressPct === 'number';
+  const barGradient = accent.isObsidianWhite
+    ? 'linear-gradient(90deg, #52525B 0%, #E4E4E7 55%, #FFFFFF 100%)'
+    : accent.isSovereignGold
+      ? 'linear-gradient(90deg, #9E7428 0%, #F3D27A 55%, #FFF6DA 100%)'
+      : `linear-gradient(90deg, ${accent.secondary} 0%, ${accent.primary} 68%, ${accent.highlight} 100%)`;
 
   return (
-    <div className="flex items-center gap-3 flex-wrap py-0.5 overflow-visible">
-      {/* Right Slot (RTL Start): Bespoke VIP Crest Badge (sleek obsidian fallback for VIP 0) */}
-      {vipLevel >= 1 ? (
-        <button
-          type="button"
-          onClick={onVipClick}
-          aria-label={`VIP ${vipLevel}`}
-          className="group relative overflow-visible shrink-0 min-h-[44px] px-1.5 py-1.5 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-        >
-          <span className="inline-flex items-center justify-center overflow-visible group-hover:scale-[1.04] transition-transform">
-            <VipBadge level={vipLevel} size="md" />
-          </span>
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={onVipClick}
-          style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(148,163,184,0.22) 50%, rgba(255,255,255,0.12) 100%)',
-          }}
-          className="group relative h-[38px] min-w-[108px] rounded-[11px] p-[1px] active:scale-[0.95] transition-transform cursor-pointer"
-        >
-          <div className="relative w-full h-full rounded-[10px] bg-[#14151E] px-3 flex items-center justify-center gap-1.5 overflow-hidden">
-            <div className="relative z-10 group-hover:scale-105 transition-transform">
-              <VipJewelCrestSvg vipLevel={vipLevel} />
-            </div>
-            <span
-              dir="ltr"
-              style={{ backgroundImage: vipTheme.textGrad }}
-              className="relative z-10 font-display text-[13px] font-black tracking-wide bg-clip-text text-transparent tabular-nums"
-            >
-              VIP 0
-            </span>
-          </div>
-        </button>
-      )}
+    <div
+      className={`relative overflow-hidden rounded-[22px] border ${
+        forceDark
+          ? 'bg-[#111218] border-white/[0.07]'
+          : 'bg-black/[0.025] dark:bg-[#111218] border-black/[0.06] dark:border-white/[0.07]'
+      }`}
+    >
+      {/* Delicate hairline specular sheen along the top edge */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-white/[0.16] to-transparent"
+      />
 
-      {/* Left Slot (RTL End): Bespoke Winged Account Level Crest matching VIP visual grammar */}
-      <button
-        type="button"
-        onClick={onLevelClick}
-        aria-label={`Lv.${displayLevel}`}
-        className="group relative overflow-visible shrink-0 min-h-[44px] px-1.5 py-1.5 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-      >
-        <span className="inline-flex items-center justify-center overflow-visible group-hover:scale-[1.04] transition-transform">
-          <LevelCrestSvg displayLevel={displayLevel} />
-        </span>
-      </button>
+      {/* Side-by-Side Collector Crests Pedestal */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5 overflow-visible">
+        {/* Right Slot (RTL Start): Bespoke VIP Crest Badge */}
+        <div className="flex items-center justify-center overflow-visible">
+          {vipLevel >= 1 ? (
+            <button
+              type="button"
+              onClick={onVipClick}
+              aria-label={`VIP ${vipLevel}`}
+              className="group relative overflow-visible shrink-0 min-h-[44px] px-2 py-1 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            >
+              <span className="inline-flex items-center justify-center overflow-visible group-hover:scale-[1.04] transition-transform">
+                <VipBadge level={vipLevel} size="md" />
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onVipClick}
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(148,163,184,0.18) 50%, rgba(255,255,255,0.08) 100%)',
+              }}
+              className="group relative h-[38px] min-w-[106px] rounded-[11px] p-[1px] active:scale-[0.95] transition-transform cursor-pointer"
+            >
+              <div className="relative w-full h-full rounded-[10px] bg-[#14151E] px-3 flex items-center justify-center gap-1.5 overflow-hidden">
+                <div className="relative z-10 group-hover:scale-105 transition-transform">
+                  <VipJewelCrestSvg vipLevel={vipLevel} />
+                </div>
+                <span
+                  dir="ltr"
+                  style={{ backgroundImage: vipTheme.textGrad }}
+                  className="relative z-10 font-display text-[13px] font-black tracking-wide bg-clip-text text-transparent tabular-nums"
+                >
+                  VIP 0
+                </span>
+              </div>
+            </button>
+          )}
+        </div>
+
+        {/* Hairline Center Divider */}
+        <span
+          aria-hidden="true"
+          className={`h-7 w-px shrink-0 ${
+            forceDark ? 'bg-white/[0.08]' : 'bg-black/[0.07] dark:bg-white/[0.08]'
+          }`}
+        />
+
+        {/* Left Slot (RTL End): Bespoke Winged Account Level Crest */}
+        <div className="flex items-center justify-center overflow-visible">
+          <button
+            type="button"
+            onClick={onLevelClick}
+            aria-label={`Lv.${displayLevel}`}
+            className="group relative overflow-visible shrink-0 min-h-[44px] px-2 py-1 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          >
+            <span className="inline-flex items-center justify-center overflow-visible group-hover:scale-[1.04] transition-transform">
+              <LevelCrestSvg displayLevel={displayLevel} />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Integrated VIP Progress Strip inside the same Prestige Card */}
+      {showProgress && (
+        <>
+          <div
+            aria-hidden="true"
+            className={`h-px mx-3.5 ${
+              forceDark ? 'bg-white/[0.06]' : 'bg-black/[0.06] dark:bg-white/[0.06]'
+            }`}
+          />
+          <button
+            type="button"
+            onClick={onProgressClick || onVipClick}
+            className={`w-full px-4 py-3 text-right space-y-2 transition-colors cursor-pointer active:opacity-85 ${
+              forceDark
+                ? 'hover:bg-white/[0.025]'
+                : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.025]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span
+                className={`font-semibold ${
+                  forceDark ? 'text-white/55' : 'text-[#5C6070] dark:text-white/55'
+                }`}
+              >
+                {nextVipLevel ? `التقدم إلى V${nextVipLevel}` : 'المستوى الأعلى مكتمل'}
+              </span>
+              {nextVipLevel && typeof pointsRemaining === 'number' && (
+                <span
+                  className={`font-bold tabular-nums ${
+                    forceDark ? 'text-[#E8D5A8]' : 'text-[#92400E] dark:text-[#E8D5A8]'
+                  }`}
+                >
+                  متبقي {formatNum(Math.max(0, pointsRemaining))}
+                </span>
+              )}
+            </div>
+            <div
+              className={`w-full h-[4px] rounded-full overflow-hidden ${
+                forceDark ? 'bg-white/[0.08]' : 'bg-black/[0.08] dark:bg-white/[0.08]'
+              }`}
+            >
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${Math.max(2, Math.min(100, vipProgressPct))}%`,
+                  background: barGradient,
+                  boxShadow: `0 0 10px ${accent.glow}`,
+                }}
+              />
+            </div>
+          </button>
+        </>
+      )}
     </div>
   );
 };
 
 /**
- * Refined Precision Meta Chips Strip (Role crest chip + Days Joined + Region + VIP-tinted chevron)
+ * Clean Unboxed Metadata Strip (Optional Leading ID Slot · Role · Account Days · Region Flag + Chevron)
+ * Eliminates colored pill clutter and decorative dots for crisp editorial hierarchy.
  */
 export const ProfileMetaStrip: React.FC<{
   accountDays: number;
@@ -1174,58 +1261,78 @@ export const ProfileMetaStrip: React.FC<{
   onClick?: () => void;
   forceDark?: boolean;
   vipLevel?: number;
-}> = ({ accountDays, roleLabel, onClick, forceDark = false, vipLevel = 0 }) => {
-  const accent = getProfileVipAccent(vipLevel);
-  const chipSurface = forceDark
-    ? 'bg-white/[0.045] backdrop-blur-sm text-[#D4D4E0]'
-    : 'bg-black/[0.035] dark:bg-white/[0.045] dark:backdrop-blur-sm text-[#3F4352] dark:text-[#D4D4E0]';
+  leadingSlot?: React.ReactNode;
+}> = ({ accountDays, roleLabel, onClick, forceDark = false, leadingSlot }) => {
+  const isElevatedRole = roleLabel === 'إدارة' || roleLabel === 'مشرف';
+  const dotClass = forceDark
+    ? 'text-white/22 select-none'
+    : 'text-black/20 dark:text-white/22 select-none';
+  const metaTextClass = forceDark
+    ? 'text-white/62'
+    : 'text-[#5C6070] dark:text-white/62';
+  const roleTextClass = isElevatedRole
+    ? forceDark
+      ? 'text-[#E8D5A8] font-bold'
+      : 'text-[#92400E] dark:text-[#E8D5A8] font-bold'
+    : forceDark
+      ? 'text-white/78 font-semibold'
+      : 'text-[#3F4352] dark:text-white/78 font-semibold';
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="w-full flex items-center justify-between gap-2 py-0.5 text-right cursor-pointer group"
-    >
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-[4px] rounded-full text-[10.5px] font-semibold tracking-wide ${
-            forceDark
-              ? 'bg-[#22C55E]/[0.12] backdrop-blur-sm text-[#86EFAC]'
-              : 'bg-[#16A34A]/[0.1] dark:bg-[#22C55E]/[0.12] text-[#15803D] dark:text-[#86EFAC]'
-          }`}
+    <div className="w-full flex items-center justify-between gap-2 min-h-[28px]">
+      <div className="flex items-center gap-2 flex-wrap min-w-0 text-[12px] leading-none">
+        {leadingSlot && (
+          <>
+            <span className="inline-flex items-center shrink-0">{leadingSlot}</span>
+            <span aria-hidden="true" className={dotClass}>
+              ·
+            </span>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={onClick}
+          className="inline-flex items-center gap-2 flex-wrap text-right cursor-pointer group min-h-[28px]"
         >
-          <span
-            aria-hidden="true"
-            className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.85)]"
-          />
-          <span>{roleLabel}</span>
-        </span>
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-[4px] rounded-full text-[10.5px] font-medium tabular-nums ${chipSurface}`}
-        >
-          <Clock className="w-3 h-3 opacity-55" />
-          <span>{formatNum(accountDays)} يوم</span>
-        </span>
-        <span
-          title="المملكة العربية السعودية"
-          aria-label="المملكة العربية السعودية"
-          className={`inline-flex items-center justify-center px-2 py-[4px] rounded-full ${chipSurface}`}
-        >
+          <span className={roleTextClass}>{roleLabel}</span>
+          <span aria-hidden="true" className={dotClass}>
+            ·
+          </span>
+          <span className={`font-medium tabular-nums ${metaTextClass}`}>
+            {formatNum(accountDays)} يوم
+          </span>
+          <span aria-hidden="true" className={dotClass}>
+            ·
+          </span>
           <img
             src="/assets/sa-flag.svg"
-            alt="علم المملكة العربية السعودية"
-            width={20}
-            height={14}
+            alt="المملكة العربية السعودية"
+            title="المملكة العربية السعودية"
+            width={17}
+            height={12}
             referrerPolicy="no-referrer"
-            className="w-[20px] h-[14px] rounded-[2px] object-cover shrink-0 opacity-95"
+            className="w-[17px] h-[12px] rounded-[2px] object-cover shrink-0 opacity-90"
           />
-        </span>
+        </button>
       </div>
-      <ChevronLeft
-        style={forceDark ? { color: accent.primary } : undefined}
-        className="w-4 h-4 text-[#8E8E9B] dark:text-[#D4D4E0] opacity-65 group-hover:opacity-100 group-hover:text-[#B47709] dark:group-hover:text-[#FFE07D] group-hover:-translate-x-0.5 transition-all shrink-0"
-      />
-    </button>
+
+      {onClick && (
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label="عرض تفاصيل الحساب"
+          className="shrink-0 w-7 h-7 -ml-1 rounded-full flex items-center justify-center cursor-pointer group"
+        >
+          <ChevronLeft
+            className={`w-4 h-4 transition-all group-hover:-translate-x-0.5 ${
+              forceDark
+                ? 'text-white/40 group-hover:text-[#E8D5A8]'
+                : 'text-[#8E8E9B] dark:text-white/40 group-hover:text-[#92400E] dark:group-hover:text-[#E8D5A8]'
+            }`}
+          />
+        </button>
+      )}
+    </div>
   );
 };
 
@@ -1420,84 +1527,116 @@ export const ProfileHonorsMedalRow: React.FC<{
   const activeMedal = medals.find((m) => m.id === selectedId) || null;
 
   return (
-    <div className="space-y-2">
-      <div className="relative flex items-center justify-between gap-2 py-0.5 overflow-visible">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          {medals.map((m) => {
-            const isSelected = selectedId === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setSelectedId((prev) => (prev === m.id ? null : m.id))}
-                title={m.label}
-                aria-label={m.label}
-                aria-pressed={isSelected}
-                style={
-                  isSelected
-                    ? {
-                        boxShadow: `0 0 0 1.5px ${accent.primary}, 0 4px 14px ${hexToRgba(accent.primary, 0.28)}`,
-                        background: hexToRgba(accent.primary, 0.14),
-                      }
-                    : undefined
-                }
-                className={`relative min-w-[44px] min-h-[44px] rounded-xl flex flex-col items-center justify-center shrink-0 transition-all active:scale-90 cursor-pointer ${
-                  m.active ? 'opacity-100' : 'opacity-38 grayscale'
-                } ${isSelected ? 'scale-[1.04]' : 'hover:scale-105'}`}
-              >
-                <OrnateMedalSvg variant={m.variant} />
-                {m.active && (
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      background: accent.primary,
-                      boxShadow: `0 0 6px ${accent.glow}`,
-                    }}
-                    className="w-1 h-1 rounded-full -mt-0.5"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
+    <div
+      className={`rounded-[20px] border px-3.5 py-3 space-y-2.5 ${
+        forceDark
+          ? 'bg-[#111218] border-white/[0.07]'
+          : 'bg-black/[0.025] dark:bg-[#111218] border-black/[0.06] dark:border-white/[0.07]'
+      }`}
+    >
+      {/* Structured Section Header: Title + Unlocked Counter */}
+      <div className="flex items-center justify-between gap-2">
         <span
-          dir="ltr"
-          style={forceDark ? { color: accent.primary } : undefined}
-          className={
-            forceDark
-              ? 'shrink-0 px-1.5 py-0.5 text-[11px] font-black tabular-nums leading-none opacity-85'
-              : 'shrink-0 px-1.5 py-0.5 text-[11px] font-black tabular-nums leading-none text-[#92400E] dark:text-[#FFE07D] opacity-85'
-          }
+          className={`text-[12px] font-extrabold tracking-tight ${
+            forceDark ? 'text-white/85' : 'text-[#15161D] dark:text-white/85'
+          }`}
         >
-          {unlockedCount}/{medals.length}
+          الأوسمة
         </span>
+        {onClick ? (
+          <button
+            type="button"
+            onClick={onClick}
+            className="inline-flex items-center gap-1 cursor-pointer group"
+          >
+            <span
+              dir="ltr"
+              className={`text-[11.5px] font-bold tabular-nums leading-none ${
+                forceDark ? 'text-[#E8D5A8]' : 'text-[#92400E] dark:text-[#E8D5A8]'
+              }`}
+            >
+              {unlockedCount}/{medals.length}
+            </span>
+            <ChevronLeft
+              className={`w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 ${
+                forceDark ? 'text-white/40' : 'text-[#8E8E9B] dark:text-white/40'
+              }`}
+            />
+          </button>
+        ) : (
+          <span
+            dir="ltr"
+            className={`text-[11.5px] font-bold tabular-nums leading-none ${
+              forceDark ? 'text-[#E8D5A8]' : 'text-[#92400E] dark:text-[#E8D5A8]'
+            }`}
+          >
+            {unlockedCount}/{medals.length}
+          </span>
+        )}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className={`h-px ${
+          forceDark ? 'bg-white/[0.055]' : 'bg-black/[0.05] dark:bg-white/[0.055]'
+        }`}
+      />
+
+      {/* Balanced 5-Column Medal Pedestal Row */}
+      <div className="grid grid-cols-5 gap-1.5">
+        {medals.map((m) => {
+          const isSelected = selectedId === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setSelectedId((prev) => (prev === m.id ? null : m.id))}
+              title={m.label}
+              aria-label={m.label}
+              aria-pressed={isSelected}
+              style={
+                isSelected
+                  ? {
+                      borderColor: hexToRgba(accent.primary, 0.55),
+                      background: hexToRgba(accent.primary, 0.12),
+                    }
+                  : undefined
+              }
+              className={`relative min-h-[46px] rounded-xl border flex items-center justify-center transition-all active:scale-92 cursor-pointer ${
+                m.active
+                  ? forceDark
+                    ? 'bg-white/[0.035] border-white/[0.07] hover:bg-white/[0.06] opacity-100'
+                    : 'bg-black/[0.03] dark:bg-white/[0.035] border-black/[0.05] dark:border-white/[0.07] hover:bg-black/[0.05] dark:hover:bg-white/[0.06] opacity-100'
+                  : 'bg-transparent border-transparent opacity-35 grayscale hover:opacity-55'
+              } ${isSelected ? 'scale-[1.03]' : ''}`}
+            >
+              <OrnateMedalSvg variant={m.variant} />
+            </button>
+          );
+        })}
       </div>
 
       {activeMedal && (
         <div
-          style={
-            vipLevel >= 7
-              ? {
-                  borderColor: hexToRgba(accent.primary, 0.36),
-                  boxShadow: `0 8px 20px ${hexToRgba(accent.primary, 0.12)}`,
-                }
-              : undefined
-          }
           className={`rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 border transition-all ${
             forceDark
-              ? 'bg-[#12121B] border-[#F5B82E]/30 text-white'
-              : 'bg-[#FAF7F0] dark:bg-[#12121B] border-[#D97706]/25 dark:border-[#F5B82E]/25 text-[#15161D] dark:text-white'
+              ? 'bg-[#0C0D12] border-white/[0.09] text-white'
+              : 'bg-white dark:bg-[#0C0D12] border-black/[0.07] dark:border-white/[0.09] text-[#15161D] dark:text-white'
           }`}
         >
           <div className="min-w-0 text-right">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-black">{activeMedal.label}</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-extrabold">{activeMedal.label}</span>
+              <span aria-hidden="true" className="text-white/25">
+                ·
+              </span>
               <span
-                className={`px-1.5 py-[1px] rounded-full text-[9.5px] font-extrabold ${
+                className={`text-[10.5px] font-bold ${
                   activeMedal.active
-                    ? 'bg-[#22C55E]/15 text-[#22C55E]'
-                    : 'bg-[#9A9AA8]/15 text-[#9A9AA8]'
+                    ? 'text-[#E8D5A8]'
+                    : forceDark
+                      ? 'text-white/45'
+                      : 'text-[#8E8E9B] dark:text-white/45'
                 }`}
               >
                 {activeMedal.active ? 'مفعّل' : 'مغلق'}
@@ -1505,7 +1644,7 @@ export const ProfileHonorsMedalRow: React.FC<{
             </div>
             <p
               className={`text-[11px] mt-0.5 leading-snug ${
-                forceDark ? 'text-[#A8A8B8]' : 'text-[#5C6070] dark:text-[#A8A8B8]'
+                forceDark ? 'text-white/55' : 'text-[#5C6070] dark:text-white/55'
               }`}
             >
               {activeMedal.desc}
@@ -1515,20 +1654,11 @@ export const ProfileHonorsMedalRow: React.FC<{
             <button
               type="button"
               onClick={onClick}
-              style={
+              className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-xl border text-[11px] font-bold active:scale-95 transition-all cursor-pointer ${
                 forceDark
-                  ? {
-                      color: accent.highlight,
-                      backgroundColor: hexToRgba(accent.primary, 0.2),
-                      borderColor: hexToRgba(accent.primary, 0.35),
-                    }
-                  : undefined
-              }
-              className={
-                forceDark
-                  ? 'shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-xl border text-[11px] font-extrabold active:scale-95 transition-all cursor-pointer'
-                  : 'shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-xl border border-[#D97706]/30 dark:border-[#F5B82E]/35 bg-[#F5B82E]/18 text-[#92400E] dark:text-[#FFE07D] text-[11px] font-extrabold hover:bg-[#F5B82E]/28 active:scale-95 transition-all cursor-pointer'
-              }
+                  ? 'border-[#E8D5A8]/35 bg-[#E8D5A8]/12 text-[#E8D5A8] hover:bg-[#E8D5A8]/20'
+                  : 'border-[#D97706]/30 dark:border-[#E8D5A8]/35 bg-[#E8D5A8]/15 text-[#92400E] dark:text-[#E8D5A8] hover:bg-[#E8D5A8]/25'
+              }`}
             >
               تخصيص
             </button>

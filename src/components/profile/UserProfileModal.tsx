@@ -1155,7 +1155,7 @@ export const UserProfileModal: React.FC<{
           id="page"
           className="max-w-[480px] mx-auto min-h-full pb-[calc(32px+env(safe-area-inset-bottom))]"
         >
-          {/* 1. Royal Stage Hero Banner (218px) with floating top bar */}
+          {/* 1. Royal Stage Hero Banner (222px) with floating top bar */}
           <div id="cover" className="relative overflow-hidden">
             <ProfileStageBackdrop
               coverUrl={displayCover || undefined}
@@ -1164,7 +1164,6 @@ export const UserProfileModal: React.FC<{
               alt={displayName}
               heightClass="h-[222px] sm:h-[236px]"
               vipLevel={lvl}
-              onQuickCoverEdit={!loading && target && isSelf ? openEditDialog : undefined}
             >
               {/* Top-right Close Button (min 44px touch target) */}
               <button
@@ -1177,16 +1176,27 @@ export const UserProfileModal: React.FC<{
                 <SvgClose className="w-5 h-5" />
               </button>
 
-              {/* Top-left quick Edit button for self OR Safety Buttons for others */}
+              {/* Top-left quick Cover + Edit buttons for self OR Safety Buttons for others */}
               {!loading && target && isSelf && (
-                <button
-                  type="button"
-                  onClick={openEditDialog}
-                  className="absolute top-[calc(12px+env(safe-area-inset-top))] left-4 z-20 min-h-[44px] px-4 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:bg-black/65 text-xs font-extrabold text-white inline-flex items-center gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.35)] active:scale-[0.94] transition-all cursor-pointer"
-                >
-                  <SvgEdit className="w-3.5 h-3.5 text-[#F5B82E]" />
-                  <span>تعديل</span>
-                </button>
+                <div className="absolute top-[calc(12px+env(safe-area-inset-top))] left-4 z-20 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={openEditDialog}
+                    aria-label="تغيير صورة الغلاف"
+                    title="تغيير الغلاف"
+                    className="w-[44px] h-[44px] rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:bg-black/65 grid place-items-center text-[#E8D5A8] shadow-[0_8px_20px_rgba(0,0,0,0.35)] active:scale-[0.94] transition-all cursor-pointer"
+                  >
+                    <SvgImage className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openEditDialog}
+                    className="min-h-[44px] px-4 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:bg-black/65 text-xs font-extrabold text-white inline-flex items-center gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.35)] active:scale-[0.94] transition-all cursor-pointer"
+                  >
+                    <SvgEdit className="w-3.5 h-3.5 text-[#E8D5A8]" />
+                    <span>تعديل</span>
+                  </button>
+                </div>
               )}
 
               {!loading && target && !isSelf && (
@@ -1215,8 +1225,8 @@ export const UserProfileModal: React.FC<{
           {loading || !target ? (
             <ProfileSkeleton />
           ) : (
-            <div className="relative z-10 -mt-7 rounded-t-[28px] bg-[#08080D] px-4 pt-2 space-y-4 shadow-[0_-12px_32px_rgba(0,0,0,0.45)]">
-              {/* 1b. Floating Avatar + Connected Glowing CP / Partner Capsule */}
+            <div className="relative z-10 -mt-7 rounded-t-[28px] bg-[#08080D] px-4 pt-2 space-y-3.5 shadow-[0_-12px_32px_rgba(0,0,0,0.45)]">
+              {/* 1b. Floating Avatar + Connected Sleek Obsidian CP / Partner Capsule */}
               <div id="me" className="fff-stagger" style={{ animationDelay: '30ms' }}>
                 <ProfileAvatarWithCpStrip
                   avatarUrl={displayAvatar || undefined}
@@ -1233,10 +1243,10 @@ export const UserProfileModal: React.FC<{
                 />
               </div>
 
-              {/* 2. Name (25px) + Styled PublicIdBadge + Official Staff Banner */}
-              <div className="space-y-2 fff-stagger" style={{ animationDelay: '75ms' }}>
+              {/* 2. Compact 2-Line Identity Header: (Name + Royal Staff Badge) & (ID · Role · Days · Flag) */}
+              <div className="space-y-1.5 fff-stagger" style={{ animationDelay: '75ms' }}>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="text-[25px] font-extrabold leading-tight flex items-center gap-2 flex-wrap">
+                  <h1 className="text-[23px] font-extrabold leading-tight flex items-center gap-2 flex-wrap">
                     <span id="name" className="inline-flex items-center max-w-full">
                       <VipUsername
                         name={displayName}
@@ -1245,70 +1255,83 @@ export const UserProfileModal: React.FC<{
                       />
                     </span>
                   </h1>
-                  <PublicIdBadge
-                    id="id"
-                    publicId={bridgeOverride?.id || target?.publicId}
-                    styleId={target?.publicIdStyle}
-                    size="md"
-                    showCopy
-                    onClick={() => void handleCopyId()}
-                  />
+
+                  {/* Official Admin-Granted Staff Badge inline beside Name */}
+                  {target?.staffBadgeId && target.staffBadgeId !== 'none' && (
+                    <StaffProfileBanner
+                      badgeId={target.staffBadgeId}
+                      customTitle={target.staffBadgeTitle}
+                      variant="compact"
+                    />
+                  )}
                 </div>
 
-                {/* Official Admin-Granted Staff Banner */}
-                {target?.staffBadgeId && target.staffBadgeId !== 'none' && (
-                  <StaffProfileBanner
-                    badgeId={target.staffBadgeId}
-                    customTitle={target.staffBadgeTitle}
-                    variant="banner"
-                  />
-                )}
+                {/* Single Clean Unboxed Metadata Row (ID · Role · Days · Flag) */}
+                <div id="chips">
+                  {bridgeOverride?.chips ? (
+                    <div className="flex items-center gap-2 flex-wrap text-[12px] text-white/65 py-0.5">
+                      <PublicIdBadge
+                        id="id"
+                        publicId={bridgeOverride?.id || target?.publicId}
+                        styleId={target?.publicIdStyle}
+                        size="sm"
+                        bare
+                        showCopy
+                        onClick={() => void handleCopyId()}
+                      />
+                      {effectiveChips.map((chip, idx) => (
+                        <React.Fragment key={`${chip}_${idx}`}>
+                          <span aria-hidden="true" className="text-white/22">
+                            ·
+                          </span>
+                          <span className="font-medium whitespace-nowrap">{chip}</span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ) : (
+                    <ProfileMetaStrip
+                      accountDays={accountDays}
+                      roleLabel={roleLabel}
+                      vipLevel={lvl}
+                      forceDark
+                      leadingSlot={
+                        <PublicIdBadge
+                          id="id"
+                          publicId={bridgeOverride?.id || target?.publicId}
+                          styleId={target?.publicIdStyle}
+                          size="sm"
+                          bare
+                          showCopy
+                          onClick={() => void handleCopyId()}
+                        />
+                      }
+                      onClick={() => setTab('about')}
+                    />
+                  )}
+                </div>
 
                 {/* Bio */}
                 <p
                   id="bio"
-                  className="text-[13.5px] text-white/85 leading-relaxed break-words"
+                  className="text-[13px] text-white/70 leading-relaxed break-words pt-0.5"
                 >
                   {displayBio}
                 </p>
               </div>
 
-              {/* 3. Compact Meta Strip (or custom bridge chips when overridden) */}
-              <div id="chips" className="fff-stagger" style={{ animationDelay: '115ms' }}>
-                {bridgeOverride?.chips ? (
-                  <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                    {effectiveChips.map((chip, idx) => (
-                      <span
-                        key={`${chip}_${idx}`}
-                        className="h-[28px] px-3 rounded-full bg-white/[0.06] backdrop-blur-md border border-white/[0.11] text-[11px] font-semibold text-[#ececf2] inline-flex items-center whitespace-nowrap shrink-0"
-                      >
-                        {chip}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <ProfileMetaStrip
-                    accountDays={accountDays}
-                    roleLabel={roleLabel}
-                    vipLevel={lvl}
-                    forceDark
-                    onClick={() => setTab('about')}
-                  />
-                )}
-              </div>
-
-              {/* 3b. Dual Side-by-Side Glossy Jewel Cards (VIP X + Lv.X) */}
-              <div className="fff-stagger" style={{ animationDelay: '145ms' }}>
+              {/* 3b. Unified Architectural Prestige Card (VIP X + Lv.X) */}
+              <div className="fff-stagger" style={{ animationDelay: '130ms' }}>
                 <ProfileJewelBadgesRow
                   vipLevel={lvl}
                   displayLevel={accountDisplayLevel}
+                  forceDark
                   onVipClick={() => setTab('about')}
                   onLevelClick={() => setTab('about')}
                 />
               </div>
 
-              {/* 3c. Gleaming Interactive Honors & Medals Row */}
-              <div className="fff-stagger" style={{ animationDelay: '165ms' }}>
+              {/* 3c. Structured Interactive Honors & Medals Card */}
+              <div className="fff-stagger" style={{ animationDelay: '160ms' }}>
                 <ProfileHonorsMedalRow
                   vipLevel={lvl}
                   relationsCount={shownRelations.length}

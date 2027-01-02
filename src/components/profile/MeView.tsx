@@ -11,6 +11,7 @@ import {
   where,
 } from 'firebase/firestore';
 import {
+  Camera,
   ChevronLeft,
   Coins,
   Crown,
@@ -98,7 +99,6 @@ import {
   ProfileOutfitShowcaseRow,
   ProfileStageBackdrop,
   computeAccountDisplayLevel,
-  getProfileVipAccent,
 } from './ProfileShowcaseParts';
 
 export { UserProfileModal } from './UserProfileModal';
@@ -511,7 +511,7 @@ export const MeView: React.FC<{
           {/* Right / Signature Stage Hero Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-5 space-y-3">
             {/* Stage Banner + Overlapping Rounded Sheet */}
-            <section className="relative overflow-hidden lg:rounded-3xl lg:border lg:border-black/[0.06] lg:dark:border-white/[0.08] lg:shadow-[0_18px_46px_rgba(0,0,0,0.34)] bg-white dark:bg-[#0D0D14]">
+            <section className="relative overflow-hidden lg:rounded-3xl lg:border lg:border-black/[0.06] lg:dark:border-white/[0.08] lg:shadow-[0_18px_46px_rgba(0,0,0,0.34)] bg-white dark:bg-[#0B0B10]">
               <ProfileStageBackdrop
                 coverUrl={profile.coverUrl}
                 coverFailed={coverFailed}
@@ -519,17 +519,16 @@ export const MeView: React.FC<{
                 alt={profile.displayName}
                 heightClass="h-[214px] sm:h-[234px]"
                 vipLevel={vip}
-                onQuickCoverEdit={() => setEditOpen(true)}
               >
-                {/* Floating Top Action Row matching clean luxury profile bar */}
+                {/* Floating Top Action Row (keeps lower cover seam & CP capsule completely unobstructed) */}
                 <div className="relative z-10 flex items-center justify-between gap-2 px-4 pt-[max(0.85rem,env(safe-area-inset-top))]">
-                  {/* Right (RTL Start): Quick Visitors & Settings */}
+                  {/* Right (RTL Start): Settings & Visitors */}
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setSettingsOpen(true)}
                       aria-label="الإعدادات"
-                      className="w-11 h-11 rounded-full bg-black/32 hover:bg-black/50 backdrop-blur-md border border-white/16 flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/42 hover:bg-black/62 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer"
                     >
                       <Settings className="w-[18px] h-[18px]" />
                     </button>
@@ -537,27 +536,36 @@ export const MeView: React.FC<{
                       type="button"
                       onClick={() => setVisitorsOpen(true)}
                       aria-label="من زار حسابي"
-                      className="w-11 h-11 rounded-full bg-black/32 hover:bg-black/50 backdrop-blur-md border border-white/16 flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/42 hover:bg-black/62 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer"
                     >
                       <Eye className="w-[18px] h-[18px]" />
                     </button>
                   </div>
 
-                  {/* Left (RTL End): Outfit/Wardrobe Icon + Edit ("تعديل") */}
-                  <div className="flex items-center gap-2">
+                  {/* Left (RTL End): Cover Upload + Outfit/Wardrobe + Edit ("تعديل") */}
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditOpen(true)}
+                      aria-label="تغيير صورة الغلاف"
+                      title="تغيير الغلاف"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/42 hover:bg-black/62 backdrop-blur-md border border-white/15 flex items-center justify-center text-[#E8D5A8] active:scale-90 transition-all cursor-pointer"
+                    >
+                      <Camera className="w-[17px] h-[17px]" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => setStoreModal('decorations')}
                       aria-label="الطقم والزينة"
                       title="الطقم والزينة"
-                      className="w-11 h-11 rounded-full bg-black/32 hover:bg-black/50 backdrop-blur-md border border-white/16 flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/42 hover:bg-black/62 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-90 transition-all cursor-pointer"
                     >
-                      <Shirt className="w-[19px] h-[19px]" />
+                      <Shirt className="w-[18px] h-[18px]" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditOpen(true)}
-                      className="min-h-[44px] px-4 rounded-full bg-black/32 hover:bg-black/50 backdrop-blur-md border border-white/16 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                      className="min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 rounded-full bg-black/42 hover:bg-black/62 backdrop-blur-md border border-white/15 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>تعديل</span>
@@ -567,8 +575,8 @@ export const MeView: React.FC<{
               </ProfileStageBackdrop>
 
               {/* Overlapping Rounded Sheet Body */}
-              <div className="relative z-10 -mt-7 rounded-t-[28px] bg-white dark:bg-[#0D0D14] px-4 sm:px-5 pt-2 pb-5 space-y-3.5">
-                {/* Floating Avatar + Connected Glowing CP Partner Capsule */}
+              <div className="relative z-10 -mt-7 rounded-t-[28px] bg-white dark:bg-[#0B0B10] px-4 sm:px-5 pt-2 pb-5 space-y-3.5">
+                {/* Floating Avatar + Connected Sleek Obsidian CP Partner Capsule */}
                 <ProfileAvatarWithCpStrip
                   avatarUrl={profile.avatarUrl}
                   displayName={profile.displayName}
@@ -584,9 +592,9 @@ export const MeView: React.FC<{
                   showEmptyCpCta
                 />
 
-                {/* Display Name + Copyable ID + Staff Banner + Bio + Meta Strip */}
+                {/* Compact 2-Line Identity Lockup: (Name + Royal Role) & (ID · Role · Days · Flag) */}
                 <div className="space-y-1.5 pt-0.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 flex-wrap">
                     <button
                       type="button"
                       onClick={() =>
@@ -597,57 +605,58 @@ export const MeView: React.FC<{
                       <VipUsername
                         name={profile.displayName}
                         vipLevel={vip}
-                        className="font-display text-xl sm:text-2xl font-black"
+                        className="font-display text-[22px] sm:text-2xl font-black leading-tight"
                       />
                     </button>
-                  </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <PublicIdBadge
-                      publicId={profile.publicId}
-                      styleId={profile.publicIdStyle}
-                      size="sm"
-                      showCopy
-                      bare
-                      onClick={() => void copyId()}
-                    />
-                  </div>
-
-                  {profile.staffBadgeId && profile.staffBadgeId !== 'none' && (
-                    <div className="pt-0.5">
+                    {profile.staffBadgeId && profile.staffBadgeId !== 'none' && (
                       <StaffProfileBanner
                         badgeId={profile.staffBadgeId}
                         customTitle={profile.staffBadgeTitle}
                         variant="compact"
                       />
-                    </div>
-                  )}
-
-                  {profile.bio && (
-                    <p className="text-[13px] text-[#4B4F5E] dark:text-[#B4B4C2] line-clamp-2 leading-relaxed pt-0.5">
-                      {profile.bio}
-                    </p>
-                  )}
+                    )}
+                  </div>
 
                   <ProfileMetaStrip
                     accountDays={accountDays}
                     roleLabel={roleLabel}
                     vipLevel={vip}
+                    leadingSlot={
+                      <PublicIdBadge
+                        publicId={profile.publicId}
+                        styleId={profile.publicIdStyle}
+                        size="sm"
+                        showCopy
+                        bare
+                        onClick={() => void copyId()}
+                      />
+                    }
                     onClick={() =>
                       onOpenUserProfile ? onOpenUserProfile(profile.id) : setEditOpen(true)
                     }
                   />
+
+                  {profile.bio && (
+                    <p className="text-[13px] text-[#4B4F5E] dark:text-white/65 line-clamp-2 leading-relaxed pt-1">
+                      {profile.bio}
+                    </p>
+                  )}
                 </div>
 
-                {/* Dual Side-by-Side Glossy Jewel Cards (VIP X + Lv.X) */}
+                {/* Unified Prestige Showcase Card: VIP + Level Crests + Integrated Progress */}
                 <ProfileJewelBadgesRow
                   vipLevel={vip}
                   displayLevel={accountDisplayLevel}
+                  vipProgressPct={vipProgressPct}
+                  nextVipLevel={nextVip?.level ?? null}
+                  pointsRemaining={nextVip ? Math.max(0, nextVip.totalPoints - points) : null}
                   onVipClick={() => setVipOpen(true)}
                   onLevelClick={() => setVipOpen(true)}
+                  onProgressClick={() => setVipOpen(true)}
                 />
 
-                {/* Gleaming Honors & Medals Row */}
+                {/* Structured Honors & Medals Card */}
                 <ProfileHonorsMedalRow
                   vipLevel={vip}
                   relationsCount={activeRelations.length}
@@ -656,60 +665,26 @@ export const MeView: React.FC<{
                   onClick={() => setStoreModal('decorations')}
                 />
 
-                {/* Seamless Smoked-Glass VIP Progress Strip */}
-                {(() => {
-                  const accent = getProfileVipAccent(vip);
-                  const barGradient = accent.isObsidianWhite
-                    ? 'linear-gradient(90deg, #52525B 0%, #E4E4E7 55%, #FFFFFF 100%)'
-                    : accent.isSovereignGold
-                      ? 'linear-gradient(90deg, #9E7428 0%, #F3D27A 55%, #FFF6DA 100%)'
-                      : `linear-gradient(90deg, ${accent.secondary} 0%, ${accent.primary} 68%, ${accent.highlight} 100%)`;
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => setVipOpen(true)}
-                      className="relative overflow-hidden w-full min-h-[54px] rounded-[20px] bg-black/[0.03] dark:bg-white/[0.035] dark:backdrop-blur-md hover:bg-black/[0.045] dark:hover:bg-white/[0.055] px-4 py-3 text-right space-y-2 active:scale-[0.985] transition-all cursor-pointer"
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[12px] font-bold tracking-tight text-[#92400E] dark:text-[#FFE07D] inline-flex items-center gap-1.5">
-                          <Crown className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F5B82E]" />
-                          <span>VIP {vip}</span>
-                        </span>
-                        <span className="text-[10.5px] font-medium text-[#5C6070] dark:text-white/50 tabular-nums">
-                          {nextVip
-                            ? `متبقي ${formatNum(nextVip.totalPoints - points)} لـ V${nextVip.level}`
-                            : 'المستوى الأعلى مكتمل'}
-                        </span>
-                      </div>
-                      <div className="w-full h-[4px] rounded-full bg-black/[0.08] dark:bg-white/[0.08] overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-300"
-                          style={{
-                            width: `${vipProgressPct}%`,
-                            background: barGradient,
-                            boxShadow: `0 0 10px ${accent.glow}`,
-                          }}
-                        />
-                      </div>
-                    </button>
-                  );
-                })()}
+                <div
+                  aria-hidden="true"
+                  className="h-px bg-black/[0.05] dark:bg-white/[0.06]"
+                />
 
                 {/* Borderless Wallet Quick Strip */}
-                <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="flex items-center justify-between gap-3 pt-0.5">
                   <button
                     type="button"
                     onClick={() => setWalletOpen(true)}
                     className="flex items-center gap-3 text-right cursor-pointer min-w-0 group"
                   >
-                    <span className="w-10 h-10 rounded-full bg-[#F5B82E]/[0.13] dark:bg-[#F5B82E]/[0.12] text-[#B47709] dark:text-[#F5B82E] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <span className="w-10 h-10 rounded-full bg-[#E8D5A8]/[0.14] dark:bg-[#E8D5A8]/[0.1] border border-[#E8D5A8]/20 text-[#92400E] dark:text-[#E8D5A8] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                       <Coins className="w-5 h-5" />
                     </span>
                     <div className="min-w-0">
                       <p className="font-display text-[22px] font-black tracking-[-0.02em] text-[#15161D] dark:text-white tabular-nums leading-none">
                         {formatNum(wallet?.balance ?? 0)}
                       </p>
-                      <p className="text-[10.5px] font-medium text-[#5C6070] dark:text-white/50 truncate mt-1">
+                      <p className="text-[11px] font-medium text-[#5C6070] dark:text-white/50 truncate mt-1">
                         {activeSubPlan
                           ? `اشتراك ${activeSubPlan.name} نشط`
                           : 'الرصيد المتاح · اضغط للشحن'}
