@@ -64,6 +64,7 @@ import {
   ProfileOutfitShowcaseRow,
   ProfileStageBackdrop,
   computeAccountDisplayLevel,
+  getProfileVipAccent,
 } from './ProfileShowcaseParts';
 
 export interface FFFProfileBridge {
@@ -1289,6 +1290,7 @@ export const UserProfileModal: React.FC<{
                   <ProfileMetaStrip
                     accountDays={accountDays}
                     roleLabel={roleLabel}
+                    vipLevel={lvl}
                     forceDark
                     onClick={() => setTab('about')}
                   />
@@ -1330,7 +1332,10 @@ export const UserProfileModal: React.FC<{
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#F5B82E]/45 to-transparent"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${getProfileVipAccent(lvl).primary}88, transparent)`,
+                  }}
+                  className="pointer-events-none absolute top-0 left-8 right-8 h-px"
                 />
                 <div className="text-center px-2">
                   <b className="block text-[20px] font-extrabold text-white tabular-nums leading-snug">
@@ -1665,6 +1670,7 @@ export const UserProfileModal: React.FC<{
                         activeFrameId={target.activeFrameId}
                         activeEntryEffectId={target.activeEntryEffectId}
                         publicIdStyle={target.publicIdStyle}
+                        vipLevel={lvl}
                         forceDark
                         onClick={isSelf ? openEditDialog : undefined}
                       />

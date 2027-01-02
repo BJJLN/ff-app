@@ -796,58 +796,302 @@ const VipJewelCrestSvg: React.FC<{ vipLevel: number }> = ({ vipLevel }) => {
   );
 };
 
-/** Bespoke Winged Crystal Crown Crest for Level Card */
-const LevelWingedCrestSvg: React.FC = () => (
-  <svg viewBox="0 0 46 44" className="w-6 h-6 shrink-0 drop-shadow-[0_2px_6px_rgba(76,29,149,0.45)]">
-    <defs>
-      <linearGradient id="lvWingSilver" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#FFFFFF" />
-        <stop offset="50%" stopColor="#E9D5FF" />
-        <stop offset="100%" stopColor="#A855F7" />
-      </linearGradient>
-      <linearGradient id="lvOrbCore" x1="0.2" y1="0" x2="0.8" y2="1">
-        <stop offset="0%" stopColor="#FDF4FF" />
-        <stop offset="45%" stopColor="#C084FC" />
-        <stop offset="100%" stopColor="#6D28D9" />
-      </linearGradient>
-    </defs>
-    {/* Left & Right Crystal Wings */}
-    <path
-      d="M11 19 C4 14, 2 20, 6 25 C8 27.5, 11 28, 14 27 Z"
-      fill="url(#lvWingSilver)"
-      opacity="0.95"
-    />
-    <path
-      d="M35 19 C42 14, 44 20, 40 25 C38 27.5, 35 28, 32 27 Z"
-      fill="url(#lvWingSilver)"
-      opacity="0.95"
-    />
-    {/* Outer Radiant Ring */}
-    <circle cx="23" cy="22" r="14" fill="url(#lvWingSilver)" />
-    <circle cx="23" cy="22" r="11.2" fill="url(#lvOrbCore)" />
-    {/* Gloss Arc */}
-    <path
-      d="M15 17 A10 10 0 0 1 31 17"
-      fill="none"
-      stroke="rgba(255,255,255,0.65)"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-    {/* Royal Inner Crown */}
-    <path
-      d="M16.8 26.2 L15.8 19 L20 21.8 L23 16.8 L26 21.8 L30.2 19 L29.2 26.2 Z"
-      fill="#FFFFFF"
-      stroke="#DDD6FE"
-      strokeWidth="0.6"
-    />
-    <circle cx="23" cy="15.2" r="1.4" fill="#FEF08A" />
-  </svg>
-);
+/** Shared luxury accent tokens synced to the user's VIP tier (V0–V24). */
+export function getProfileVipAccent(vipLevel: number): {
+  primary: string;
+  secondary: string;
+  highlight: string;
+  glow: string;
+  isObsidianWhite: boolean;
+  isSovereignGold: boolean;
+} {
+  const clamped = Math.max(0, Math.min(24, Math.floor(Number(vipLevel) || 0)));
+  if (clamped === 24) {
+    return {
+      primary: '#F3D27A',
+      secondary: '#9E7428',
+      highlight: '#FFF6DA',
+      glow: 'rgba(243,210,122,0.34)',
+      isObsidianWhite: false,
+      isSovereignGold: true,
+    };
+  }
+  if (clamped === 23) {
+    return {
+      primary: '#E4E4E7',
+      secondary: '#52525B',
+      highlight: '#FFFFFF',
+      glow: 'rgba(244,244,245,0.28)',
+      isObsidianWhite: true,
+      isSovereignGold: false,
+    };
+  }
+  if (clamped >= 7) {
+    const [c1, c2] = vipColors(clamped);
+    return {
+      primary: c1,
+      secondary: c2,
+      highlight: '#FFFFFF',
+      glow: hexToRgba(c1, 0.34),
+      isObsidianWhite: false,
+      isSovereignGold: false,
+    };
+  }
+  return {
+    primary: '#F5B82E',
+    secondary: '#D97706',
+    highlight: '#FFE07D',
+    glow: 'rgba(245,184,46,0.28)',
+    isObsidianWhite: false,
+    isSovereignGold: false,
+  };
+}
+
+/** Evolving metallic palettes for the bespoke Account Level Crest SVG (Lv.1–Lv.99). */
+function getLevelCrestPalette(displayLevel: number) {
+  const lvl = Math.max(1, Math.min(99, Math.floor(Number(displayLevel) || 1)));
+  if (lvl >= 80) {
+    return {
+      tier: 'sovereign',
+      bezelStart: '#FFF6DA',
+      bezelMid: '#F3D27A',
+      bezelEnd: '#9E7428',
+      plateStart: '#171206',
+      plateMid: '#2B200B',
+      plateEnd: '#090703',
+      textTop: '#FFF8E1',
+      textBottom: '#F3D27A',
+      gem: '#FEF08A',
+      glow: 'rgba(243,210,122,0.52)',
+      outerGlow: 'rgba(158,116,40,0.32)',
+    };
+  }
+  if (lvl >= 60) {
+    return {
+      tier: 'rose',
+      bezelStart: '#FFF1F8',
+      bezelMid: '#F472B6',
+      bezelEnd: '#BE185D',
+      plateStart: '#1B0613',
+      plateMid: '#4A0E31',
+      plateEnd: '#10030B',
+      textTop: '#FFF5FA',
+      textBottom: '#F9A8D4',
+      gem: '#FBCFE8',
+      glow: 'rgba(244,114,182,0.5)',
+      outerGlow: 'rgba(190,24,93,0.32)',
+    };
+  }
+  if (lvl >= 40) {
+    return {
+      tier: 'amethyst',
+      bezelStart: '#F5D0FE',
+      bezelMid: '#C084FC',
+      bezelEnd: '#7C3AED',
+      plateStart: '#140826',
+      plateMid: '#311463',
+      plateEnd: '#0B0416',
+      textTop: '#FAF5FF',
+      textBottom: '#E9D5FF',
+      gem: '#F5D0FE',
+      glow: 'rgba(192,132,252,0.5)',
+      outerGlow: 'rgba(124,58,237,0.32)',
+    };
+  }
+  if (lvl >= 20) {
+    return {
+      tier: 'emerald',
+      bezelStart: '#CCFBF1',
+      bezelMid: '#2DD4BF',
+      bezelEnd: '#0F766E',
+      plateStart: '#041A18',
+      plateMid: '#0D3B37',
+      plateEnd: '#030E0D',
+      textTop: '#F0FDFA',
+      textBottom: '#5EEAD4',
+      gem: '#99F6E4',
+      glow: 'rgba(45,212,191,0.48)',
+      outerGlow: 'rgba(15,118,110,0.3)',
+    };
+  }
+  return {
+    tier: 'steel',
+    bezelStart: '#F8FAFC',
+    bezelMid: '#93C5FD',
+    bezelEnd: '#3B82F6',
+    plateStart: '#09111F',
+    plateMid: '#172847',
+    plateEnd: '#060A14',
+    textTop: '#F8FAFC',
+    textBottom: '#BFDBFE',
+    gem: '#E0F2FE',
+    glow: 'rgba(96,165,250,0.44)',
+    outerGlow: 'rgba(59,130,246,0.26)',
+  };
+}
+
+/** Bespoke Winged Obsidian & Metallic Account Level Crest SVG matching the luxury VipBadge grammar. */
+const LevelCrestSvg: React.FC<{ displayLevel: number }> = ({ displayLevel }) => {
+  const rawId = useId().replace(/:/g, '');
+  const p = getLevelCrestPalette(displayLevel);
+  const lvl = Math.max(1, Math.min(99, Math.floor(Number(displayLevel) || 1)));
+  const bezelId = `lv-bezel-${rawId}`;
+  const plateId = `lv-plate-${rawId}`;
+  const textId = `lv-text-${rawId}`;
+  const clipId = `lv-clip-${rawId}`;
+
+  return (
+    <span
+      dir="ltr"
+      className="relative inline-flex items-center justify-center shrink-0 select-none h-9"
+      title={`المستوى Lv.${lvl}`}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          background: `radial-gradient(ellipse at center, ${p.glow} 0%, ${p.outerGlow} 48%, transparent 78%)`,
+        }}
+        className="pointer-events-none absolute -inset-1.5 rounded-full blur-[5px] opacity-75"
+      />
+      <svg
+        viewBox="0 0 286 98"
+        aria-label={`Lv.${lvl}`}
+        style={{
+          filter: `drop-shadow(0 0 7px ${p.glow}) drop-shadow(0 3px 6px rgba(0,0,0,0.68))`,
+        }}
+        className="relative z-10 h-9 w-auto overflow-visible"
+      >
+        <defs>
+          <linearGradient id={bezelId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={p.bezelStart} />
+            <stop offset="35%" stopColor={p.bezelMid} />
+            <stop offset="68%" stopColor={p.bezelEnd} />
+            <stop offset="100%" stopColor={p.bezelStart} />
+          </linearGradient>
+          <linearGradient id={plateId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={p.plateStart} />
+            <stop offset="50%" stopColor={p.plateMid} />
+            <stop offset="100%" stopColor={p.plateEnd} />
+          </linearGradient>
+          <linearGradient id={textId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor={p.textTop} />
+            <stop offset="100%" stopColor={p.textBottom} />
+          </linearGradient>
+          <clipPath id={clipId}>
+            <polygon points="44,18 242,18 266,49 242,80 44,80 20,49" />
+          </clipPath>
+        </defs>
+
+        {/* Sculpted Architectural Side Wings */}
+        <g stroke="#08080D" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M36,30 L4,22 L18,43 L6,49 L19,55 L9,74 L36,68 Z" fill={`url(#${bezelId})`} />
+          <path d="M250,30 L282,22 L268,43 L280,49 L267,55 L277,74 L250,68 Z" fill={`url(#${bezelId})`} />
+        </g>
+
+        {/* Outer Obsidian Guard Frame */}
+        <polygon
+          points="39,13 247,13 274,49 247,85 39,85 12,49"
+          fill="#06060A"
+          stroke={p.bezelMid}
+          strokeWidth="1.8"
+        />
+
+        {/* Chamfered Metallic Bezel */}
+        <polygon
+          points="43,17 243,17 268,49 243,81 43,81 18,49"
+          fill={`url(#${bezelId})`}
+          stroke="#0A0A10"
+          strokeWidth="1.6"
+        />
+
+        {/* Deep Enameled Obsidian Inner Plate */}
+        <polygon
+          points="48,22 238,22 260,49 238,76 48,76 26,49"
+          fill={`url(#${plateId})`}
+          stroke={p.bezelStart}
+          strokeWidth="1.1"
+          strokeOpacity="0.82"
+        />
+
+        {/* Inner Specular Facet Gloss */}
+        <g clipPath={`url(#${clipId})`}>
+          <polygon points="20,18 266,18 266,46 20,56" fill="rgba(255,255,255,0.1)" />
+          <line
+            x1="46"
+            y1="24"
+            x2="240"
+            y2="24"
+            stroke="rgba(255,255,255,0.55)"
+            strokeWidth="1"
+          />
+          <circle cx="48" cy="49" r="3" fill={p.gem} />
+          <circle cx="238" cy="49" r="3" fill={p.gem} />
+        </g>
+
+        {/* Top Jewel Crown Pip & Bottom Facet */}
+        <polygon
+          points="143,4 152,15 143,26 134,15"
+          fill={p.gem}
+          stroke={p.bezelEnd}
+          strokeWidth="1.6"
+        />
+        <polygon
+          points="143,72 149,80 143,88 137,80"
+          fill={p.bezelMid}
+          stroke={p.bezelStart}
+          strokeWidth="1.2"
+        />
+
+        {/* Crisp Sculpted Star Emblem (Left inside plate) */}
+        <path
+          d="M72,38 L75.6,45.5 L83.8,46.4 L77.6,51.8 L79.4,59.8 L72,55.6 L64.6,59.8 L66.4,51.8 L60.2,46.4 L68.4,45.5 Z"
+          fill={`url(#${bezelId})`}
+          stroke="#08080D"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+
+        {/* Italic Metallic Level Typography */}
+        <text
+          x="159"
+          y="61"
+          textAnchor="middle"
+          fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif"
+          fontSize="34"
+          fontWeight="900"
+          fontStyle="italic"
+          letterSpacing="1.6"
+          fill="#06060A"
+          stroke="#06060A"
+          strokeWidth="6"
+          strokeLinejoin="round"
+          paintOrder="stroke"
+          transform="translate(0, 1.5)"
+        >
+          LV.{lvl}
+        </text>
+        <text
+          x="159"
+          y="61"
+          textAnchor="middle"
+          fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif"
+          fontSize="34"
+          fontWeight="900"
+          fontStyle="italic"
+          letterSpacing="1.6"
+          fill={`url(#${textId})`}
+        >
+          LV.{lvl}
+        </text>
+      </svg>
+    </span>
+  );
+};
 
 /**
- * Dual Side-by-Side Compact Glossy Jewel Badges:
- * - VIP pill dynamically adapts its silhouette, colors, crest, and glow to the user's VIP (V0–V23).
- * - Lv pill displays the user's account level.
+ * Dual Side-by-Side Collector Crest Row:
+ * - Bespoke VipBadge crest (with sleek obsidian entry pill for VIP 0).
+ * - Bespoke winged architectural Lv crest matching the VIP visual language.
  */
 export const ProfileJewelBadgesRow: React.FC<{
   vipLevel: number;
@@ -858,14 +1102,14 @@ export const ProfileJewelBadgesRow: React.FC<{
   const vipTheme = getVipPillTheme(vipLevel);
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {/* Right Slot (RTL Start): Bespoke VIP Crest Badge (neutral pill fallback for VIP 0) */}
+    <div className="flex items-center gap-3 flex-wrap py-0.5 overflow-visible">
+      {/* Right Slot (RTL Start): Bespoke VIP Crest Badge (sleek obsidian fallback for VIP 0) */}
       {vipLevel >= 1 ? (
         <button
           type="button"
           onClick={onVipClick}
           aria-label={`VIP ${vipLevel}`}
-          className="group relative overflow-visible shrink-0 min-h-[40px] px-1.5 py-1.5 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="group relative overflow-visible shrink-0 min-h-[44px] px-1.5 py-1.5 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
           <span className="inline-flex items-center justify-center overflow-visible group-hover:scale-[1.04] transition-transform">
             <VipBadge level={vipLevel} size="md" />
@@ -875,237 +1119,219 @@ export const ProfileJewelBadgesRow: React.FC<{
         <button
           type="button"
           onClick={onVipClick}
-          style={{ background: vipTheme.rim, boxShadow: vipTheme.glow }}
-          className={`group relative overflow-hidden h-[40px] sm:h-[38px] min-w-[114px] ${vipTheme.radiusClass} p-[1.2px] active:scale-[0.95] transition-transform cursor-pointer`}
+          style={{
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(148,163,184,0.22) 50%, rgba(255,255,255,0.12) 100%)',
+          }}
+          className="group relative h-[38px] min-w-[108px] rounded-[11px] p-[1px] active:scale-[0.95] transition-transform cursor-pointer"
         >
-          <div
-            style={{ background: vipTheme.innerBg }}
-            className={`relative w-full h-full ${vipTheme.innerRadiusClass} px-3 py-0.5 flex items-center justify-center gap-1.5 overflow-hidden`}
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-4 right-5 w-10 h-16 rotate-[24deg] bg-gradient-to-b from-white/22 via-white/6 to-transparent group-hover:translate-x-[-10px] transition-transform duration-500"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-3 top-0 h-px"
-              style={{
-                background: `linear-gradient(90deg, transparent, ${hexToRgba(vipTheme.c1, 0.85)}, transparent)`,
-              }}
-            />
-
+          <div className="relative w-full h-full rounded-[10px] bg-[#14151E] px-3 flex items-center justify-center gap-1.5 overflow-hidden">
             <div className="relative z-10 group-hover:scale-105 transition-transform">
               <VipJewelCrestSvg vipLevel={vipLevel} />
             </div>
             <span
               dir="ltr"
-              style={{
-                backgroundImage: vipTheme.textGrad,
-              }}
-              className="relative z-10 font-display text-[13.5px] font-black tracking-wide bg-clip-text text-transparent drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] tabular-nums"
+              style={{ backgroundImage: vipTheme.textGrad }}
+              className="relative z-10 font-display text-[13px] font-black tracking-wide bg-clip-text text-transparent tabular-nums"
             >
-              VIP {vipLevel}
+              VIP 0
             </span>
           </div>
         </button>
       )}
 
-      {/* Left Pill (RTL End): Compact Royal-Amethyst Crystal Level Badge */}
+      {/* Left Slot (RTL End): Bespoke Winged Account Level Crest matching VIP visual grammar */}
       <button
         type="button"
         onClick={onLevelClick}
-        className="group relative overflow-hidden h-[40px] sm:h-[38px] min-w-[110px] rounded-[11px] p-[1.2px] bg-[linear-gradient(135deg,#F5D0FE_0%,#C084FC_42%,#7C3AED_78%,#F0ABFC_100%)] shadow-[0_4px_14px_rgba(124,58,237,0.3)] active:scale-[0.95] transition-transform cursor-pointer"
+        aria-label={`Lv.${displayLevel}`}
+        className="group relative overflow-visible shrink-0 min-h-[44px] px-1.5 py-1.5 rounded-xl flex items-center justify-center active:scale-[0.95] transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
-        <div className="relative w-full h-full rounded-[10px] bg-[linear-gradient(130deg,#C084FC_0%,#9333EA_46%,#6D28D9_100%)] px-3 py-0.5 flex items-center justify-center gap-1.5 overflow-hidden">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-65"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 20% 28%, rgba(255,255,255,0.85) 0.9px, transparent 1.4px), radial-gradient(circle at 78% 72%, rgba(245,208,254,0.85) 1px, transparent 1.6px)',
-            }}
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-4 right-5 w-10 h-16 rotate-[24deg] bg-gradient-to-b from-white/30 via-white/10 to-transparent group-hover:translate-x-[-10px] transition-transform duration-500"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent"
-          />
-
-          <div className="relative z-10 group-hover:scale-105 transition-transform">
-            <LevelWingedCrestSvg />
-          </div>
-          <span
-            dir="ltr"
-            className="relative z-10 font-display text-[13.5px] font-black tracking-wide text-white drop-shadow-[0_1px_3px_rgba(46,16,101,0.65)] tabular-nums"
-          >
-            Lv.{displayLevel}
-          </span>
-        </div>
+        <span className="inline-flex items-center justify-center overflow-visible group-hover:scale-[1.04] transition-transform">
+          <LevelCrestSvg displayLevel={displayLevel} />
+        </span>
       </button>
     </div>
   );
 };
 
 /**
- * Compact Meta Chips Strip (Role green tag + Days Joined + Country + chevron)
+ * Refined Precision Meta Chips Strip (Role crest chip + Days Joined + Region + VIP-tinted chevron)
  */
 export const ProfileMetaStrip: React.FC<{
   accountDays: number;
   roleLabel: string;
   onClick?: () => void;
   forceDark?: boolean;
-}> = ({ accountDays, roleLabel, onClick, forceDark = false }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="w-full flex items-center justify-between gap-2 py-0.5 text-right cursor-pointer group"
-  >
-    <div className="flex items-center gap-2 flex-wrap">
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[linear-gradient(90deg,#22C55E,#16A34A)] text-white text-[10.5px] font-extrabold shadow-[0_2px_10px_rgba(34,197,94,0.34)]">
-        <span>{roleLabel}</span>
-      </span>
-      <span
-        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold tabular-nums ${
-          forceDark
-            ? 'bg-white/[0.07] border-white/[0.09] text-[#C8C8D8]'
-            : 'bg-black/[0.05] dark:bg-white/[0.07] border-black/[0.06] dark:border-white/[0.08] text-[#5C6070] dark:text-[#B8B8C8]'
-        }`}
-      >
-        <Clock className="w-3 h-3 text-[#8E8E9B]" />
-        <span>{formatNum(accountDays)} يوم</span>
-      </span>
-      <span
-        title="المملكة العربية السعودية"
-        aria-label="المملكة العربية السعودية"
-        className={`inline-flex items-center justify-center px-2 py-[3px] rounded-full ${
-          forceDark
-            ? 'bg-white/[0.06]'
-            : 'bg-black/[0.04] dark:bg-white/[0.06]'
-        }`}
-      >
-        <img
-          src="/assets/sa-flag.svg"
-          alt="علم المملكة العربية السعودية"
-          width={22}
-          height={15}
-          referrerPolicy="no-referrer"
-          className="w-[22px] h-[15px] rounded-[2.5px] object-cover ring-1 ring-black/15 dark:ring-white/20 shadow-[0_1px_3px_rgba(0,0,0,0.22)] shrink-0"
-        />
-      </span>
-    </div>
-    <ChevronLeft className="w-4 h-4 text-[#8E8E9B] group-hover:text-[#F5B82E] group-hover:-translate-x-0.5 transition-all shrink-0" />
-  </button>
-);
+  vipLevel?: number;
+}> = ({ accountDays, roleLabel, onClick, forceDark = false, vipLevel = 0 }) => {
+  const accent = getProfileVipAccent(vipLevel);
+  const chipSurface = forceDark
+    ? 'bg-white/[0.045] border-white/[0.09] text-[#D4D4E0]'
+    : 'bg-black/[0.035] dark:bg-white/[0.045] border-black/[0.07] dark:border-white/[0.09] text-[#3F4352] dark:text-[#D4D4E0]';
 
-/** Bespoke Ornate Collector Medal SVGs (Winged Crown, Rose Heart Crest, Emerald Star, Amethyst Halo, Royal Gift) */
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full flex items-center justify-between gap-2 py-0.5 text-right cursor-pointer group"
+    >
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full border text-[10.5px] font-extrabold ${
+            forceDark
+              ? 'bg-[#0C1F17]/90 border-[#22C55E]/35 text-[#86EFAC]'
+              : 'bg-[#ECFDF5] dark:bg-[#0C1F17]/90 border-[#16A34A]/25 dark:border-[#22C55E]/35 text-[#15803D] dark:text-[#86EFAC]'
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shadow-[0_0_6px_rgba(34,197,94,0.8)]"
+          />
+          <span>{roleLabel}</span>
+        </span>
+        <span
+          className={`inline-flex items-center gap-1 px-2.5 py-[3px] rounded-full border text-[10.5px] font-bold tabular-nums ${chipSurface}`}
+        >
+          <Clock className="w-3 h-3 opacity-65" />
+          <span>{formatNum(accountDays)} يوم</span>
+        </span>
+        <span
+          title="المملكة العربية السعودية"
+          aria-label="المملكة العربية السعودية"
+          className={`inline-flex items-center justify-center px-2 py-[3.5px] rounded-full border ${chipSurface}`}
+        >
+          <img
+            src="/assets/sa-flag.svg"
+            alt="علم المملكة العربية السعودية"
+            width={20}
+            height={14}
+            referrerPolicy="no-referrer"
+            className="w-[20px] h-[14px] rounded-[2px] object-cover ring-1 ring-black/15 dark:ring-white/20 shrink-0"
+          />
+        </span>
+      </div>
+      <ChevronLeft
+        style={forceDark ? { color: accent.primary } : undefined}
+        className="w-4 h-4 text-[#8E8E9B] dark:text-[#D4D4E0] opacity-75 group-hover:opacity-100 group-hover:text-[#B47709] dark:group-hover:text-[#FFE07D] group-hover:-translate-x-0.5 transition-all shrink-0"
+      />
+    </button>
+  );
+};
+
+/** Bespoke Ornate Collector Medal SVGs with scoped IDs & dark obsidian enameled cores */
 const OrnateMedalSvg: React.FC<{ variant: 'vip' | 'relation' | 'sub' | 'frame' | 'gift' }> = ({
   variant,
 }) => {
+  const rawId = useId().replace(/:/g, '');
+  const g1 = `om1_${rawId}`;
+  const g2 = `om2_${rawId}`;
+
   if (variant === 'vip') {
     return (
-      <svg viewBox="0 0 46 46" className="w-7 h-7 drop-shadow-[0_2px_5px_rgba(0,0,0,0.28)]">
+      <svg viewBox="0 0 46 46" className="w-8 h-8 drop-shadow-[0_2px_6px_rgba(245,184,46,0.34)]">
         <defs>
-          <linearGradient id="omVipG" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={g1} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#FFF7D6" />
-            <stop offset="50%" stopColor="#F5B82E" />
-            <stop offset="100%" stopColor="#B45309" />
+            <stop offset="48%" stopColor="#F5B82E" />
+            <stop offset="100%" stopColor="#92400E" />
           </linearGradient>
         </defs>
-        <path d="M5 25 C2 18, 6 11, 13 13 C11 19, 12 24, 15 29 Z" fill="url(#omVipG)" />
-        <path d="M41 25 C44 18, 40 11, 33 13 C35 19, 34 24, 31 29 Z" fill="url(#omVipG)" />
-        <circle cx="23" cy="24" r="13" fill="url(#omVipG)" />
-        <circle cx="23" cy="24" r="9.8" fill="#2A160B" />
-        <path d="M16.5 27.5 L15.5 20.5 L19.8 23 L23 18 L26.2 23 L30.5 20.5 L29.5 27.5 Z" fill="#FFE07D" />
-        <circle cx="23" cy="11" r="2.2" fill="#FFF7D6" />
+        <path d="M5 24 C2 17, 6 10, 13 13 C11 19, 12 24, 15 29 Z" fill={`url(#${g1})`} />
+        <path d="M41 24 C44 17, 40 10, 33 13 C35 19, 34 24, 31 29 Z" fill={`url(#${g1})`} />
+        <circle cx="23" cy="24" r="13.5" fill="#0B0A08" stroke={`url(#${g1})`} strokeWidth="2.2" />
+        <circle cx="23" cy="24" r="9.8" fill="#1D1408" stroke="#FFF7D6" strokeWidth="0.7" strokeOpacity="0.65" />
+        <path d="M16.5 28 L15.5 20.5 L19.8 23 L23 17.5 L26.2 23 L30.5 20.5 L29.5 28 Z" fill={`url(#${g1})`} />
+        <circle cx="23" cy="10.2" r="2.1" fill="#FFF7D6" />
       </svg>
     );
   }
   if (variant === 'relation') {
     return (
-      <svg viewBox="0 0 46 46" className="w-7 h-7 drop-shadow-[0_2px_5px_rgba(0,0,0,0.28)]">
+      <svg viewBox="0 0 46 46" className="w-8 h-8 drop-shadow-[0_2px_6px_rgba(236,72,153,0.34)]">
         <defs>
-          <linearGradient id="omRelR" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FBCFE8" />
+          <linearGradient id={g1} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FCE7F3" />
             <stop offset="50%" stopColor="#EC4899" />
             <stop offset="100%" stopColor="#9D174D" />
           </linearGradient>
-          <linearGradient id="omRelGold" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={g2} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="100%" stopColor="#D97706" />
+            <stop offset="100%" stopColor="#B45309" />
           </linearGradient>
         </defs>
-        <path d="M6 23 C3 16, 7 10, 14 13 C12 18, 12 24, 15 28 Z" fill="url(#omRelGold)" />
-        <path d="M40 23 C43 16, 39 10, 32 13 C34 18, 34 24, 31 28 Z" fill="url(#omRelGold)" />
-        <circle cx="23" cy="24" r="12.5" fill="url(#omRelGold)" />
-        <circle cx="23" cy="24" r="9.6" fill="url(#omRelR)" />
+        <path d="M6 23 C3 16, 7 10, 14 13 C12 18, 12 24, 15 28 Z" fill={`url(#${g2})`} />
+        <path d="M40 23 C43 16, 39 10, 32 13 C34 18, 34 24, 31 28 Z" fill={`url(#${g2})`} />
+        <circle cx="23" cy="24" r="13.2" fill="#0B070C" stroke={`url(#${g1})`} strokeWidth="2.2" />
+        <circle cx="23" cy="24" r="9.6" fill="#2A0B1B" stroke="#FBCFE8" strokeWidth="0.7" strokeOpacity="0.6" />
         <path
           d="M23 29.8 C18.2 26.8 16 24.4 16 21.8 C16 19.6 17.7 18.2 19.7 18.2 C21.1 18.2 22.3 19 23 20.1 C23.7 19 24.9 18.2 26.3 18.2 C28.3 18.2 30 19.6 30 21.8 C30 24.4 27.8 26.8 23 29.8 Z"
-          fill="#FFFFFF"
+          fill={`url(#${g1})`}
         />
       </svg>
     );
   }
   if (variant === 'sub') {
     return (
-      <svg viewBox="0 0 46 46" className="w-7 h-7 drop-shadow-[0_2px_5px_rgba(0,0,0,0.28)]">
+      <svg viewBox="0 0 46 46" className="w-8 h-8 drop-shadow-[0_2px_6px_rgba(20,184,166,0.34)]">
         <defs>
-          <linearGradient id="omSubT" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#99F6E4" />
-            <stop offset="50%" stopColor="#14B8A6" />
+          <linearGradient id={g1} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#CCFBF1" />
+            <stop offset="48%" stopColor="#2DD4BF" />
             <stop offset="100%" stopColor="#0F766E" />
           </linearGradient>
         </defs>
-        <path d="M23 6 L37 15 V27 L23 39 L9 27 V15 Z" fill="#FDE68A" />
-        <path d="M23 9.2 L34 16.5 V25.8 L23 35.6 L12 25.8 V16.5 Z" fill="url(#omSubT)" />
+        <path d="M23 5.5 L37.5 14.5 V27.5 L23 39.5 L8.5 27.5 V14.5 Z" fill="#071112" stroke={`url(#${g1})`} strokeWidth="2.2" />
+        <path d="M23 9.8 L33.5 16.5 V25.8 L23 35.2 L12.5 25.8 V16.5 Z" fill="#0B2726" stroke="#99F6E4" strokeWidth="0.7" strokeOpacity="0.6" />
         <path
-          d="M23 14.5 L25.3 19.5 L30.8 20.2 L26.8 24 L27.8 29.5 L23 26.8 L18.2 29.5 L19.2 24 L15.2 20.2 L20.7 19.5 Z"
-          fill="#FFFFFF"
+          d="M23 14.2 L25.3 19.4 L30.8 20.1 L26.7 24 L27.8 29.5 L23 26.7 L18.2 29.5 L19.3 24 L15.2 20.1 L20.7 19.4 Z"
+          fill={`url(#${g1})`}
         />
       </svg>
     );
   }
   if (variant === 'frame') {
     return (
-      <svg viewBox="0 0 46 46" className="w-7 h-7 drop-shadow-[0_2px_5px_rgba(0,0,0,0.28)]">
+      <svg viewBox="0 0 46 46" className="w-8 h-8 drop-shadow-[0_2px_6px_rgba(168,85,247,0.36)]">
         <defs>
-          <linearGradient id="omFrmP" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={g1} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#F5D0FE" />
             <stop offset="50%" stopColor="#A855F7" />
             <stop offset="100%" stopColor="#6B21A8" />
           </linearGradient>
         </defs>
-        <circle cx="23" cy="23" r="14.5" fill="url(#omFrmP)" />
-        <circle cx="23" cy="23" r="11" fill="#1E1038" stroke="#F5D0FE" strokeWidth="1.2" />
-        <path d="M23 14.5 L25.2 20.8 L31.5 23 L25.2 25.2 L23 31.5 L20.8 25.2 L14.5 23 L20.8 20.8 Z" fill="#FDE68A" />
+        <circle cx="23" cy="23" r="14.5" fill="#0C0714" stroke={`url(#${g1})`} strokeWidth="2.2" />
+        <circle cx="23" cy="23" r="10.8" fill="#1C0E34" stroke="#F5D0FE" strokeWidth="0.9" strokeOpacity="0.7" />
+        <path d="M23 14 L25.3 20.7 L32 23 L25.3 25.3 L23 32 L20.7 25.3 L14 23 L20.7 20.7 Z" fill="#FDE68A" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 46 46" className="w-7 h-7 drop-shadow-[0_2px_5px_rgba(0,0,0,0.28)]">
+    <svg viewBox="0 0 46 46" className="w-8 h-8 drop-shadow-[0_2px_6px_rgba(244,63,94,0.34)]">
       <defs>
-        <linearGradient id="omGiftG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F9A8D4" />
+        <linearGradient id={g1} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FBCFE8" />
           <stop offset="50%" stopColor="#EC4899" />
           <stop offset="100%" stopColor="#7C3AED" />
         </linearGradient>
+        <linearGradient id={g2} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFF7D6" />
+          <stop offset="100%" stopColor="#F5B82E" />
+        </linearGradient>
       </defs>
-      <path d="M7 22 C4 16, 8 11, 14 14 L15 26 Z" fill="#FDE68A" opacity="0.9" />
-      <path d="M39 22 C42 16, 38 11, 32 14 L31 26 Z" fill="#FDE68A" opacity="0.9" />
-      <rect x="13" y="18" width="20" height="16" rx="4" fill="url(#omGiftG)" stroke="#FDE68A" strokeWidth="1.2" />
-      <rect x="11.5" y="15" width="23" height="5" rx="2" fill="#F43F5E" stroke="#FFF7ED" strokeWidth="0.9" />
-      <rect x="21.2" y="15" width="3.6" height="19" fill="#FEF08A" />
-      <path d="M23 15 C19 9, 14 12, 18.5 15 Z" fill="#FEF08A" />
-      <path d="M23 15 C27 9, 32 12, 27.5 15 Z" fill="#FEF08A" />
+      <path d="M6.5 22 C4 16, 8 11, 14 14 L15 26 Z" fill={`url(#${g2})`} opacity="0.92" />
+      <path d="M39.5 22 C42 16, 38 11, 32 14 L31 26 Z" fill={`url(#${g2})`} opacity="0.92" />
+      <rect x="13" y="18" width="20" height="16" rx="4" fill="#18081B" stroke={`url(#${g1})`} strokeWidth="2" />
+      <rect x="11.5" y="14.5" width="23" height="5.2" rx="2" fill={`url(#${g1})`} stroke="#FFF7ED" strokeWidth="0.8" />
+      <rect x="21.2" y="14.5" width="3.6" height="19.5" fill={`url(#${g2})`} />
+      <path d="M23 14.5 C19 8.5, 14 11.5, 18.5 14.5 Z" fill="#FEF08A" />
+      <path d="M23 14.5 C27 8.5, 32 11.5, 27.5 14.5 Z" fill="#FEF08A" />
     </svg>
   );
 };
 
 /**
- * Interactive Ornate Collector Honors Row right underneath the dual VIP / Level cards.
- * Tapping any medal opens an inline gleam detail banner showing its title and status.
+ * Interactive Collector Honors Dock right underneath the dual VIP / Lv crests.
+ * Displays 5 obsidian-pedestal medallions with an unlocked counter and VIP-accented details.
  */
 export const ProfileHonorsMedalRow: React.FC<{
   vipLevel: number;
@@ -1123,6 +1349,7 @@ export const ProfileHonorsMedalRow: React.FC<{
   onClick,
 }) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const accent = getProfileVipAccent(vipLevel);
 
   const medals: Array<{
     id: string;
@@ -1178,39 +1405,99 @@ export const ProfileHonorsMedalRow: React.FC<{
     },
   ];
 
+  const unlockedCount = medals.filter((m) => m.active).length;
   const activeMedal = medals.find((m) => m.id === selectedId) || null;
-
-  const [medalAccent] = vipLevel >= 7 ? vipColors(Math.min(24, Math.floor(vipLevel))) : ['#F5B82E'];
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-start gap-2 pt-0.5 overflow-x-auto no-scrollbar">
-        {medals.map((m) => {
-          const isSelected = selectedId === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setSelectedId((prev) => (prev === m.id ? null : m.id))}
-              title={m.label}
-              aria-label={m.label}
-              aria-pressed={isSelected}
-              style={
-                isSelected
-                  ? {
-                      boxShadow: `0 0 0 2px ${medalAccent}, 0 6px 16px ${hexToRgba(medalAccent, 0.28)}`,
-                      background: hexToRgba(medalAccent, 0.12),
-                    }
-                  : undefined
+      <div
+        style={
+          vipLevel >= 7
+            ? {
+                borderColor: hexToRgba(accent.primary, 0.24),
+                boxShadow: forceDark
+                  ? `inset 0 1px 0 ${hexToRgba(accent.highlight, 0.08)}, 0 6px 20px rgba(0,0,0,0.28)`
+                  : undefined,
               }
-              className={`relative min-w-[44px] min-h-[44px] grid place-items-center rounded-xl p-1 shrink-0 transition-all active:scale-90 cursor-pointer ${
-                m.active ? 'opacity-100' : 'opacity-40 grayscale'
-              } ${isSelected ? 'scale-[1.05]' : 'hover:scale-105'}`}
-            >
-              <OrnateMedalSvg variant={m.variant} />
-            </button>
-          );
-        })}
+            : undefined
+        }
+        className={`relative rounded-2xl border px-2.5 py-2 flex items-center justify-between gap-2 overflow-hidden ${
+          forceDark
+            ? 'bg-[linear-gradient(135deg,#13131E_0%,#0B0B12_100%)] border-white/[0.08]'
+            : 'bg-[#F6F3EC] dark:bg-[linear-gradient(135deg,#13131E_0%,#0B0B12_100%)] border-black/[0.06] dark:border-white/[0.08]'
+        }`}
+      >
+        {/* Top specular hairline synced with VIP accent */}
+        <span
+          aria-hidden="true"
+          style={{
+            background: `linear-gradient(90deg, transparent, ${hexToRgba(accent.primary, vipLevel >= 7 ? 0.55 : 0.3)}, transparent)`,
+          }}
+          className="pointer-events-none absolute inset-x-6 top-0 h-px"
+        />
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          {medals.map((m) => {
+            const isSelected = selectedId === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setSelectedId((prev) => (prev === m.id ? null : m.id))}
+                title={m.label}
+                aria-label={m.label}
+                aria-pressed={isSelected}
+                style={
+                  isSelected
+                    ? {
+                        boxShadow: `0 0 0 1.5px ${accent.primary}, 0 4px 14px ${hexToRgba(accent.primary, 0.28)}`,
+                        background: hexToRgba(accent.primary, 0.14),
+                      }
+                    : undefined
+                }
+                className={`relative min-w-[44px] min-h-[44px] rounded-xl flex flex-col items-center justify-center shrink-0 transition-all active:scale-90 cursor-pointer border ${
+                  m.active
+                    ? forceDark
+                      ? 'bg-white/[0.03] border-white/[0.07] opacity-100'
+                      : 'bg-white/80 dark:bg-white/[0.03] border-black/[0.05] dark:border-white/[0.07] opacity-100'
+                    : 'bg-transparent border-transparent opacity-38 grayscale'
+                } ${isSelected ? 'scale-[1.04]' : 'hover:scale-105'}`}
+              >
+                <OrnateMedalSvg variant={m.variant} />
+                {m.active && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background: accent.primary,
+                      boxShadow: `0 0 6px ${accent.glow}`,
+                    }}
+                    className="w-1 h-1 rounded-full -mt-0.5"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <span
+          dir="ltr"
+          style={
+            forceDark
+              ? {
+                  color: accent.primary,
+                  borderColor: hexToRgba(accent.primary, 0.32),
+                  backgroundColor: hexToRgba(accent.primary, 0.12),
+                }
+              : undefined
+          }
+          className={
+            forceDark
+              ? 'shrink-0 px-2 py-1 rounded-lg border text-[10.5px] font-black tabular-nums leading-none'
+              : 'shrink-0 px-2 py-1 rounded-lg border border-black/[0.08] dark:border-white/[0.14] bg-[#15161D] dark:bg-white/[0.06] text-[#FFE07D] text-[10.5px] font-black tabular-nums leading-none'
+          }
+        >
+          {unlockedCount}/{medals.length}
+        </span>
       </div>
 
       {activeMedal && (
@@ -1218,15 +1505,15 @@ export const ProfileHonorsMedalRow: React.FC<{
           style={
             vipLevel >= 7
               ? {
-                  borderColor: hexToRgba(medalAccent, 0.36),
-                  boxShadow: `0 6px 18px ${hexToRgba(medalAccent, 0.12)}`,
+                  borderColor: hexToRgba(accent.primary, 0.36),
+                  boxShadow: `0 8px 20px ${hexToRgba(accent.primary, 0.12)}`,
                 }
               : undefined
           }
           className={`rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 border transition-all ${
             forceDark
-              ? 'bg-[#13131C] border-[#F5B82E]/30 text-white'
-              : 'bg-[#FAF7F0] dark:bg-[#13131C] border-[#D97706]/25 dark:border-[#F5B82E]/25 text-[#15161D] dark:text-white'
+              ? 'bg-[#12121B] border-[#F5B82E]/30 text-white'
+              : 'bg-[#FAF7F0] dark:bg-[#12121B] border-[#D97706]/25 dark:border-[#F5B82E]/25 text-[#15161D] dark:text-white'
           }`}
         >
           <div className="min-w-0 text-right">
@@ -1254,7 +1541,20 @@ export const ProfileHonorsMedalRow: React.FC<{
             <button
               type="button"
               onClick={onClick}
-              className="shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#F5B82E]/18 text-[#B47709] dark:text-[#FFE07D] text-[11px] font-extrabold hover:bg-[#F5B82E]/28 active:scale-95 transition-all cursor-pointer"
+              style={
+                forceDark
+                  ? {
+                      color: accent.highlight,
+                      backgroundColor: hexToRgba(accent.primary, 0.2),
+                      borderColor: hexToRgba(accent.primary, 0.35),
+                    }
+                  : undefined
+              }
+              className={
+                forceDark
+                  ? 'shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-xl border text-[11px] font-extrabold active:scale-95 transition-all cursor-pointer'
+                  : 'shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-xl border border-[#D97706]/30 dark:border-[#F5B82E]/35 bg-[#F5B82E]/18 text-[#92400E] dark:text-[#FFE07D] text-[11px] font-extrabold hover:bg-[#F5B82E]/28 active:scale-95 transition-all cursor-pointer'
+              }
             >
               تخصيص
             </button>
@@ -1265,9 +1565,49 @@ export const ProfileHonorsMedalRow: React.FC<{
   );
 };
 
+/** Bespoke Vector Loadout Emblems for the "طقم" Wardrobe Strip (replaces plain emojis) */
+const OutfitSlotEmblem: React.FC<{ kind: 'frame' | 'entry' | 'idstyle'; color: string; active: boolean }> = ({
+  kind,
+  color,
+  active,
+}) => {
+  const strokeColor = active ? color : '#94A3B8';
+  if (kind === 'frame') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-4.5 h-4.5" fill="none">
+        <circle cx="12" cy="12" r="8.2" stroke={strokeColor} strokeWidth="2" />
+        <circle cx="12" cy="12" r="5" stroke={strokeColor} strokeWidth="1.2" strokeDasharray="2.5 2" opacity="0.85" />
+        <circle cx="12" cy="3.8" r="1.4" fill={active ? '#FFFFFF' : '#94A3B8'} />
+      </svg>
+    );
+  }
+  if (kind === 'entry') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-4.5 h-4.5" fill="none">
+        <path
+          d="M12 3.2 L14.2 9.4 L20.4 11.6 L14.2 13.8 L12 20 L9.8 13.8 L3.6 11.6 L9.8 9.4 Z"
+          fill={strokeColor}
+          fillOpacity={active ? 0.3 : 0.12}
+          stroke={strokeColor}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <circle cx="18.2" cy="5.8" r="1.2" fill={active ? '#FFFFFF' : '#94A3B8'} />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className="w-4.5 h-4.5" fill="none">
+      <rect x="3" y="5.5" width="18" height="13" rx="3" stroke={strokeColor} strokeWidth="1.8" />
+      <circle cx="8.5" cy="11.5" r="2.1" stroke={strokeColor} strokeWidth="1.4" />
+      <path d="M12.8 10 H17.8 M12.8 13.6 H16.4" stroke={strokeColor} strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+};
+
 /**
- * Elevated "طقم" (Outfit / Wardrobe) Row with live visual preview chips
- * for the user's equipped Frame, Entry Effect, and Public ID Style.
+ * Elevated "طقم" (Outfit / Wardrobe) Row with bespoke vector medallions
+ * and live equipped status for Frame, Entry Effect, and Public ID Style.
  */
 export const ProfileOutfitShowcaseRow: React.FC<{
   activeFrameId?: string;
@@ -1275,40 +1615,49 @@ export const ProfileOutfitShowcaseRow: React.FC<{
   publicIdStyle?: string;
   onClick?: () => void;
   forceDark?: boolean;
+  vipLevel?: number;
 }> = ({
   activeFrameId,
   activeEntryEffectId,
   publicIdStyle,
   onClick,
   forceDark = false,
+  vipLevel = 0,
 }) => {
+  const accent = getProfileVipAccent(vipLevel);
   const frame = DEFAULT_STORE_ITEMS.find((f) => f.category === 'frame' && f.id === activeFrameId);
   const entry = DEFAULT_STORE_ITEMS.find(
     (e) => e.category === 'entry' && e.id === activeEntryEffectId
   );
   const idStyle = PUBLIC_ID_STYLES.find((s) => s.id === publicIdStyle);
 
-  const items = [
+  const items: Array<{
+    id: 'frame' | 'entry' | 'idstyle';
+    label: string;
+    meta: string;
+    active: boolean;
+    color: string;
+  }> = [
     {
       id: 'frame',
       label: frame ? frame.name : 'إطار افتراضي',
+      meta: frame ? 'مجهّز' : 'الإطار',
       active: Boolean(frame),
       color: frame?.accentHex || '#F5B82E',
-      icon: '⭕',
     },
     {
       id: 'entry',
       label: entry ? entry.name : 'دخول كلاسيكي',
+      meta: entry ? 'مجهّز' : 'الدخول',
       active: Boolean(entry),
-      color: entry?.accentHex || '#A78BFA',
-      icon: '✨',
+      color: entry?.accentHex || '#C084FC',
     },
     {
       id: 'idstyle',
       label: idStyle && idStyle.id !== 'default' ? `ID ${idStyle.label}` : 'ID كلاسيكي',
+      meta: idStyle && idStyle.id !== 'default' ? 'مجهّز' : 'الهوية',
       active: Boolean(idStyle && idStyle.id !== 'default'),
       color: idStyle?.previewSwatch || '#2DD4BF',
-      icon: '🪪',
     },
   ];
 
@@ -1329,12 +1678,30 @@ export const ProfileOutfitShowcaseRow: React.FC<{
           >
             طقم
           </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A78BFA]/15 text-[#7C3AED] dark:text-[#DDD6FE] text-[10px] font-extrabold">
+          <span
+            style={
+              forceDark
+                ? {
+                    color: accent.primary,
+                    borderColor: hexToRgba(accent.primary, 0.28),
+                    backgroundColor: hexToRgba(accent.primary, 0.1),
+                  }
+                : undefined
+            }
+            className={
+              forceDark
+                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold'
+                : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[#D97706]/25 dark:border-white/[0.14] bg-[#F5B82E]/14 dark:bg-white/[0.06] text-[#92400E] dark:text-[#FFE07D] text-[10px] font-extrabold'
+            }
+          >
             <Wand2 className="w-2.5 h-2.5" />
-            <span>{equippedCount > 0 ? `${equippedCount} مفعّل` : 'تخصيص'}</span>
+            <span>{equippedCount > 0 ? `${equippedCount}/3 مفعّل` : 'تخصيص'}</span>
           </span>
         </div>
-        <ChevronLeft className="w-4 h-4 text-[#8E8E9B] group-hover:text-[#F5B82E] group-hover:-translate-x-0.5 transition-all shrink-0" />
+        <ChevronLeft
+          style={forceDark ? { color: accent.primary } : undefined}
+          className="w-4 h-4 text-[#8E8E9B] dark:text-[#D4D4E0] opacity-75 group-hover:opacity-100 group-hover:text-[#B47709] dark:group-hover:text-[#FFE07D] group-hover:-translate-x-0.5 transition-all shrink-0"
+        />
       </button>
 
       <div className="grid grid-cols-3 gap-2">
@@ -1343,26 +1710,48 @@ export const ProfileOutfitShowcaseRow: React.FC<{
             key={item.id}
             type="button"
             onClick={onClick}
-            className={`rounded-2xl border px-2.5 py-2 flex items-center gap-2 text-right transition-all active:scale-[0.97] cursor-pointer ${
+            style={
+              item.active
+                ? {
+                    borderColor: hexToRgba(item.color, 0.42),
+                    boxShadow: `inset 0 1px 0 ${hexToRgba(item.color, 0.2)}, 0 6px 14px ${hexToRgba(item.color, 0.12)}`,
+                  }
+                : undefined
+            }
+            className={`relative overflow-hidden rounded-2xl border px-2 py-2.5 flex flex-col items-center justify-center gap-1.5 text-center transition-all active:scale-[0.96] cursor-pointer ${
               forceDark
                 ? item.active
-                  ? 'bg-[#1C1C28] border-[#F5B82E]/35 text-white'
-                  : 'bg-[#13131C]/80 border-white/[0.07] text-[#9A9AA8]'
+                  ? 'bg-[linear-gradient(160deg,#1B1B27_0%,#0F0F16_100%)] text-white'
+                  : 'bg-[#12121A] border-white/[0.07] text-[#8F90A0]'
                 : item.active
-                  ? 'bg-[#FAF6EC] dark:bg-[#1C1C28] border-[#D97706]/30 dark:border-[#F5B82E]/35 text-[#15161D] dark:text-white'
-                  : 'bg-black/[0.025] dark:bg-white/[0.03] border-black/[0.06] dark:border-white/[0.07] text-[#7A7E8F] dark:text-[#9A9AA8]'
+                  ? 'bg-[#FAF6EE] dark:bg-[linear-gradient(160deg,#1B1B27_0%,#0F0F16_100%)] text-[#15161D] dark:text-white'
+                  : 'bg-black/[0.02] dark:bg-[#12121A] border-black/[0.06] dark:border-white/[0.07] text-[#7A7E8F] dark:text-[#8F90A0]'
             }`}
           >
             <span
-              className="w-7 h-7 rounded-xl flex items-center justify-center text-sm shrink-0 border"
+              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: item.active ? `${item.color}22` : 'rgba(148,163,184,0.1)',
-                borderColor: item.active ? `${item.color}55` : 'rgba(148,163,184,0.18)',
+                background: item.active
+                  ? `radial-gradient(circle at 30% 25%, ${hexToRgba(item.color, 0.28)}, rgba(10,10,16,0.92))`
+                  : forceDark
+                    ? 'rgba(255,255,255,0.03)'
+                    : 'rgba(148,163,184,0.08)',
+                borderColor: item.active ? hexToRgba(item.color, 0.52) : 'rgba(148,163,184,0.18)',
               }}
             >
-              {item.icon}
+              <OutfitSlotEmblem kind={item.id} color={item.color} active={item.active} />
             </span>
-            <span className="text-[10.5px] font-extrabold truncate">{item.label}</span>
+            <div className="min-w-0 w-full">
+              <span className="block text-[10.5px] font-black truncate leading-tight">
+                {item.label}
+              </span>
+              <span
+                className="block text-[9px] font-bold mt-0.5 opacity-65 truncate"
+                style={item.active ? { color: item.color, opacity: 0.9 } : undefined}
+              >
+                {item.meta}
+              </span>
+            </div>
           </button>
         ))}
       </div>

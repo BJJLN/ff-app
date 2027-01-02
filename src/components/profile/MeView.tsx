@@ -98,6 +98,7 @@ import {
   ProfileOutfitShowcaseRow,
   ProfileStageBackdrop,
   computeAccountDisplayLevel,
+  getProfileVipAccent,
 } from './ProfileShowcaseParts';
 
 export { UserProfileModal } from './UserProfileModal';
@@ -631,6 +632,7 @@ export const MeView: React.FC<{
                   <ProfileMetaStrip
                     accountDays={accountDays}
                     roleLabel={roleLabel}
+                    vipLevel={vip}
                     onClick={() =>
                       onOpenUserProfile ? onOpenUserProfile(profile.id) : setEditOpen(true)
                     }
@@ -654,30 +656,59 @@ export const MeView: React.FC<{
                   onClick={() => setStoreModal('decorations')}
                 />
 
-                {/* Compact VIP Progress Strip */}
-                <button
-                  type="button"
-                  onClick={() => setVipOpen(true)}
-                  className="w-full min-h-[54px] rounded-2xl bg-[#F4F1EA]/90 dark:bg-[#13131C] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#D97706]/45 dark:hover:border-[#F5B82E]/45 px-3.5 py-2.5 text-right space-y-1.5 active:scale-[0.985] transition-all cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2 text-[11.5px]">
-                    <span className="font-extrabold text-[#B47709] dark:text-[#FFE07D] inline-flex items-center gap-1.5">
-                      <Crown className="w-3.5 h-3.5 text-[#F5B82E]" />
-                      <span>تقدم VIP {vip}</span>
-                    </span>
-                    <span className="text-[#5C6070] dark:text-[#A1A1B0] tabular-nums">
-                      {nextVip
-                        ? `متبقي ${formatNum(nextVip.totalPoints - points)} لـ V${nextVip.level}`
-                        : 'المستوى الأعلى مكتمل'}
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-black/[0.08] dark:bg-white/[0.07] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-l from-[#F5B82E] via-[#F7CE68] to-[#2DD4BF] shadow-[0_0_10px_rgba(245,184,46,0.35)] transition-all duration-300"
-                      style={{ width: `${vipProgressPct}%` }}
-                    />
-                  </div>
-                </button>
+                {/* Compact VIP-Synced Progress Strip */}
+                {(() => {
+                  const accent = getProfileVipAccent(vip);
+                  const barGradient = accent.isObsidianWhite
+                    ? 'linear-gradient(90deg, #52525B 0%, #E4E4E7 55%, #FFFFFF 100%)'
+                    : accent.isSovereignGold
+                      ? 'linear-gradient(90deg, #9E7428 0%, #F3D27A 55%, #FFF6DA 100%)'
+                      : `linear-gradient(90deg, ${accent.secondary} 0%, ${accent.primary} 68%, ${accent.highlight} 100%)`;
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => setVipOpen(true)}
+                      style={
+                        vip >= 7
+                          ? {
+                              borderColor: `${accent.primary}40`,
+                              boxShadow: `0 6px 20px ${accent.glow}`,
+                            }
+                          : undefined
+                      }
+                      className="relative overflow-hidden w-full min-h-[54px] rounded-2xl bg-[#F4F1EA]/90 dark:bg-[linear-gradient(135deg,#13131E_0%,#0B0B12_100%)] border border-black/[0.06] dark:border-white/[0.08] px-3.5 py-2.5 text-right space-y-1.5 active:scale-[0.985] transition-all cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          background: `linear-gradient(90deg, transparent, ${accent.primary}88, transparent)`,
+                        }}
+                        className="pointer-events-none absolute inset-x-8 top-0 h-px"
+                      />
+                      <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                        <span className="font-extrabold text-[#92400E] dark:text-[#FFE07D] inline-flex items-center gap-1.5">
+                          <Crown className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F5B82E]" />
+                          <span>تقدم VIP {vip}</span>
+                        </span>
+                        <span className="text-[#5C6070] dark:text-[#A1A1B0] tabular-nums">
+                          {nextVip
+                            ? `متبقي ${formatNum(nextVip.totalPoints - points)} لـ V${nextVip.level}`
+                            : 'المستوى الأعلى مكتمل'}
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-black/[0.08] dark:bg-white/[0.08] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${vipProgressPct}%`,
+                            background: barGradient,
+                            boxShadow: `0 0 10px ${accent.glow}`,
+                          }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })()}
 
                 {/* Wallet Quick Strip */}
                 <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-black/[0.07] dark:border-white/[0.08]">
@@ -715,6 +746,7 @@ export const MeView: React.FC<{
                   activeFrameId={profile.activeFrameId}
                   activeEntryEffectId={profile.activeEntryEffectId}
                   publicIdStyle={profile.publicIdStyle}
+                  vipLevel={vip}
                   onClick={() => setStoreModal('decorations')}
                 />
               </div>
