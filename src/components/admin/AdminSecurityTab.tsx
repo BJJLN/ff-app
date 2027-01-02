@@ -7,10 +7,13 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
   UserCog,
 } from 'lucide-react';
 import {
   WARNING_SEVERITY_LABELS,
+  adminDeleteUserWarning,
+  adminDeleteUserWarningsBulk,
   adminRevokeUserWarning,
   adminUpdateSecurityConfig,
   adminUpdateStaffPermissions,
@@ -28,7 +31,7 @@ import {
   formatPublicId,
   formatTimeAgo,
 } from '../../types/app';
-import { GoldButton, useToast } from '../ui/LuxUI';
+import { ConfirmDialogModal, GoldButton, useToast } from '../ui/LuxUI';
 import { AdminFilterBar, AdminSearchInput, numberFormat } from './adminShared';
 
 const WARNING_TEXT_CLS: Record<UserWarning['severity'], string> = {
@@ -94,9 +97,16 @@ export const AdminSecurityTab: React.FC<{
   const [savingPerms, setSavingPerms] = useState(false);
 
   const [recentWarnings, setRecentWarnings] = useState<UserWarning[]>([]);
-  const [warningFilter, setWarningFilter] = useState<'active' | 'all'>('active');
+  const [warningFilter, setWarningFilter] = useState<'active' | 'revoked' | 'all'>('active');
   const [warningSearch, setWarningSearch] = useState('');
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState<
+    | { mode: 'single'; warning: UserWarning }
+    | { mode: 'revoked'; items: UserWarning[] }
+    | { mode: 'all'; items: UserWarning[] }
+    | null
+  >(null);
 
   useEffect(() => {
     setDraftConfig({
@@ -127,6 +137,7 @@ export const AdminSecurityTab: React.FC<{
     const q = warningSearch.trim().toLowerCase();
     return recentWarnings.filter((w) => {
       if (warningFilter === 'active' && !w.isActive) return false;
+      if (warningFilter === 'revoked' && w.isActive) return false;
       if (!q) return true;
       const targetName = usersById[w.userId]?.displayName?.toLowerCase() || '';
       return (
@@ -140,6 +151,11 @@ export const AdminSecurityTab: React.FC<{
 
   const activeWarningsCount = useMemo(
     () => recentWarnings.filter((w) => w.isActive).length,
+    [recentWarnings]
+  );
+
+  const revokedWarnings = useMemo(
+    () => recentWarnings.filter((w) => !w.isActive),
     [recentWarnings]
   );
 
@@ -188,6 +204,33 @@ export const AdminSecurityTab: React.FC<{
       showToast('تعذر إلغاء الإنذار حالياً.', 'error');
     } finally {
       setRevokingId(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteConfirm || deleting) return;
+    setDeleting(true);
+    try {
+      if (deleteConfirm.mode === 'single') {
+        const w = deleteConfirm.warning;
+        const targetName = usersById[w.userId]?.displayName || 'عضو';
+        await adminDeleteUserWarning({ actor, warning: w, targetName });
+        showToast('تم حذف الإنذار نهائياً من السجل.', 'success');
+      } else {
+        const scopeLabel =
+          deleteConfirm.mode === 'revoked' ? 'الإنذارات الملغاة' : 'جميع الإنذارات المعروضة';
+        const deletedCount = await adminDeleteUserWarningsBulk({
+          actor,
+          warnings: deleteConfirm.items,
+          scopeLabel,
+        });
+        showToast(`تم حذف ${numberFormat.format(deletedCount)} إنذار نهائياً.`, 'success');
+      }
+      setDeleteConfirm(null);
+    } catch {
+      showToast('تعذر حذف الإنذار حالياً، حاول مرة أخرى.', 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -413,26 +456,59 @@ export const AdminSecurityTab: React.FC<{
               <span>سجل الإنذارات والمخالفات</span>
             </h2>
             <p className="mt-0.5 text-xs text-[#8C8F9E] tabular-nums">
-              {numberFormat.format(activeWarningsCount)} نشط · {numberFormat.format(recentWarnings.length)} إجمالي
+              {numberFormat.format(activeWarningsCount)} نشط ·{' '}
+              {numberFormat.format(revokedWarnings.length)} ملغى ·{' '}
+              {numberFormat.format(recentWarnings.length)} إجمالي
             </p>
           </div>
-          <AdminFilterBar
-            ariaLabel="تصفية الإنذارات"
-            activeId={warningFilter}
-            onSelect={setWarningFilter}
-            items={[
-              { id: 'active', label: 'النشطة', count: activeWarningsCount },
-              { id: 'all', label: 'الكل', count: recentWarnings.length },
-            ]}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <AdminFilterBar
+              ariaLabel="تصفية الإنذارات"
+              activeId={warningFilter}
+              onSelect={setWarningFilter}
+              items={[
+                { id: 'active', label: 'النشطة', count: activeWarningsCount },
+                { id: 'revoked', label: 'الملغاة', count: revokedWarnings.length },
+                { id: 'all', label: 'الكل', count: recentWarnings.length },
+              ]}
+            />
+          </div>
         </div>
 
-        <div className="px-4 sm:px-5 py-3 border-b border-white/[0.06]">
-          <AdminSearchInput
-            value={warningSearch}
-            onChange={setWarningSearch}
-            placeholder="ابحث باسم العضو أو سبب الإنذار أو المنفّذ..."
-          />
+        <div className="px-4 sm:px-5 py-3 border-b border-white/[0.06] flex flex-wrap items-center gap-2.5">
+          <div className="flex-1 min-w-[200px]">
+            <AdminSearchInput
+              value={warningSearch}
+              onChange={setWarningSearch}
+              placeholder="ابحث باسم العضو أو سبب الإنذار أو المنفّذ..."
+            />
+          </div>
+          {(revokedWarnings.length > 0 || recentWarnings.length > 0) && (
+            <div className="flex items-center gap-2 shrink-0">
+              {revokedWarnings.length > 0 && (
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => setDeleteConfirm({ mode: 'revoked', items: revokedWarnings })}
+                  className="h-9 px-3 rounded-lg border border-white/[0.12] bg-white/[0.04] hover:bg-rose-500/12 hover:border-rose-500/35 text-[#C8CAD6] hover:text-rose-300 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 transition-colors"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>حذف الملغاة ({numberFormat.format(revokedWarnings.length)})</span>
+                </button>
+              )}
+              {recentWarnings.length > 0 && (
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => setDeleteConfirm({ mode: 'all', items: recentWarnings })}
+                  className="h-9 px-3 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 transition-colors"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>حذف الكل</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {filteredWarnings.length === 0 ? (
@@ -483,22 +559,61 @@ export const AdminSecurityTab: React.FC<{
                     <p className="text-[11px] text-[#6B6E7D]">بواسطة: {w.issuerName}</p>
                   </div>
 
-                  {w.isActive && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    {w.isActive && (
+                      <button
+                        type="button"
+                        disabled={revokingId === w.id || deleting}
+                        onClick={() => void handleRevoke(w)}
+                        className="h-8 px-3 rounded-md border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 hover:bg-[#2DD4BF]/20 text-[#2DD4BF] text-[11px] font-bold cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap transition-colors"
+                      >
+                        {revokingId === w.id ? 'جاري الإلغاء...' : 'إلغاء الإنذار'}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      disabled={revokingId === w.id}
-                      onClick={() => void handleRevoke(w)}
-                      className="h-8 px-3 rounded-md border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 hover:bg-[#2DD4BF]/20 text-[#2DD4BF] text-[11px] font-bold cursor-pointer disabled:opacity-50 shrink-0 transition-colors"
+                      disabled={deleting || revokingId === w.id}
+                      onClick={() => setDeleteConfirm({ mode: 'single', warning: w })}
+                      className="h-8 px-2.5 rounded-md border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap transition-colors"
+                      aria-label={`حذف الإنذار #${w.strikeNumber}`}
                     >
-                      {revokingId === w.id ? 'جاري الإلغاء...' : 'إلغاء الإنذار'}
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>حذف</span>
                     </button>
-                  )}
+                  </div>
                 </article>
               );
             })}
           </div>
         )}
       </section>
+
+      <ConfirmDialogModal
+        open={Boolean(deleteConfirm)}
+        onClose={() => {
+          if (!deleting) setDeleteConfirm(null);
+        }}
+        title={
+          deleteConfirm?.mode === 'single'
+            ? 'حذف الإنذار نهائياً'
+            : deleteConfirm?.mode === 'revoked'
+              ? 'حذف جميع الإنذارات الملغاة'
+              : 'حذف جميع الإنذارات'
+        }
+        message={
+          deleteConfirm?.mode === 'single'
+            ? `هل أنت متأكد من حذف الإنذار #${deleteConfirm.warning.strikeNumber} نهائياً من السجل؟ لا يمكن التراجع عن هذا الإجراء.`
+            : deleteConfirm?.mode === 'revoked'
+              ? `سيتم حذف ${numberFormat.format(deleteConfirm.items.length)} إنذار ملغى نهائياً من السجل. لا يمكن التراجع عن هذا الإجراء.`
+              : deleteConfirm?.mode === 'all'
+                ? `سيتم حذف جميع الإنذارات المعروضة (${numberFormat.format(deleteConfirm.items.length)}) نهائياً من قاعدة البيانات بما فيها النشطة. لا يمكن التراجع عن هذا الإجراء.`
+                : ''
+        }
+        confirmLabel={deleteConfirm?.mode === 'single' ? 'حذف الإنذار' : 'تأكيد الحذف النهائي'}
+        tone="danger"
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 };

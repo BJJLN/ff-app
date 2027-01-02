@@ -5706,6 +5706,73 @@ export async function adminRevokeUserWarning(params: {
   }
 }
 
+export async function adminDeleteUserWarning(params: {
+  actor: UserProfile;
+  warning: UserWarning;
+  targetName: string;
+}): Promise<void> {
+  const { actor, warning, targetName } = params;
+  try {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'userWarnings', warning.id));
+    batch.set(doc(db, 'adminLogs', makeDocId('adm')), {
+      actorId: actor.id,
+      actorName: cleanStr(actor.displayName, 40, 'الإدارة'),
+      action: 'حذف إنذار',
+      targetId: warning.userId,
+      targetName: cleanStr(targetName, 60, 'عضو'),
+      details: cleanStr(
+        `حذف نهائي للمخالفة #${warning.strikeNumber} (${warning.isActive ? 'نشط' : 'ملغى'}): ${warning.reason}`,
+        240
+      ),
+      createdAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `userWarnings/${warning.id}`);
+  }
+}
+
+export async function adminDeleteUserWarningsBulk(params: {
+  actor: UserProfile;
+  warnings: UserWarning[];
+  scopeLabel: string;
+}): Promise<number> {
+  const { actor, warnings, scopeLabel } = params;
+  const targets = warnings.filter((w) => w.id);
+  if (targets.length === 0) return 0;
+
+  try {
+    // Firestore writeBatch limit is 500 ops; reserve 1 op for audit log on last chunk.
+    const chunkSize = 400;
+    for (let i = 0; i < targets.length; i += chunkSize) {
+      const chunk = targets.slice(i, i + chunkSize);
+      const batch = writeBatch(db);
+      for (const w of chunk) {
+        batch.delete(doc(db, 'userWarnings', w.id));
+      }
+      if (i + chunkSize >= targets.length) {
+        batch.set(doc(db, 'adminLogs', makeDocId('adm')), {
+          actorId: actor.id,
+          actorName: cleanStr(actor.displayName, 40, 'الإدارة'),
+          action: 'حذف جماعي للإنذارات',
+          targetId: 'bulk_warnings',
+          targetName: cleanStr(scopeLabel, 60, 'سجل الإنذارات'),
+          details: cleanStr(
+            `حذف نهائي لـ ${targets.length} إنذار (${scopeLabel}).`,
+            240
+          ),
+          createdAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+    }
+    return targets.length;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, 'userWarnings');
+  }
+}
+
 export function subscribeUserWarnings(
   userId: string,
   onChange: (warnings: UserWarning[]) => void
